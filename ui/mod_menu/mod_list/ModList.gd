@@ -384,7 +384,7 @@ func _open_conflicts():
 		if mod.begins_with("res://"):
 			cfmods += "\n ->" + pointers.ManifestV2.__get_mod_data()[mod].get("name",mod.split("/",false)[1]) + " (" + mod + ")"
 		else:
-			var data:Dictionary = pointers.ManifestV2.__get_mod_by_id(mod)
+			var data : Dictionary = pointers.ManifestV2.__get_mod_by_id(mod)
 			cfmods += "\n ->" + data.get("name",mod.split("/",false)[1]) + " (" + data.get("manifest",{}).get("manifest_data",{}).get("mod_information",{}).get("id",mod) + ")"
 	conflict_menu.dialog_text = TranslationServer.translate("HEVLIB_CONFLICT_INFO_BODY") % cfmods
 	conflict_menu.popup()
@@ -394,10 +394,15 @@ func _open_conflicts():
 	conflict_menu.rect_size = Vector2(700,450)
 
 func _open_dependancies():
-	var conflicts = pointers.ManifestV2.__check_mod_dependancies(currently_selected_mod_id)
-	var cfmods = ""
+	var conflicts : PoolStringArray = pointers.ManifestV2.__check_mod_dependancies(currently_selected_mod_id)
+	var cfmods : String = ""
+	file.open_compressed(pointers.MOD_UPDATE_REGISTRY_DIR,File.READ)
+	var mod_data : Dictionary = str2var(file.get_as_text())
+	file.close()
+	var mod_data_keys : PoolStringArray = PoolStringArray(mod_data.keys())
 	for mod in conflicts:
-		cfmods += "\n -> " + mod
+		var depModName : String = mod_data[mod].get("file_name","") if mod in mod_data_keys else ""
+		cfmods += "\n -> %s" % (("%s (%s)" % [depModName.get_basename(),mod]) if depModName else mod)
 	dependancy_menu.dialog_text = TranslationServer.translate("HEVLIB_DEPENDANCY_INFO_BODY") % cfmods
 	dependancy_menu.popup()
 	var size = Settings.getViewportSize()

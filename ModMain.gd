@@ -30,30 +30,30 @@
 # [/license]
 
 extends Node
-const MOD_PRIORITY=-INF
-const MOD_NAME="HevLib"
-const MOD_VERSION_MAJOR=1
-const MOD_VERSION_MINOR=18
-const MOD_VERSION_BUGFIX=10
-const MOD_VERSION_METADATA=""
-const MOD_IS_LIBRARY=true
-const LIBRARY_HIDDEN_BY_DEFAULT=false
-const driver_dirs=PoolStringArray(["HEVLIB_EQUIPMENT_DRIVER_TAGS/","HEVLIB_MENU/","HEVLIB_MINERAL_DRIVER_TAGS/","HEVLIB_DRIVERS/"])
+const MOD_PRIORITY = -INF
+const MOD_NAME = "HevLib"
+const MOD_VERSION_MAJOR = 1
+const MOD_VERSION_MINOR = 18
+const MOD_VERSION_BUGFIX = 10
+const MOD_VERSION_METADATA = ""
+const MOD_IS_LIBRARY = true
+const LIBRARY_HIDDEN_BY_DEFAULT = false
+const driver_dirs = PoolStringArray(["HEVLIB_EQUIPMENT_DRIVER_TAGS/", "HEVLIB_MENU/", "HEVLIB_MINERAL_DRIVER_TAGS/", "HEVLIB_DRIVERS/"])
 func _init(modLoader):
-	var mod_path:String = get_script().resource_path.get_base_dir()+"/"
-	var datdir:String = mod_path + "scripts/boot.dat"
-	var tokdir:String = mod_path + "scripts/tokenizer/tokenizer.gd"
-	var keydir:String = mod_path + "scripts/key.txt"
-	var file:File = File.new()
+	var mod_path : String = get_script().resource_path.get_base_dir() + "/"
+	var datdir : String = mod_path + "scripts/boot.dat"
+	var tokdir : String = mod_path + "scripts/tokenizer/tokenizer.gd"
+	var keydir : String = mod_path + "scripts/key.txt"
+	var file : File = File.new()
 	if file.file_exists(keydir) and file.file_exists(datdir) and file.file_exists(tokdir) and file.file_exists("res://HevLib/pointers.gd") and file.open(keydir,File.READ) == OK:
-		var key:String = file.get_buffer(file.get_len()).get_string_from_utf8()
+		var key : String = file.get_buffer(file.get_len()).get_string_from_utf8()
 		file.close()
 		if file.open_encrypted_with_pass(datdir,File.READ,key) == OK:
-			var gd:GDScript = GDScript.new()
+			var gd : GDScript = GDScript.new()
 			gd.source_code = load(tokdir).new().__tokens_to_source(bytes2var(file.get_buffer(file.get_len()).decompress(0xA3158,1)))
 			file.close()
 			gd.reload()
-			gd.new(modLoader,"%d.%d.%d-%s"%[MOD_VERSION_MAJOR,MOD_VERSION_MINOR,MOD_VERSION_BUGFIX,MOD_VERSION_METADATA]if(MOD_VERSION_METADATA)else"%d.%d.%d"%[MOD_VERSION_MAJOR,MOD_VERSION_MINOR,MOD_VERSION_BUGFIX],self)
+			gd.new(modLoader, "%d.%d.%d-%s" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX, MOD_VERSION_METADATA] if MOD_VERSION_METADATA else "%d.%d.%d" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX], self)
 			return
 	OS.alert("Core HevLib files were not able to be run and the library cannot boot. Please ensure that you downloaded HevLib correctly from the releases page.\n\nClosing this popup will force the game to close & will open HevLib's latest release page.","HevLib Core Boot")
 	OS.shell_open("https://github.com/rwqfsfasxc100/HevLib/releases/latest")
