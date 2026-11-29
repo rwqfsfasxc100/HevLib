@@ -397,11 +397,7 @@ func _open_dependancies():
 	var conflicts = pointers.ManifestV2.__check_mod_dependancies(currently_selected_mod_id)
 	var cfmods = ""
 	for mod in conflicts:
-		if mod.begins_with("res://"):
-			cfmods += "\n ->" + pointers.ManifestV2.__get_mod_data()[mod].get("name",mod.split("/",false)[1]) + " (" + mod + ")"
-		else:
-			var data = pointers.ManifestV2.__get_mod_by_id(mod)
-			cfmods += "\n -> " + data.get("name",mod.split("/",false)[1]) + " (" + data.get("manifest",{}).get("manifest_data",{}).get("mod_information",{}).get("id",mod) + ")"
+		cfmods += "\n -> " + mod
 	dependancy_menu.dialog_text = TranslationServer.translate("HEVLIB_DEPENDANCY_INFO_BODY") % cfmods
 	dependancy_menu.popup()
 	var size = Settings.getViewportSize()

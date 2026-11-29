@@ -1,3 +1,8 @@
+[1.18.10]
+
+1=* Fixed issue with missing dependancies attempting to fetch mod information that isn't available.
+2=* Update data is now cached to file for cases where using it would be useful.
+
 [1.18.9]
 
 1=* Added Achievements menu

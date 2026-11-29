@@ -31,7 +31,7 @@
 
 extends VBoxContainer
 
-var MOD_INFO = {}
+var MOD_INFO : Dictionary = Dictionary()
 
 var ModContainer = null
 

@@ -2586,8 +2586,8 @@ const TRANSLATIONS = {
 			"version_hash": 0
 		},
 		"HEVLIB_DEPENDANCY_INFO_BODY": {
-			"string": "Diesem Mod fehlen folgende Abhängigkeiten:\\n%s\\n\\n\\n\\Erwarte nicht, dass der Mods wie erwartet funktioniert!",
-			"version_hash": 0
+			"string": "Diesem Mod fehlen folgende Abhängigkeiten:\n%s\n\n\nErwarte nicht, dass der Mods wie erwartet funktioniert!",
+			"version_hash": 1224371477
 		},
 		"HEVLIB_CONFLICT_INFO_BODY": {
 			"string": "Dieser Mod steht in Konflikt mit anderen Mods. Bitte nutze eine kompatiblere Version für die folgenden Mods:\\n%s\\n\\n\\n\\Erwarte nicht, dass der Mods wie erwartet funktioniert!",

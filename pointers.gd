@@ -96,6 +96,9 @@ var logging_current_frame_timer : int = 0
 
 var pause_on_unfocus : bool = false
 
+var dir : Directory = Directory.new()
+var file : File = File.new()
+
 signal process_tick(delta)
 signal physics_process_tick(delta)
 
@@ -146,6 +149,11 @@ func _init(e,v,w):
 	
 	RING_IMAGE_STORE["map"] = load("res://ring/ring-map.png")
 	RING_IMAGE_STORE["veins"] = load("res://ring/ring-veins.png")
+	
+	if file.file_exists(MOD_UPDATE_REGISTRY_DIR):
+		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.READ,File.COMPRESSION_DEFLATE)
+		mod_upd_registry = str2var(file.get_as_text(true))
+		file.close()
 	
 	complementary = ManifestV2.__check_complementary()
 	dependancies = ManifestV2.__check_dependancies()
@@ -243,8 +251,6 @@ func _process(delta):
 func recheck_unfocused_unrendering(how : bool):
 	pause_on_unfocus = how
 
-var dir : Directory = Directory.new()
-var file : File = File.new()
 func fetch_autoloads():
 	var AUTOLOAD_REF_STORE : Dictionary = Equipment.AUTOLOAD_REF_STORE
 	for autoName in AUTOLOAD_REF_STORE:
@@ -299,6 +305,9 @@ func fetch_mod_updates():
 						"file_name" : file_name,
 						"display" : "%s (%s)"%[mod_name,ID]
 					}
+		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
+		file.store_string(var2str(p))
+		file.close()
 		if libid in pk:
 			var dont : bool = false
 			var curr : Dictionary = ManifestV2.__get_mod_by_id(libid)["version_data"]
@@ -347,6 +356,9 @@ var complementary_keys : PoolStringArray = PoolStringArray()
 var dependancies_keys : PoolStringArray = PoolStringArray()
 var conflicts_keys : PoolStringArray = PoolStringArray()
 var defined_control_configs : Dictionary = Dictionary()
+var mod_upd_registry : Dictionary = Dictionary()
+
+const MOD_UPDATE_REGISTRY_DIR = "user://cache/updates/registry.dat"
 
 const libid = "hev.LIBRARY"
 
@@ -6644,7 +6656,7 @@ class _ManifestV2:
 		var tags : Dictionary = __get_manifest_entry("manifest_definitions","dependancy_mod_ids")
 		var complimentaries : Dictionary = Dictionary()
 		for mod in tags.keys():
-			var keys = tags[mod]
+			var keys : Array = tags[mod]
 			if keys:
 				var items : PoolStringArray = PoolStringArray()
 				for item in keys:
@@ -9240,35 +9252,18 @@ class _Zip:
 		if salt and salt.size() != 67:
 			pointers.l("ZIP ERROR: HLZ SALT IS WRONG")
 			return PoolByteArray()
-		var aes : AESContext = AESContext.new()
-		var uid : String = OS.get_unique_id()
-		var key : PoolByteArray = uid.sha256_buffer()
-		if aes.start(AESContext.MODE_CBC_ENCRYPT,key.subarray(0,15),key.subarray(16,31)):
-			pointers.l("ZIP ERROR: CANNOT START HLZ WRITE")
-			return PoolByteArray()
 		var stream : StreamPeerBuffer = StreamPeerBuffer.new()
-		stream.put_data(salt if salt else ("HLS" + (uid + "%d.%d.%d" % Array(pointers.DataFormat.__get_vanilla_version()) + pointers.version_string).sha256_text()).to_ascii())
+		stream.put_data(salt if salt else ("HLS" + (OS.get_unique_id() + "%d.%d.%d" % Array(pointers.DataFormat.__get_vanilla_version()) + pointers.version_string).sha256_text()).to_ascii())
 		var toBytes : PoolByteArray = var2bytes(data,true)
-		stream.put_32(toBytes.size())
+		stream.put_64(toBytes.size())
 		var forCmp : PoolByteArray = toBytes.compress(1)
-		var tbs : int = forCmp.size() % 16
-		stream.put_32(tbs)
-		if tbs:
-			var rem : int = 16 - tbs
-			var a : PoolByteArray = PoolByteArray()
-			a.resize(rem)
-			for i in rem:
-				a[i] = 0
-			forCmp.append_array(a)
-		var ob : PoolByteArray = aes.update(forCmp)
-		stream.put_32(ob.size())
-		stream.put_data(ob.compress(1))
-		aes.finish()
+		stream.put_64(forCmp.size())
+		stream.put_data(forCmp)
 		return stream.data_array
 	
 	static func __read_hlz(data : PoolByteArray,salt : PoolByteArray = PoolByteArray()):
 		var pointers : HevLibPointers = non_static["pointers"]
-		if not data:
+		if data.size() < 83:
 			pointers.l("ZIP ERROR: HLZ IS EMPTY")
 			return null
 		if salt and salt.size() != 67:
@@ -9276,27 +9271,15 @@ class _Zip:
 			return null
 		var stream : StreamPeerBuffer = StreamPeerBuffer.new()
 		stream.put_data(data)
-		var ssz : int = stream.get_size()
 		stream.seek(0)
-		var uid : String = OS.get_unique_id()
-		if PoolByteArray(stream.get_data(67)[1]) != (salt if salt else ("HLS" + (uid + "%d.%d.%d" % Array(pointers.DataFormat.__get_vanilla_version()) + pointers.version_string).sha256_text()).to_ascii()):
+		if PoolByteArray(stream.get_data(67)[1]) != (salt if salt else ("HLS" + (OS.get_unique_id() + "%d.%d.%d" % Array(pointers.DataFormat.__get_vanilla_version()) + pointers.version_string).sha256_text()).to_ascii()):
 			pointers.l("ZIP ERROR: SALT IS CORRUPTED")
 			return null
-		var sz : int = stream.get_32()
-		var tbs : int = stream.get_32()
-		var tot : int = stream.get_32()
-		var bytes : PoolByteArray = stream.get_data(ssz - 8)[1].decompress(tot,1)
-		var aes : AESContext = AESContext.new()
-		var key : PoolByteArray = uid.sha256_buffer()
-		if aes.start(AESContext.MODE_CBC_DECRYPT,key.subarray(0,15),key.subarray(16,31)):
-			pointers.l("ZIP ERROR: CANNOT START HLZ READ")
-			return null
-		var out : PoolByteArray = aes.update(bytes)
-		out.resize(out.size() - tbs)
-		aes.finish()
-		var btr : PoolByteArray = out.decompress(sz,1)
-		if btr:
-			return bytes2var(btr)
+		var sz : int = stream.get_64()
+		var tot : int = stream.get_64()
+		var bytes : PoolByteArray = stream.get_data(tot)[1].decompress(sz,1)
+		if bytes:
+			return bytes2var(bytes)
 		pointers.l("ZIP ERROR: CANNOT READ HLZ")
 		return null
 	

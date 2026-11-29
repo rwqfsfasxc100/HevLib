@@ -31,18 +31,17 @@
 
 extends Button
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var file = File.new()
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func _ready():
 	check()
 	pointers.connect("updates_fetched",self,"check")
 	visible = false
-var visibility:bool = false
+var visibility : bool = false
 
 func check():
-	var update_data:Dictionary = pointers.needs_updates
-	var height = 50
+	var update_data : Dictionary = pointers.needs_updates
+	var height : int = 50
 	if update_data:
 		visibility = true
 		height += 50
@@ -69,14 +68,6 @@ func check():
 	$NotificationBox.rect_position.y = -height
 
 func _process(delta):
-#	if mouse_focus:
-#		focused = true
-#	elif key_focus:
-#		focused = true
-#	else:
-#		focused = false
-#	if focused:
-#		$NotificationBox.visible = true
 	if mouse_focus or key_focus:
 		$NotificationBox.visible = true
 	else:
@@ -85,9 +76,9 @@ func _process(delta):
 
 func _timeout():
 	check()
-var focused = false
-var key_focus = false
-var mouse_focus = false
+var focused : bool = false
+var key_focus : bool = false
+var mouse_focus : bool = false
 
 
 func _focus_entered():
