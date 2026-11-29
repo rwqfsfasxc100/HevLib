@@ -31,21 +31,21 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var loaded_scene = null
+var loaded_scene : Node = null
 
 func _ready():
-	var path = CONFIG_DATA.get("scene_path","")
+	var path : String = CONFIG_DATA.get("scene_path","")
 	if pointers.DataFormat.__load_if_can(path):
-		var scene:PackedScene = pointers.DataFormat.__get_load()
+		var scene : PackedScene = pointers.DataFormat.__get_load()
 		if scene and scene.can_instance():
 			loaded_scene = scene.instance()
 			if "display_container" in loaded_scene:
@@ -54,63 +54,60 @@ func _ready():
 			$RMARGIN.rect_min_size.x = CONFIG_DATA.get("right_margin",15)
 			$MarginContainer.add_child(loaded_scene)
 		else:
-			var logErr = "ERROR: Display panel cannot instance scene from file [%]" % path
+			var logErr : String = "ERROR: Display panel cannot instance scene from file [%]" % path
 			printerr(logErr)
 			pointers.l(logErr,"Mod Menu 2 Settings Panel")
 			get_parent().remove_child(self)
 			Tool.remove(self)
 	add_to_group("hevlib_settings_tab",true)
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	if loaded_scene and loaded_scene.has_method("get_focusable"):
 		return loaded_scene.get_focusable(direction)
-	if direction == 0:
-		printerr("Focusable fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))
-	else:
-		var pos = get_position_in_parent()
-		var repos = clamp(pos + direction,0,get_parent().get_child_count() - 1)
-		if repos == 0:
-			var change = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
+	if direction:
+		var pos : int = get_position_in_parent()
+		var repos : int = int(clamp(pos + direction,0,get_parent().get_child_count() - 1))
+		if repos:
+			var change : Control = get_parent().get_child(repos)
 			if change and not change == self and change.has_method("get_focusable"):
 				return change.get_focusable(direction)
 		else:
-			var change = get_parent().get_child(repos)
+			var change : Control = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
 			if change and not change == self and change.has_method("get_focusable"):
 				return change.get_focusable(direction)
-	return
+	else:
+		printerr("Focusable fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	if loaded_scene and loaded_scene.has_method("get_label"):
 		return loaded_scene.get_label(direction)
-	if direction == 0:
-		printerr("Label fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))
-	else:
-		var pos = get_position_in_parent()
-		var repos = clamp(pos + direction,0,get_parent().get_child_count() - 1)
-		if repos == 0:
-			var change = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
+	if direction:
+		var pos : int = get_position_in_parent()
+		var repos : int = int(clamp(pos + direction,0,get_parent().get_child_count() - 1))
+		if repos:
+			var change : Control = get_parent().get_child(repos)
 			if change and not change == self and change.has_method("get_label"):
 				return change.get_label(direction)
 		else:
-			var change = get_parent().get_child(repos)
+			var change : Control = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
 			if change and not change == self and change.has_method("get_label"):
 				return change.get_label(direction)
-	return
+	else:
+		printerr("Label fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	if loaded_scene and loaded_scene.has_method("get_reset"):
 		return loaded_scene.get_reset(direction)
-	if direction == 0:
-		printerr("Reset fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))
-	else:
-		var pos = get_position_in_parent()
-		var repos = clamp(pos + direction,0,get_parent().get_child_count() - 1)
-		if repos == 0:
-			var change = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
+	if direction:
+		var pos : int = get_position_in_parent()
+		var repos : int = int(clamp(pos + direction,0,get_parent().get_child_count() - 1))
+		if repos:
+			var change : Control = get_parent().get_child(repos)
 			if change and not change == self and change.has_method("get_reset"):
 				return change.get_reset(direction)
 		else:
-			var change = get_parent().get_child(repos)
+			var change : Control = get_parent().get_child(clamp(pos - direction,0,get_parent().get_child_count() - 1))
 			if change and not change == self and change.has_method("get_reset"):
 				return change.get_reset(direction)
-	return
+	else:
+		printerr("Reset fetch direction for [%s] is zero, and it shouldn't be" % ("%s|%s" % [str(self),get_path()]))

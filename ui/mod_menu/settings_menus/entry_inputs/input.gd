@@ -31,19 +31,19 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-onready var label_button = $Label/LABELBUTTON
-onready var key_diag = $Label/LABELBUTTON/CanvasLayer/CaptureKeyDialog
-onready var reset_button = $reset
-onready var name_label = $Label
+onready var label_button : Button = $Label/LABELBUTTON
+onready var key_diag : Popup = $Label/LABELBUTTON/CanvasLayer/CaptureKeyDialog
+onready var reset_button : Button = $reset
+onready var name_label : Label = $Label
 
 
 func _ready():
@@ -53,16 +53,16 @@ func _ready():
 	value = Array(value)
 	$Label.text = CONFIG_DATA.get("name","INPUT_MISSING_NAME")
 	label_button.hint_tooltip = CONFIG_DATA.get("description","")
-	var ab = Array(CONFIG_DATA.get("always_binds",[]))
+	var ab : Array = Array(CONFIG_DATA.get("always_binds",[]))
 	if ab:
 		label_button.always_binds = ab
 	add_to_group("hevlib_settings_tab",true)
 
 func recheck_availability():
 	yield(pointers,"process_tick")
-	var default = Array(CONFIG_DATA.get("default",[]))
-	var values = Array(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
-	var reset = false
+	var default : Array = Array(CONFIG_DATA.get("default",[]))
+	var values : Array = Array(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
+	var reset : bool = false
 	if default.size() != values.size():
 		reset = true
 	else:
@@ -81,24 +81,23 @@ func recheck_availability():
 	else:
 		reset_button.visible = false
 		label_button.focus_neighbour_right = "."
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
-	if requirements.size() >= 1:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
+	if requirements:
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					label_button.modulate = Color(0.6,0.6,0.6,1)
@@ -109,7 +108,7 @@ func recheck_availability():
 					label_button.modulate = Color(1,1,1,1)
 					label_button.disabled = false
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					label_button.modulate = Color(1,1,1,1)
@@ -132,13 +131,10 @@ func _reset_pressed():
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func _draw():
-	
 	refocus()
 
 func refocus():
 	label_button.rect_size = name_label.rect_size
-#	get_tree().call_group("hevlib_settings_tab","recheck_availability")
-	
 	if is_visible_in_tree():
 		yield(pointers,"process_tick")
 		pointers.ConfigDriver.set_button_focus(self,label_button)
@@ -149,11 +145,11 @@ func _visibility_changed():
 		label_button.grab_focus()
 	refocus()
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return label_button
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

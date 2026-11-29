@@ -31,24 +31,24 @@
 
 extends Popup
 
-var SELECTED_MOD = ""
-var SELECTED_MOD_ID = ""
+var SELECTED_MOD : String = ""
+var SELECTED_MOD_ID : String = ""
 
 export (NodePath) var modmenu
-onready var mod_menu = get_node_or_null(modmenu)
+onready var mod_menu : Popup = get_node_or_null(modmenu)
 
-onready var container = $base/TabContainer
+onready var container : TabContainer = $base/TabContainer
 
-var offset = Vector2(12,12)
+var offset : Vector2 = Vector2(12,12)
 
-var mod_tab:PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/generic_mod_tab.tscn")
+var mod_tab : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/generic_mod_tab.tscn")
 
 func _about_to_show():
 	for child in container.get_children():
 		Tool.remove(child)
 	
-	if SELECTED_MOD != "":
-		var tab = mod_tab.instance()
+	if SELECTED_MOD:
+		var tab : Node = mod_tab.instance()
 		tab.mod = SELECTED_MOD
 		tab.mod_id = SELECTED_MOD_ID
 		container.add_child(tab)
@@ -89,7 +89,7 @@ func refocus():
 
 func _on_resize():
 	if is_visible_in_tree():
-		var size = Settings.getViewportSize()
+		var size : Vector2 = Settings.getViewportSize()
 		rect_size = size
 		$ColorRect.rect_size = size
 		$base.rect_size = size - offset

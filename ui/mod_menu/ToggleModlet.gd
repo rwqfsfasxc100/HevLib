@@ -31,30 +31,29 @@
 
 extends CheckButton
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var current_modlet = null
+var current_modlet : Node = null
 var current_modlet_path : String = ""
 
-var can_toggle = false
+var can_toggle : bool = false
 
-var file:File = File.new()
+var file : File = File.new()
 
-func _toggled(button_pressed):
+func _toggled(button_pressed : bool):
 	if can_toggle:
-		var all_modlets = pointers.ManifestV2.__get_all_modlets(false)
+		var all_modlets : Dictionary = pointers.ManifestV2.__get_all_modlets(false)
 		all_modlets[current_modlet_path] = button_pressed
-		var restarting:Array = pointers.modlet_toggle_restart_requests
+		var restarting : Array = pointers.modlet_toggle_restart_requests
 		if not current_modlet_path in restarting:
 			restarting.append(current_modlet_path)
 		current_modlet.needs_restart_from_toggling = true
-		
 		pointers.has_updated = true
 		pointers.ConfigDriver.__store_value("HevLib","modlets","seen_modlets",all_modlets)
 		yield(pointers,"process_tick")
 		current_modlet.update()
 
-func change_modlet_to(modlet,modlet_path:String):
+func change_modlet_to(modlet : Node,modlet_path : String):
 	can_toggle = false
 	current_modlet = modlet
 	current_modlet_path = modlet_path
@@ -65,8 +64,6 @@ func change_modlet_to(modlet,modlet_path:String):
 		else:
 			disabled = false
 			hint_tooltip = "HEVLIB_MODMENU_MODLET_TOGGLE_TOOLTIP"
-		var all_modlets = pointers.ManifestV2.__get_all_modlets(false)
-		var enabled = all_modlets[modlet_path]
-		pressed = enabled
+		pressed = pointers.ManifestV2.__get_all_modlets(false)[modlet_path]
 		yield(pointers,"physics_process_tick")
 		can_toggle = true

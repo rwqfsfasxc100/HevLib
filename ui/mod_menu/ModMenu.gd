@@ -38,18 +38,21 @@ var is_in_game : bool = false
 
 const cache_folder = "user://cache/menu_filter_cache.json"
 var file : File = File.new()
+
+onready var mod_list : Node = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList
+
+onready var filter_list : Node = $FilterPopup/base/FilterContainer/VBoxContainer/ScrollContainer/VBoxContainer
+
 func _about_to_show():
 	file.open(cache_folder,File.WRITE)
 	file.store_string("[]")
 	file.close()
-	var nodes : Array = $FilterPopup/base/FilterContainer/VBoxContainer/ScrollContainer/VBoxContainer.get_children()
-	for node in nodes:
-		var c = node.get_node("CheckButton")
-		c.pressed = true
-	$base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList.about_to_show()
+	for node in filter_list.get_children():
+		node.get_node("CheckButton").pressed = true
+	mod_list.about_to_show()
 	lastFocus = get_focus_owner()
 	_on_resize()
-	$base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList.hide_mods()
+	mod_list.hide_mods()
 	
 func _unhandled_input(event):
 	if visible and Input.is_action_just_pressed("ui_cancel"):
@@ -106,7 +109,7 @@ onready var restart_menu : Node = $MMRestartDialog
 
 func show_restart_menu():
 	var valid = true
-	var ps = CurrentGame.getPlayerShip()
+	var ps : RigidBody2D = CurrentGame.getPlayerShip()
 	if Tool.claim(ps):
 		if ps.zone == "rings":
 			valid = false
@@ -136,6 +139,7 @@ func refocus():
 	else:
 		Debug.l("I have no focus to fall back to!")
 
+onready var bn : Node = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList/ScrollContainer/VBoxContainer
 
 func _on_resize():
 	var size: Vector2 = Settings.getViewportSize()
@@ -145,18 +149,10 @@ func _on_resize():
 	$base.rect_min_size = size - offset
 	$base.rect_size = size - offset
 	$base.rect_position = offset/2
-	
-	
-	var bn : Node = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList/ScrollContainer/VBoxContainer
-	if bn:
-		if bn.get_children().size() >= 1:
-			var buttonnode : Node = bn.get_child(0)
-			var children : Array = buttonnode.get_children()
-			var names : Array = []
-			for child in children:
-				names.append(child.name)
-			if "ModButton" in names:
-				buttonnode.get_node("ModButton").grab_focus()
+	if bn and bn.get_child_count():
+		var buttonnode : Node = bn.get_child(0).get_node_or_null("ModButton")
+		if buttonnode:
+			buttonnode.grab_focus()
 
 func _ready():
 	get_tree().get_root().connect("size_changed", self, "_on_resize")

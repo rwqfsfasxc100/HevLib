@@ -2,6 +2,9 @@
 
 1=* Mod dependency list now shows the mod's name if it has an entry and file name in UpdateDB
 2=* Removed extra newline in conflict/dependency list texts
+3=* Vanilla data for mod menu is now built-in as a constant within the pointers node.
+4=* Improved performance of config settings menus and profiles
+4.1=* Please report any issues that may have occurred from these changes.
 
 [1.18.10]
 

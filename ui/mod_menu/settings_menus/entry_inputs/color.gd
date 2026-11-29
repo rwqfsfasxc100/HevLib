@@ -31,36 +31,36 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 
-var volatile = false
+var volatile : bool = false
 
-onready var label_button = $Label/LABELBUTTON
-onready var name_label = $Label
-onready var color_button = $CheckButton
-onready var reset_button = $reset
+onready var label_button : Button = $Label/LABELBUTTON
+onready var name_label : Label = $Label
+onready var color_button : ColorPicker = $CheckButton
+onready var reset_button : Button = $reset
 
 func _ready():
 	var value = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
 	if value == null:
 		Tool.remove(self)
 	volatile = CONFIG_DATA.get("require_restart",false)
-	var edit_alpha = CONFIG_DATA.get("edit_alpha",true)
-	if not edit_alpha:
+	if CONFIG_DATA.get("edit_alpha",true):
+		color_button.edit_alpha = true
+	else:
 		value.a = 1
 	name_label.text = CONFIG_DATA.get("name","COLOR_MISSING_NAME")
 	color_button.color = value
-	color_button.edit_alpha = edit_alpha
-	var desc = str(CONFIG_DATA.get("description",""))
+	var desc : String = CONFIG_DATA.get("description","")
 	if volatile:
-		if desc != "":
+		if desc:
 			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
@@ -68,16 +68,14 @@ func _ready():
 	add_to_group("hevlib_settings_tab",true)
 
 func _toggled(color):
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != color:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != color:
+		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,color)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func recheck_availability():
 	yield(pointers,"process_tick")
-	var col = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
+	var col : Color = Color(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
 	if not CONFIG_DATA.get("edit_alpha",true):
 		col.a = 1
 	color_button.color = col
@@ -89,24 +87,23 @@ func recheck_availability():
 		reset_button.visible = false
 		label_button.focus_neighbour_right = label_button.get_path_to(color_button)
 		color_button.focus_neighbour_left = label_button.get_path_to(label_button)
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
-	if requirements.size() >= 1:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
+	if requirements:
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					color_button.modulate = Color(0.6,0.6,0.6,1)
@@ -117,7 +114,7 @@ func recheck_availability():
 					color_button.modulate = Color(1,1,1,1)
 					color_button.disabled = false
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					color_button.modulate = Color(1,1,1,1)
@@ -134,20 +131,17 @@ func recheck_availability():
 		color_button.disabled = false
 
 func _reset_pressed():
-	var defaultVal = CONFIG_DATA.get("default",Color(1,1,1,1))
+	var defaultVal : Color = CONFIG_DATA.get("default",Color.white)
 	if not CONFIG_DATA.get("edit_alpha",true):
 		defaultVal.a = 1
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != defaultVal:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != defaultVal:
+		triggerVolatile()
 	color_button.color = defaultVal
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,defaultVal)
 	color_button.grab_focus()
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func _draw():
-	
 	refocus()
 
 func refocus():
@@ -166,21 +160,21 @@ func triggerVolatile():
 	pointers.has_updated = true
 
 # Color picker node. _picker_created must have been ran for this to be filled.
-var picker:ColorPicker
+var picker : ColorPicker = null
 
 # Color picker components. _picker_created must have been ran for these to be filled.
-var rslider:HSlider
-var rspinbox:SpinBox
-var gslider:HSlider
-var gspinbox:SpinBox
-var bslider:HSlider
-var bspinbox:SpinBox
-var aslider:HSlider
-var aspinbox:SpinBox
-var hsvtoggle
-var rawtoggle
-var hexlabel
-var hexlineedit
+var rslider : HSlider = null
+var rspinbox : SpinBox = null
+var gslider : HSlider = null
+var gspinbox : SpinBox = null
+var bslider : HSlider = null
+var bspinbox : SpinBox = null
+var aslider : HSlider = null
+var aspinbox : SpinBox = null
+var hsvtoggle : Control = null
+var rawtoggle : Control = null
+var hexlabel : Control = null
+var hexlineedit : Control = null
 func _picker_created():
 	picker = color_button.get_picker()
 	picker.presets_enabled = false
@@ -226,54 +220,54 @@ func _picker_created():
 	
 	picker.connect("visibility_changed",self,"picker_showing",[picker])
 
-func picker_showing(pc:ColorPicker):
+func picker_showing(pc : ColorPicker):
 	if pc and pc.is_visible_in_tree():
 		yield(pointers,"process_tick")
 		pc.get_child(4).get_child(0).get_child(1).grab_focus()
 	else:
 		color_button.grab_focus()
 
-func _input(event):
+func _input(event : InputEvent):
 	if picker and picker.is_visible_in_tree() and event is InputEventJoypadMotion:
 		if (event.axis == JOY_AXIS_0 or event.axis == JOY_AXIS_2):
 			if abs(event.axis_value) > 0.5:
-				var av = event.axis_value
+				var av : float = event.axis_value
 				scale = int(round(clamp((abs(av) * 2.0) - 0.5,0,1) * 3)) * sign(av)
 			else:
 				scale = 0.0
 var scale = 0.0
 func _physics_process(delta):
-	var cfocus = get_focus_owner()
+	var cfocus : Control = get_focus_owner()
 	if cfocus == rslider:
-		var current = rslider.value
+		var current : float = rslider.value
 		if picker.raw_mode:
 			rslider.value = clamp(current + (scale / 255.0),0.0,100.0)
 		else:
 			rslider.value = clamp(current + scale,0,255)
 	elif cfocus == gslider:
-		var current = gslider.value
+		var current : float = gslider.value
 		if picker.raw_mode:
 			gslider.value = clamp(current + (scale / 255.0),0.0,100.0)
 		else:
 			gslider.value = clamp(current + scale,0,255)
 	elif cfocus == bslider:
-		var current = bslider.value
+		var current : float = bslider.value
 		if picker.raw_mode:
 			bslider.value = clamp(current + (scale / 255.0),0.0,100.0)
 		else:
 			bslider.value = clamp(current + scale,0,255)
 	elif cfocus == aslider:
-		var current = aslider.value
+		var current : float = aslider.value
 		if picker.raw_mode:
 			aslider.value = clamp(current + (scale / 255.0),0.0,1.0)
 		else:
 			aslider.value = clamp(current + scale,0,255)
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return color_button
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

@@ -34,7 +34,7 @@ extends Popup
 func restart_cancel():
 	hide()
 
-var can_restart = true
+var can_restart : bool = true
 
 func show():
 	popup_centered()

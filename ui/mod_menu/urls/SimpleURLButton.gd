@@ -33,9 +33,9 @@ extends Button
 
 export (String) var url = ""
 
-var has_pressed:bool = false
+var has_pressed : bool = false
 
-onready var timer:Timer = $Timer
+onready var timer : Timer = $Timer
 
 func _ready():
 	timer.wait_time = 0.5

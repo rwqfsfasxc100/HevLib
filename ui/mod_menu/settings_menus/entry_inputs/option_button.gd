@@ -31,25 +31,25 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 
 export (String,"string","int") var store_method = "int"
 
-var options = []
+var options : PoolStringArray = PoolStringArray()
 
-var volatile = false
+var volatile : bool = false
 
-onready var label_button = $Label/LABELBUTTON
-onready var name_label = $Label
-onready var option_button = $OptionButton
-onready var reset_button = $reset
+onready var label_button : Button = $Label/LABELBUTTON
+onready var name_label : Label = $Label
+onready var option_button : OptionButton = $OptionButton
+onready var reset_button : Button = $reset
 
 func _ready():
 	var value = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
@@ -58,12 +58,14 @@ func _ready():
 	volatile = CONFIG_DATA.get("require_restart",false)
 	store_method = CONFIG_DATA.get("store_method","int")
 	name_label.text = CONFIG_DATA.get("name","OPTION_MISSING_NAME")
-	for opt in CONFIG_DATA.get("options",[]):
-		option_button.add_item(opt,options.size())
+	var ct : int = 0
+	for opt in PoolStringArray(CONFIG_DATA.get("options",PoolStringArray())):
+		option_button.add_item(opt,ct)
 		options.append(opt)
-	var desc = str(CONFIG_DATA.get("description",""))
+		ct += 1
+	var desc : String = CONFIG_DATA.get("description","")
 	if volatile:
-		if desc != "":
+		if desc:
 			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
@@ -71,17 +73,10 @@ func _ready():
 	label_button.hint_tooltip = desc
 	add_to_group("hevlib_settings_tab",true)
 
-
-
-
-
 func recheck_availability():
 	yield(pointers,"process_tick")
-	var val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-	
-	option_button.selected = find_int(val)
-	var def = find_int(CONFIG_DATA.get("default",find_int(0)))
-	
+	option_button.selected = find_int(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
+	var def : int = find_int(CONFIG_DATA.get("default",find_int(0)))
 	if option_button.selected != def:
 		reset_button.visible = true
 		label_button.focus_neighbour_right = label_button.get_path_to(reset_button)
@@ -90,24 +85,23 @@ func recheck_availability():
 		reset_button.visible = false
 		label_button.focus_neighbour_right = label_button.get_path_to(option_button)
 		option_button.focus_neighbour_left = option_button.get_path_to(label_button)
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
-	if requirements.size() >= 1:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
+	if requirements:
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					option_button.modulate = Color(0.6,0.6,0.6,1)
@@ -118,7 +112,7 @@ func recheck_availability():
 					option_button.modulate = Color(1,1,1,1)
 					option_button.disabled = false
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					option_button.modulate = Color(1,1,1,1)
@@ -135,23 +129,18 @@ func recheck_availability():
 		option_button.disabled = false
 
 func _reset_pressed():
-	var defaultVal = CONFIG_DATA.get("default",find_int(0))
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != defaultVal:
+	var defaultVal : int = CONFIG_DATA.get("default",find_int(0))
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != defaultVal:
 			triggerVolatile()
-	match store_method:
-		"int":
-			option_button.selected = defaultVal
-		"string":
-			var index = find_int(defaultVal)
-			option_button.selected = index
+	if store_method == "string":
+		option_button.selected = find_int(defaultVal)
+	else:
+		option_button.selected = defaultVal
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,defaultVal)
 	option_button.grab_focus()
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func _draw():
-	
 	refocus()
 
 func refocus():
@@ -159,7 +148,6 @@ func refocus():
 	if is_visible_in_tree():
 		yield(pointers,"process_tick")
 		pointers.ConfigDriver.set_button_focus(self,option_button)
-	
 
 func _visibility_changed():
 	if get_position_in_parent() == 0:
@@ -168,47 +156,39 @@ func _visibility_changed():
 
 
 func _on_OptionButton_item_selected(index):
-	match store_method:
-		"int":
-			if volatile:
-				var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-				if old_val != index:
-					triggerVolatile()
-			pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,index)
-		"string":
-			var o = options[index]
-			if volatile:
-				var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-				if old_val != o:
-					triggerVolatile()
-			pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,o)
-	
-	
+	if store_method == "string":
+		var o : String = options[index]
+		if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != o:
+			triggerVolatile()
+		pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,o)
+	else:
+		if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != index:
+			triggerVolatile()
+		pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,index)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func find_int(value):
-	var i = 0
-	match store_method:
-		"string":
-			if value in options:
-				i = options.find(value)
-			else:
-				i = 0
-		"int":
-			if value >= options.size():
-				i = 0
-			else:
-				i = value
+	var i : int = 0
+	if store_method == "string":
+		if value in options:
+			i = options.find(value)
+		else:
+			i = 0
+	else:
+		if value < options.size():
+			i = value
+		else:
+			i = 0
 	return i
 
 func triggerVolatile():
 	pointers.has_updated = true
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return option_button
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

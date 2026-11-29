@@ -36,7 +36,6 @@ func delete():
 	cancel()
 
 func _about_to_show():
-	
 	lastFocus = get_focus_owner()
 
 func show_menu():

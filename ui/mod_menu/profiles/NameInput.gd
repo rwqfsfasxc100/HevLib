@@ -31,14 +31,14 @@
 
 extends Popup
 
-var set_mode = ""
+var set_mode : String = ""
 
-onready var box = $PanelContainer/VBoxContainer/PanelContainer/LineEdit
+onready var box : LineEdit = $PanelContainer/VBoxContainer/PanelContainer/LineEdit
 
 func save_data():
-	var txt = box.text
+	var txt : String = box.text
 	box.text = ""
-	if txt == "" or txt == old:
+	if not txt or txt == old:
 		return
 	match set_mode:
 		"add":
@@ -48,18 +48,19 @@ func save_data():
 	cancel()
 
 func set_show(mode):
-	var title = $PanelContainer/VBoxContainer/Label
+	var title : Label = $PanelContainer/VBoxContainer/Label
 	set_mode = mode
 	match mode:
 		"add":
 			title.text = "HEVLIB_PROFILENAME_ADD"
 		"rename":
 			title.text = "HEVLIB_PROFILENAME_RENAME"
-	
 
 func _about_to_show():
 	lastFocus = get_focus_owner()
-var old = ""
+
+var old : String = ""
+
 func show_menu(mode = "add"):
 	old = get_parent().display[get_parent().profile_selections.selected]
 	set_show(mode)

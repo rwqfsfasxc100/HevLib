@@ -31,28 +31,30 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 export (String,"slider","spinbox") var style = "slider"
 
 export (String,"int","float") var val_type = "int"
 
-onready var slider = $MarginContainer/slider
-onready var label = $Label
-onready var spinbox = $MarginContainer/spinbox
-onready var SliderLabel = $SliderLabel
-onready var focus_button = $MarginContainer/Focus
-onready var label_button = $Label/LABELBUTTON
-onready var reset_button = $reset
-onready var spinbox_focus = $MarginContainer/spinbox_focus
+onready var slider : HSlider = $MarginContainer/slider
+onready var label : Label = $Label
+onready var spinbox : SpinBox = $MarginContainer/spinbox
+onready var SliderLabel : Label = $SliderLabel
+onready var focus_button : Button = $MarginContainer/Focus
+onready var label_button : Button = $Label/LABELBUTTON
+onready var reset_button : Button = $reset
+onready var spinbox_focus : PanelContainer = $MarginContainer/spinbox_focus
 
-var volatile = false
+var volatile : bool = false
+
+var is_int_type : bool = val_type == "int"
 
 func _ready():
 	var value = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
@@ -61,39 +63,34 @@ func _ready():
 	label.text = CONFIG_DATA.get("name","INTFLOAT_MISSING_NAME")
 	
 	style = CONFIG_DATA.get("style","slider")
-	var minimum = float(CONFIG_DATA.get("min",0.0))
-	var maximum = float(CONFIG_DATA.get("max",10.0))
-	var step = float(CONFIG_DATA.get("step",1.0))
+	var minimum : float = float(CONFIG_DATA.get("min",0.0))
+	var maximum : float = float(CONFIG_DATA.get("max",10.0))
+	var step : float = float(CONFIG_DATA.get("step",1.0))
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
 	spinbox.min_value = minimum
 	spinbox.max_value = maximum
 	spinbox.step = step
-	match val_type:
-		"int":
-			slider.rounded = true
-			spinbox.rounded = true
-			value = round(value)
-		"float":
-			slider.rounded = false
-			spinbox.rounded = false
-	
+	is_int_type = val_type == "int"
+	slider.rounded = is_int_type
+	spinbox.rounded = is_int_type
+	if is_int_type:
+		value = round(value)
 	if style == "slider":
 		spinbox.visible = false
 		slider.visible = true
 		SliderLabel.visible = true
-		label_button.focus_neighbour_right = get_path_to(focus_button)
-	elif style == "spinbox":
+	else:
 		spinbox.visible = true
 		slider.visible = false
 		SliderLabel.visible = false
-		label_button.focus_neighbour_right = get_path_to(focus_button)
+	label_button.focus_neighbour_right = get_path_to(focus_button)
 	slider.value = value
 	spinbox.value = value
 	volatile = CONFIG_DATA.get("require_restart",false)
 	SliderLabel.text = str(value)
-	var desc = str(CONFIG_DATA.get("description",""))
+	var desc : String = CONFIG_DATA.get("description","")
 	if volatile:
 		if desc:
 			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
@@ -103,10 +100,9 @@ func _ready():
 	add_to_group("hevlib_settings_tab",true)
 
 func _reset_pressed():
-	var val = CONFIG_DATA.get("default",10.0)
+	var val : float = float(CONFIG_DATA.get("default",10.0))
 	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if not is_equal_approx(val,old_val):
+		if not is_equal_approx(val,float(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))):
 			triggerVolatile()
 	slider.value = val
 	spinbox.value = val
@@ -115,7 +111,6 @@ func _reset_pressed():
 	focus_button.grab_focus()
 
 func _draw():
-	
 	refocus()
 
 func refocus():
@@ -123,7 +118,7 @@ func refocus():
 		spinbox.visible = false
 		slider.visible = true
 		SliderLabel.visible = true
-	elif style == "spinbox":
+	else:
 		spinbox.visible = true
 		slider.visible = false
 		SliderLabel.visible = false
@@ -133,30 +128,25 @@ func refocus():
 		pointers.ConfigDriver.set_button_focus(self,focus_button)
 
 func _value_changed(value):
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != value:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != value:
+		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,value)
 	SliderLabel.text = str(value)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 	refocus()
-
 
 func _visibility_changed():
 	refocus()
 	if get_position_in_parent() == 0:
 		label_button.grab_focus()
 
-
-
 func recheck_availability():
 	yield(pointers,"process_tick")
-	var v = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-	slider.set("value" , float(v))
+	var v : float = float(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
+	slider.set("value", v)
 	SliderLabel.text = str(v)
-	spinbox.set("value" , float(v))
-	if not is_equal_approx(v,CONFIG_DATA.get("default",10.0)):
+	spinbox.set("value", v)
+	if not is_equal_approx(v,float(CONFIG_DATA.get("default",10.0))):
 		reset_button.visible = true
 		label_button.focus_neighbour_right = label_button.get_path_to(reset_button)
 		reset_button.focus_neighbour_left = reset_button.get_path_to(label_button)
@@ -166,24 +156,23 @@ func recheck_availability():
 		reset_button.visible = false
 		label_button.focus_neighbour_right = label_button.get_path_to(focus_button)
 		focus_button.focus_neighbour_left = focus_button.get_path_to(label_button)
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
-	if requirements.size() >= 1:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
+	if requirements:
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					slider.modulate = Color(0.6,0.6,0.6,1)
@@ -200,7 +189,7 @@ func recheck_availability():
 					spinbox.modulate = Color(1,1,1,1)
 					spinbox.editable = true
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					slider.modulate = Color(1,1,1,1)
@@ -226,31 +215,29 @@ func recheck_availability():
 		spinbox.editable = true
 
 func _input(event):
-	var box = get_specific_rangebox()
-	var boxfocus = false
+	var box : Range = get_specific_rangebox()
+	var boxfocus : bool = false
 	if box:
 		boxfocus = box.has_focus()
-	var ffocus = focus_button.has_focus()
-	if ffocus:
+	if focus_button.has_focus():
 		if Input.is_action_just_pressed("ui_accept"):
 			_timeout()
 			get_viewport().set_input_as_handled()
 	elif boxfocus:
-		var action_passed = false
+		var action_passed : bool = false
 		if Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("ui_accept"):
 			box.focus_mode = Control.FOCUS_NONE
 			focus_button.grab_focus()
 			get_viewport().set_input_as_handled()
 		else:
-			var val = 0.0
-			var step = 0.0
-			match val_type:
-				"int":
-					val = round(box.value)
-					step = round(box.step)
-				"float":
-					val = float(box.value)
-					step = float(box.step)
+			var val : float = 0.0
+			var step : float = 0.0
+			if is_int_type:
+				val = round(box.value)
+				step = round(box.step)
+			else:
+				val = float(box.value)
+				step = float(box.step)
 			if event.is_action_pressed("ui_left"):
 				if not box.allow_lesser:
 					if val > box.min_value:
@@ -272,30 +259,30 @@ func _input(event):
 				get_tree().call_group("hevlib_settings_tab","recheck_availability")
 				$Timer.start()
 
-var echo = 0.5
-var echo_ctr = 0.0
-var press_ctr = 0.0
-func _process(delta):
-	var box = get_specific_rangebox()
+var echo : float = 0.5
+var echo_ctr : float = 0.0
+var press_ctr : float = 0.0
+
+func _process(delta : float):
+	var box : Range = get_specific_rangebox()
 	if box and box.has_focus():
 		spinbox_focus.visible = style == "spinbox"
-		var l = Input.is_action_pressed("ui_left")
-		var r = Input.is_action_pressed("ui_right")
+		var l : bool = Input.is_action_pressed("ui_left")
+		var r : bool = Input.is_action_pressed("ui_right")
 		if l or r:
 			echo_ctr += delta
 			if echo_ctr > echo:
 				press_ctr += delta
 				if press_ctr > 0.0625:
 					press_ctr = 0.0
-					var val = 0.0
-					var step = 0.0
-					match val_type:
-						"int":
-							val = round(box.value)
-							step = round(box.step)
-						"float":
-							val = float(box.value)
-							step = float(box.step)
+					var val : float = 0.0
+					var step : float = 0.0
+					if is_int_type:
+						val = round(box.value)
+						step = round(box.step)
+					else:
+						val = float(box.value)
+						step = float(box.step)
 					if l:
 						if not box.allow_lesser:
 							if val > box.min_value:
@@ -316,7 +303,7 @@ func _process(delta):
 
 
 func _timeout():
-	var box = get_specific_rangebox()
+	var box : Range = get_specific_rangebox()
 	if box:
 		box.focus_mode = Control.FOCUS_ALL
 		box.grab_focus()
@@ -324,20 +311,16 @@ func _timeout():
 func triggerVolatile():
 	pointers.has_updated = true
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return focus_button
 
-func get_specific_rangebox():
-	match style:
-		"slider":
-			return slider
-		"spinbox":
-			return spinbox
-	return
+func get_specific_rangebox() -> Range:
+	if style == "slider":
+		return slider
+	return spinbox
 	
-
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

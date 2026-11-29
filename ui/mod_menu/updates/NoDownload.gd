@@ -31,7 +31,7 @@
 
 extends AcceptDialog
 
-var current_mod = null
+var current_mod : Node = null
 
 
 func _on_NoDownload_confirmed():

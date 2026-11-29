@@ -192,6 +192,23 @@ func _init(e,v,w):
 	yield(e,"ready")
 	var CRoot : Viewport=e.get_tree().get_root()
 	fetch_autoloads()
+	
+	var verstr : String = "%d.%d.%d" % Array(VANILLA_VERSION)
+	
+	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_major"] = VANILLA_VERSION[0]
+	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_minor"] = VANILLA_VERSION[1]
+	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_bugfix"] = VANILLA_VERSION[2]
+	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_string"] = verstr
+	
+	VANILLA_MOD_ENTRY_DATA["version_data"]["version_major"] = VANILLA_VERSION[0]
+	VANILLA_MOD_ENTRY_DATA["version_data"]["version_minor"] = VANILLA_VERSION[1]
+	VANILLA_MOD_ENTRY_DATA["version_data"]["version_bugfix"] = VANILLA_VERSION[2]
+	VANILLA_MOD_ENTRY_DATA["version_data"]["full_version_array"] = VANILLA_VERSION
+	VANILLA_MOD_ENTRY_DATA["version_data"]["full_version_string"] = verstr
+	VANILLA_MOD_ENTRY_DATA["version_data"]["legacy_mod_version"] = verstr
+	
+	VANILLA_MOD_ENTRY_DATA["master_locale"] = TranslationServer.get_locale()
+	
 	yield(CRoot,"ready")
 	CRoot.add_child(self)
 	# Set the logging interval
@@ -208,6 +225,8 @@ func _init(e,v,w):
 	CRoot.add_child(load("res://HevLib/logging/_HevLib_Gamespace_Canvas.tscn").instance())
 	CRoot.add_child(load("res://HevLib/scenes/keymapping/keybind_interrupt.tscn").instance())
 	yield(self,"process_tick")
+	
+	
 	
 	for i in FolderAccess.__fetch_folder_files("user://cache/updates/zip_cache/",false,true):
 		dir.remove(i)
@@ -408,6 +427,78 @@ func storeLogCache():
 		file.store_string(logCache.join("\n") + "\n")
 		file.close()
 		logCache.clear()
+
+const VANILLA_MOD_ENTRY_DATA = {
+	"name":"ΔV: Rings of Saturn",
+	"id":"kodera.vanilla",
+	"priority":0,
+	"version_data":{
+		"version_major":1,
+		"version_minor":0,
+		"version_bugfix":0,
+		"version_metadata":"",
+		"full_version_array":[1,0,0],
+		"full_version_string":"1.0.0",
+		"legacy_mod_version":"1.0.0"
+	},
+	"mod_icon":{
+		"has_icon_file":true,
+		"icon_path":"res://HevLib/ui/mod_menu/vanilla/vanilla_icon.stex"
+	},
+	"library_information":{
+		"is_library":false,
+		"always_display":true
+	},
+	"file_path":"",
+	"manifest":{
+		"has_manifest":true,
+		"manifest_version":2.2,
+		"manifest_data":{
+			"mod_information":{
+				"name":"ΔV: Rings of Saturn",
+				"id":"kodera.vanilla",
+				"description":"HEVLIB_VANILLA_DESCRIPTION",
+				"brief":"HEVLIB_VANILLA_BRIEF",
+				"author":"Kodera Software",
+				"credits":[]
+			},
+			"version":{
+				"version_major":1,
+				"version_minor":0,
+				"version_bugfix":0,
+				"version_metadata":"",
+				"version_string":"1.0.0"
+			},
+			"tags":{
+				
+			},
+			"links":{
+				"HEVLIB_DISCORD":{"URL":"https://discord.gg/dv"},
+				"HEVLIB_NEXUS":{"URL":"https://www.nexusmods.com/games/dvringsofsaturn"},
+				"HEVLIB_WIKI":{"URL":"https://delta-v.kodera.pl/index.php/Main_Page"},
+				"HEVLIB_BUGREPORTS":{"URL":"https://discord.com/channels/426287934870781952/1067385553261166602"},
+				"HEVLIB_VANILLA_STEAM_STORE":{"URL":"https://store.steampowered.com/app/846030/DV_Rings_of_Saturn/","ICON":"res://HevLib/ui/themes/icons/steam.stex","TOOLTIP":"HEVLIB_VANILLA_STEAM_STORE_TOOLTIP"},
+				"HEVLIB_VANILLA_ITCH_STORE":{"URL":"https://koder.itch.io/dv-rings-of-saturn/","ICON":"res://HevLib/ui/themes/icons/itch.stex","TOOLTIP":"HEVLIB_VANILLA_ITCH_STORE_TOOLTIP"},
+				"HEVLIB_VANILLA_EPIC_STORE":{"URL":"https://store.epicgames.com/en-US/p/deltav-rings-of-saturn-4cd187/","ICON":"res://HevLib/ui/themes/icons/epic.stex","TOOLTIP":"HEVLIB_VANILLA_EPIC_STORE_TOOLTIP"},
+				"HEVLIB_VANILLA_GOG_STORE":{"URL":"https://www.gog.com/en/game/dv_rings_of_saturn/","ICON":"res://HevLib/ui/themes/icons/gog.stex","TOOLTIP":"HEVLIB_VANILLA_GOG_STORE_TOOLTIP"},
+				
+			},
+			"configs":{
+				
+			},
+			"manifest_definitions":{
+				"manifest_version":2.1,
+				"dependancy_mod_ids":Array(),
+				"conflicting_mod_ids":Array(),
+				"complementary_mod_ids":Array(),
+			}
+		}
+	},
+	"zip":"",
+	"drivers":Dictionary(),
+	"mod_type":"mod",
+	"enabled":true,
+}
 
 # These achievements aren't marked as needing stats in the achievement file, but need them anyway
 const ANNOYING_AS_FUCK_ACHIEVEMENTS = {
@@ -6687,7 +6778,7 @@ class _ManifestV2:
 					complimentaries[mod] = items
 		return complimentaries
 	
-	static func __check_mod_conflicts(mod_id):
+	static func __check_mod_conflicts(mod_id) -> PoolStringArray:
 		var complimentaries : PoolStringArray = PoolStringArray()
 		for mod in __get_manifest_entry("manifest_definitions","conflicting_mod_ids",mod_id):
 			if __mod_exists(mod):

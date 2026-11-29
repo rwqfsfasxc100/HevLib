@@ -31,7 +31,7 @@
 
 extends "res://menu/TitleMenu.gd"
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 var mm2_titlemenu_uinit : bool = false
 func _ready():
@@ -42,67 +42,67 @@ func _ready():
 	update_timer.connect("timeout",self,"update_recheck")
 	update_timer.start(30)
 	if pointers.is_editor:
-		var devMenu:Popup = load("res://HevLib/ui/mod_menu/titlescreen/editor/DevPushMenu.tscn").instance()
+		var devMenu : Popup = load("res://HevLib/ui/mod_menu/titlescreen/editor/DevPushMenu.tscn").instance()
 		add_child(devMenu)
 		move_child(devMenu,0)
-	var mm2_entry:Dictionary = pointers.ManifestV2.__get_mod_by_id("hev.ModMenu2")
+	var mm2_entry : Dictionary = pointers.ManifestV2.__get_mod_by_id("hev.ModMenu2")
 	if mm2_entry:
-		var mm2_ver:Array = mm2_entry.get("version_data",{}).get("full_version_array",[0,0,0])
+		var mm2_ver : Array = mm2_entry.get("version_data",Dictionary()).get("full_version_array",[0,0,0])
 		if not pointers.DataFormat.__compare_versions(mm2_ver[0],mm2_ver[1],mm2_ver[2],1,1,2):
 			return
 		
-		var no_margins:MarginContainer = $NoMargins
-		var popups:CenterContainer = $NoMargins/Popups
+		var no_margins : MarginContainer = $NoMargins
+		var popups : CenterContainer = $NoMargins/Popups
 		
-		var btnContainer:HBoxContainer = HBoxContainer.new()
+		var btnContainer : HBoxContainer = HBoxContainer.new()
 		btnContainer.name = "ModMenuButtonContainer"
-		var mmBtn:Button = Button.new()
+		var mmBtn : Button = Button.new()
 		mmBtn.text = "HEVLIB_MOD_MENU"
 		mmBtn.size_flags_horizontal = Button.SIZE_EXPAND_FILL
 		btnContainer.add_child(mmBtn)
 		
-		var chnglgMenu:Popup = load("res://HevLib/ui/mod_menu/changelogs/ChangelogMenu.tscn").instance()
+		var chnglgMenu : Popup = load("res://HevLib/ui/mod_menu/changelogs/ChangelogMenu.tscn").instance()
 		chnglgMenu.rect_size = Vector2(1280,720)
 		no_margins.add_child(chnglgMenu)
 		
-		var chnglgBtn:Button = load("res://HevLib/ui/mod_menu/changelogs/ChangelogButton.tscn").instance()
+		var chnglgBtn : Button = load("res://HevLib/ui/mod_menu/changelogs/ChangelogButton.tscn").instance()
 		chnglgBtn.name = "Changelogs"
 		chnglgBtn.text = "HEVLIB_CHANGELOGS_NEW"
 		chnglgBtn.changelog_menu = NodePath("../../../../../../NoMargins/ChangelogMenu")
 		btnContainer.add_child(chnglgBtn)
 		
-		var notifBtn:Button = load("res://HevLib/ui/mod_menu/ModNotificationButton.tscn").instance()
+		var notifBtn : Button = load("res://HevLib/ui/mod_menu/ModNotificationButton.tscn").instance()
 		btnContainer.add_child(notifBtn)
 		$MarginContainer/VBoxContainer/MarginContainer2/GridContainer.add_child(btnContainer)
 		
-		var mm2:Popup = load("res://HevLib/ui/mod_menu/ModMenu.tscn").instance()
+		var mm2 : Popup = load("res://HevLib/ui/mod_menu/ModMenu.tscn").instance()
 		mmBtn.connect("pressed",mm2,"show_menu")
 		no_margins.add_child(mm2)
 		
-		var restart:Popup = load("res://HevLib/ui/mod_menu/updates/MMRestartDialog.tscn").instance()
+		var restart : Popup = load("res://HevLib/ui/mod_menu/updates/MMRestartDialog.tscn").instance()
 		popups.add_child(restart)
 		
-		var updMenu:Popup = load("res://HevLib/ui/mod_menu/updates/UpdatesMenu.tscn").instance()
+		var updMenu : Popup = load("res://HevLib/ui/mod_menu/updates/UpdatesMenu.tscn").instance()
 		updMenu.restart_dialog_path = NodePath("../Popups/MMRestartDialog")
 		updMenu.notifications_button_path = NodePath("../../MarginContainer/VBoxContainer/MarginContainer2/GridContainer/ModMenuButtonContainer/Notifications")
 		no_margins.add_child(updMenu)
 		
-		var updNotifier:Popup = load("res://HevLib/ui/mod_menu/updates/UpdateNotifier.tscn").instance()
+		var updNotifier : Popup = load("res://HevLib/ui/mod_menu/updates/UpdateNotifier.tscn").instance()
 		updNotifier.update_menu_path = NodePath("../../UpdatesMenu")
 		popups.add_child(updNotifier)
 	else:
-		var popups:CenterContainer = $NoMargins/Popups
-		var restart:Popup = load("res://HevLib/ui/mod_menu/updates/MMRestartDialog.tscn").instance()
+		var popups : CenterContainer = $NoMargins/Popups
+		var restart : Popup = load("res://HevLib/ui/mod_menu/updates/MMRestartDialog.tscn").instance()
 		popups.add_child(restart)
 		
-		var updMenu:Popup = load("res://HevLib/ui/mod_menu/updates/UpdatesMenu.tscn").instance()
+		var updMenu : Popup = load("res://HevLib/ui/mod_menu/updates/UpdatesMenu.tscn").instance()
 		updMenu.restart_dialog_path = NodePath("../Popups/MMRestartDialog")
 		$NoMargins.add_child(updMenu)
 		
-		var updNotifier:Popup = load("res://HevLib/ui/mod_menu/updates/UpdateNotifier.tscn").instance()
+		var updNotifier : Popup = load("res://HevLib/ui/mod_menu/updates/UpdateNotifier.tscn").instance()
 		updNotifier.update_menu_path = NodePath("../../UpdatesMenu")
 		popups.add_child(updNotifier)
-var update_timer:Timer = Timer.new()
+var update_timer : Timer = Timer.new()
 func update_recheck():
 	pointers.fetch_mod_updates()
 	update_timer.start(60)

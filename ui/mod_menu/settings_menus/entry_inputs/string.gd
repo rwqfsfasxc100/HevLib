@@ -31,21 +31,21 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var volatile = false
+var volatile : bool = false
 
-onready var name_label = $Label
-onready var label_button = $Label/LABELBUTTON
-onready var line_edit = $LineEdit
-onready var reset_button = $reset
+onready var name_label : Label = $Label
+onready var label_button : Button = $Label/LABELBUTTON
+onready var line_edit : LineEdit = $LineEdit
+onready var reset_button : Button = $reset
 func _ready():
 	var value = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
 	if value == null:
@@ -57,15 +57,14 @@ func _ready():
 	line_edit.secret = CONFIG_DATA.get("secret",false)
 	line_edit.clear_button_enabled = CONFIG_DATA.get("clear_button",false)
 	line_edit.placeholder_text = CONFIG_DATA.get("placeholder","HEVLIB_CONFIG_LINEEDIT_PLACEHOLDER")
-	var desc = str(CONFIG_DATA.get("description",""))
+	var desc : String = CONFIG_DATA.get("description","")
 	if volatile:
-		if desc != "":
+		if desc:
 			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
 	label_button.hint_tooltip = desc
 	add_to_group("hevlib_settings_tab",true)
-
 
 func recheck_availability():
 	yield(pointers,"process_tick")
@@ -78,24 +77,23 @@ func recheck_availability():
 		reset_button.visible = false
 		label_button.focus_neighbour_right = label_button.get_path_to(line_edit)
 		line_edit.focus_neighbour_left = line_edit.get_path_to(label_button)
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
-	if requirements.size() >= 1:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
+	if requirements:
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					line_edit.modulate = Color(0.6,0.6,0.6,1)
@@ -106,7 +104,7 @@ func recheck_availability():
 					line_edit.modulate = Color(1,1,1,1)
 					line_edit.editable = true
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					line_edit.modulate = Color(1,1,1,1)
@@ -122,14 +120,11 @@ func recheck_availability():
 		line_edit.modulate = Color(1,1,1,1)
 		line_edit.editable = true
 
-
 func _reset_pressed():
-	var defaultVal = CONFIG_DATA.get("default","")
+	var defaultVal : String = CONFIG_DATA.get("default","")
 	line_edit.text = defaultVal
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != defaultVal:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != defaultVal:
+		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,defaultVal)
 	line_edit.grab_focus()
 	reset_button.visible = false
@@ -139,21 +134,19 @@ func _draw():
 func refocus():
 	label_button.rect_size = name_label.rect_size
 	pointers.ConfigDriver.set_button_focus(self,line_edit)
-	
 
 func _visibility_changed():
 	refocus()
 	if get_position_in_parent() == 0:
 		label_button.grab_focus()
-var caret_pos = 0
+
+var caret_pos : int = 0
 
 func _on_LineEdit_text_entered(new_text):
 	caret_pos = line_edit.caret_position
 	line_edit.text = new_text
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != new_text:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != new_text:
+		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,new_text)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
@@ -167,11 +160,11 @@ func _timeout():
 func triggerVolatile():
 	pointers.has_updated = true
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return line_edit
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

@@ -31,7 +31,7 @@
 
 extends Popup
 
-var filter_offset:Vector2 = Vector2(200,200)
+var filter_offset : Vector2 = Vector2(200,200)
 
 func _visibility_changed():
 	_on_resize()
@@ -64,5 +64,4 @@ func hider():
 
 func _about_to_show():
 	lastFocus = get_focus_owner()
-	var container = $base/URLContainer/VBoxContainer/ScrollContainer/VBoxContainer
 	_on_resize()

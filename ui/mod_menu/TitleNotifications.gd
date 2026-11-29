@@ -37,6 +37,7 @@ func _ready():
 	check()
 	pointers.connect("updates_fetched",self,"check")
 	visible = false
+
 var visibility : bool = false
 
 func check():
@@ -76,22 +77,19 @@ func _process(delta):
 
 func _timeout():
 	check()
+
 var focused : bool = false
 var key_focus : bool = false
 var mouse_focus : bool = false
 
-
 func _focus_entered():
 	key_focus = true
-
 
 func _focus_exited():
 	key_focus = false
 
-
 func _mouse_entered():
 	mouse_focus = true
-
 
 func _mouse_exited():
 	mouse_focus = false

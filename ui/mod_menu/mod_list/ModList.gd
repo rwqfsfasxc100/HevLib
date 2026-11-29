@@ -31,8 +31,8 @@
 
 extends HBoxContainer
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var mod_box:PackedScene = load("res://HevLib/ui/mod_menu/mod_list/mod_box/ModBox.tscn")
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var mod_box : PackedScene = load("res://HevLib/ui/mod_menu/mod_list/mod_box/ModBox.tscn")
 
 export (NodePath) var info_icon = NodePath("")
 export (NodePath) var info_name = NodePath("")
@@ -63,7 +63,7 @@ onready var settings_menu = get_node(settings_menu_path)
 export (NodePath) var changelogs_menu_path = NodePath("")
 onready var changelogs_menu = get_node(changelogs_menu_path)
 
-onready var listContainer = $ScrollContainer/VBoxContainer
+onready var listContainer : VBoxContainer = $ScrollContainer/VBoxContainer
 
 export (NodePath) var conflict_button_path = NodePath("")
 export (NodePath) var dependancies_button_path = NodePath("")
@@ -76,7 +76,7 @@ onready var updates_button = get_node(updates_button_path)
 export (NodePath) var toggle_modlet_box = NodePath("")
 export (NodePath) var toggle_modlet_button = NodePath("")
 
-var yet_to_connect = true
+var yet_to_connect : bool = true
 
 export (NodePath) var author_header = NodePath("")
 export (NodePath) var author_splitter = NodePath("")
@@ -87,20 +87,13 @@ export (NodePath) var languages_splitter = NodePath("")
 
 
 func about_to_show():
-#	if yet_to_connect:
-#		yet_to_connect = false
-#		var restart_dialog = subroot.restart_menu
-#		restart_dialog.get_node("PanelContainer/VBoxContainer/HBoxContainer/Restart/Button").connect("pressed",self,"_restart")
-#		restart_dialog.get_node("PanelContainer/VBoxContainer/HBoxContainer/Exit/Button").connect("pressed",self,"_exit")
-#		restart_dialog.get_node("PanelContainer/VBoxContainer/HBoxContainer/Cancel/Button").connect("pressed",self,"restart_cancel")
-	var nodes = listContainer.get_children()
-	if nodes.size() >= 2:
-		nodes[0]._pressed()
+	if listContainer.get_child_count() > 1:
+		listContainer.get_child(0)._pressed()
 	filter_btn.current_text = ""
 	filter_btn.keys_pressed = ""
 
-export var subroot_path = NodePath("")
-onready var subroot = get_node(subroot_path)
+export (NodePath) var subroot_path = NodePath("")
+onready var subroot : Node = get_node_or_null(subroot_path)
 
 func _restart():
 	Settings.restartGame()
@@ -112,16 +105,15 @@ func restart_cancel():
 	subroot.restart_menu.hide()
 
 
-var http = HTTPRequest.new()
-var ptnull = false
+var http : HTTPRequest = HTTPRequest.new()
+var ptnull : bool = false
 func _ready():
-	add_child(http)
 	http.connect("request_completed",self,"update_return")
 	
-	tween = Tween.new()
+	add_child(http)
 	add_child(tween)
 	
-	var information_nodes = {
+	var information_nodes : Dictionary = {
 		"mod_list":self,
 		"info_icon":get_node(info_icon),
 		"info_name":get_node(info_name),
@@ -156,61 +148,42 @@ func _ready():
 		"credits_splitter":get_node(credits_splitter),
 		"languages_splitter":get_node(languages_splitter),
 	}
-	var data:Dictionary = pointers.ManifestV2.__get_mod_data().duplicate(true)
-	var groups = {}
-	var mod_data = {}
-	var vdata = load("res://HevLib/ui/mod_menu/vanilla/data_dict.gd").get_script_constant_map()
-	var vd = vdata.VANILLA
+	var data : Dictionary = pointers.ManifestV2.__get_mod_data().duplicate(true)
+	var groups : Dictionary = Dictionary()
+	var mod_data : Dictionary = Dictionary()
 	
-	var ver = pointers.DataFormat.__get_vanilla_version()
-	var verstr = str(ver[0]) + "." + str(ver[1]) + "." + str(ver[2])
+	mod_data["VANILLA"] = pointers.VANILLA_MOD_ENTRY_DATA.duplicate(true)
 	
-	vd["manifest"]["manifest_data"]["version"]["version_major"] = ver[0]
-	vd["manifest"]["manifest_data"]["version"]["version_minor"] = ver[1]
-	vd["manifest"]["manifest_data"]["version"]["version_bugfix"] = ver[2]
-	vd["manifest"]["manifest_data"]["version"]["version_string"] = verstr
-	
-	vd["version_data"]["version_major"] = ver[0]
-	vd["version_data"]["version_minor"] = ver[1]
-	vd["version_data"]["version_bugfix"] = ver[2]
-	vd["version_data"]["full_version_array"] = ver
-	vd["version_data"]["full_version_string"] = verstr
-	vd["version_data"]["legacy_mod_version"] = verstr
-	
-	vd["master_locale"] = TranslationServer.get_locale()
-	
-	mod_data.merge({"VANILLA":vd})
-	
-	var manifests = []
-	var manifestGroups = {}
-	var mainManifestMods = {}
+	var manifests : Array = Array()
+	var manifestGroups : Dictionary = Dictionary()
+	var mainManifestMods : Dictionary = Dictionary()
 	
 	for modlet in pointers.ManifestV2.__get_disabled_modlets():
 		data[modlet] = pointers.ManifestV2.__make_mod_entry(pointers.ManifestV2.__concat_mod_info(modlet))
 	
 	for mod in data.keys():
-		var fname:String = mod.split("/",false)[1]
-		var info:Dictionary = data[mod]
-		var zipinfo:String = pointers.ManifestV2.__match_mod_path_to_zip(mod)
+		var fname : String = mod.split("/",false)[1]
+		var info : Dictionary = data[mod]
+		var zipinfo : String = pointers.ManifestV2.__match_mod_path_to_zip(mod)
 		info["zip"] = zipinfo
 		if not fname in groups:
-			groups[fname] = {}
+			groups[fname] = Dictionary()
 		if info["manifest"]["has_manifest"]:
-			var id:String = info["manifest"]["manifest_data"]["mod_information"]["id"]
+			var id : String = info["manifest"]["manifest_data"]["mod_information"]["id"]
 			if not id in manifests:
 				manifests.append(id)
 		groups[fname][mod] = info
 	for modClass in groups:
-		var groupID:String = ""
-		var group:Dictionary = groups[modClass]
-		var mainManifestMod:String = ""
-		for modpath in group:
-			var mod:Dictionary = group[modpath]
+		var groupID : String = ""
+		var group : Dictionary = groups[modClass]
+		var mainManifestMod : String = ""
+		for modpath in group.keys():
+			var mod : Dictionary = group[modpath]
 			if mod["manifest"]["has_manifest"]:
-				var id:String = mod["manifest"]["manifest_data"]["mod_information"]["id"]
+				var id : String = mod["manifest"]["manifest_data"]["mod_information"]["id"]
 				if groupID:
-					var thisSize:int = id.split(".").size()
-					var groupSize:int = groupID.split(".").size()
+					var thisSize : int = id.split(".").size()
+					var groupSize : int = groupID.split(".").size()
 					if thisSize < groupSize:
 						groupID = id
 						mainManifestMod = modpath
@@ -219,14 +192,14 @@ func _ready():
 				else:
 					groupID = id
 					mainManifestMod = modpath
-		var idSplit:PoolStringArray = groupID.split(".")
-		var baseID:String = groupID
+		var idSplit : PoolStringArray = groupID.split(".")
+		var baseID : String = groupID
 		
 		if groupID:
 			if idSplit.size() > 1:
 				baseID = idSplit[0] + "." + idSplit[1]
 			if not baseID in manifestGroups:
-				manifestGroups[baseID] = {}
+				manifestGroups[baseID] = Dictionary()
 			manifestGroups[baseID].merge(group.duplicate(true))
 			mainManifestMods[groupID] = mainManifestMod
 		else:
@@ -235,20 +208,20 @@ func _ready():
 				mainManifestMods[i] = i
 	for mod in manifestGroups:
 		if manifestGroups[mod].size() > 1:
-			var main = mainManifestMods[mod]
-			var mainmod = data[main].duplicate()
-			mainmod.merge({"children":{}})
+			var main : String = mainManifestMods[mod]
+			var mainmod : Dictionary = data[main].duplicate()
+			mainmod["children"] = {}
 			for item in manifestGroups[mod]:
 				if item != main:
-					mainmod["children"].merge({item:manifestGroups[mod][item]})
+					mainmod["children"][item] = manifestGroups[mod][item]
 			mod_data[main] = mainmod
 		else:
-			var modgroup = manifestGroups[mod].keys()[0]
+			var modgroup : String = manifestGroups[mod].keys()[0]
 			mod_data[modgroup] = data[modgroup]
 	
 	for mod in mod_data:
-		var info = mod_data[mod]
-		var button = mod_box.instance()
+		var info : Dictionary = mod_data[mod]
+		var button : Node = mod_box.instance()
 		
 		button.MOD_INFO = info
 		button.name = info["name"]
@@ -256,29 +229,25 @@ func _ready():
 		button.information_nodes = information_nodes
 		button.modulate = Color(1,1,1,0)
 		listContainer.add_child(button)
-	var node = get_node("ScrollContainer/VBoxContainer")
-	var index = 1
-	var sorting  = true
-	var sorted_nodes = node.get_children()
+	var index : int = 1
+	var sorting : bool = true
+	var sorted_nodes : Array = listContainer.get_children()
 	sorted_nodes.sort_custom(self,"sort")
 	for n in sorted_nodes:
-		node.move_child(n,sorted_nodes.size())
-	var BS = HBoxContainer.new()
+		listContainer.move_child(n,sorted_nodes.size())
+	var BS : HBoxContainer = HBoxContainer.new()
 	BS.set_script(load("res://HevLib/ui/mod_menu/mod_list/BottomSeparator.gd"))
 	BS.connect("visibility_changed",BS,"_visibility_changed")
 	BS.name = "HEVLIB_NODE_SEPARATOR_IGNORE_PLS"
-	node.add_child(BS)
+	listContainer.add_child(BS)
 
-func sort(a: Node, b: Node): 
+func sort(a : Node, b : Node): 
 	return a.MOD_INFO.name.naturalnocasecmp_to(b.MOD_INFO.name) < 0
 	
-export var desc_scroll_box = NodePath("")
+export (NodePath) var desc_scroll_box = NodePath("")
 onready var dp = get_node(desc_scroll_box)
 
-func _draw():
-	pass
-
-var aligned_zero_focus = false
+var aligned_zero_focus : bool = false
 
 func make_info_default_state():
 	get_node(info_version).text = ""
@@ -298,32 +267,31 @@ func make_info_default_state():
 	get_node(toggle_modlet_button).change_modlet_to(null,"")
 
 
-func _process(_delta):
-	
-	var dp_d_size = dp.get_parent().rect_size
+func _process(_delta : float):
+	var dp_d_size : Vector2 = dp.get_parent().rect_size
 	dp.rect_min_size = dp_d_size
 	dp.rect_size = dp_d_size
-	if count_label.count <= 1:
+	if count_label.count < 2:
 		if not aligned_zero_focus:
 			get_node(info_desc).grab_focus()
 			make_info_default_state()
 			aligned_zero_focus = true
 	else:
 		if aligned_zero_focus:
-			var node = get_visible_mods()
-			if node.size() >= 1:
-				var ar = node[0]
-				var iconTexture = null
+			var node : Array = get_visible_mods()
+			if node.size() > 0:
+				var ar : Dictionary = node[0]
+				var iconTexture : Texture = null
 				if ar["mod_icon"]["has_icon_file"]:
-					var icon_filepath = ar["mod_icon"]["icon_path"]
+					var icon_filepath : String = ar["mod_icon"]["icon_path"]
 					if icon_filepath.get_extension().to_lower() == "stex":
-						var tex = StreamTexture.new()
+						var tex : StreamTexture = StreamTexture.new()
 						tex.load_path = icon_filepath
 						iconTexture = tex
 					elif icon_filepath.get_extension().to_lower() in pointers.SUPPORTED_IMAGE_EXTENSIONS:
 						iconTexture = pointers.FileAccess.__load_png(icon_filepath)
 				else:
-					var tex = StreamTexture.new()
+					var tex : StreamTexture = StreamTexture.new()
 					tex.load_path = "res://HevLib/ui/themes/icons/missing_icon.png.stex"
 					iconTexture = tex
 				get_node(info_name).text = ar["name"]
@@ -333,14 +301,10 @@ func _process(_delta):
 				get_node(info_author).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["author"]))
 				get_node(info_desc_text).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["description"]))
 				get_node(info_desc_author).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["author"]))
-				var credits = ""
+				var credits : PoolStringArray = PoolStringArray()
 				for c in ar["manifest"]["manifest_data"]["mod_information"]["credits"]:
-					c = TranslationServer.translate(c)
-					if credits:
-						credits = credits + "\n" + c
-					else:
-						credits = c
-				get_node(info_desc_credits).parse_bbcode(credits)
+					credits.append(TranslationServer.translate(c))
+				get_node(info_desc_credits).parse_bbcode(credits.join("\n"))
 				var languages = ""
 				get_node(info_desc_languages).parse_bbcode(languages)
 				get_node(info_icon).texture = iconTexture
@@ -351,35 +315,28 @@ func _process(_delta):
 			
 			aligned_zero_focus = false
 
-var currently_selected_mod_id:String = ""
+var currently_selected_mod_id : String = ""
 
-var file:File = File.new()
+var file : File = File.new()
+const skip_name = "HEVLIB_NODE_SEPARATOR_IGNORE_PLS"
 
 func get_visible_mods():
-	var array = []
-	var skip_name = "HEVLIB_NODE_SEPARATOR_IGNORE_PLS"
-	var node = get_node("ScrollContainer/VBoxContainer")
-	var children = node.get_children()
-	for child in children:
-		if child.name == skip_name:
-			continue
-		
-		var visibility = child.visible
-		if visibility:
+	var array : Array = Array()
+	for child in listContainer.get_children():
+		if child.visible and child.name != skip_name:
 			array.append(child.MOD_INFO)
-		
 	return array
 
-export var conflict_menu_path = NodePath("")
-export var dependancy_menu_path = NodePath("")
-export var update_menu_path = NodePath("")
-onready var conflict_menu = get_node(conflict_menu_path)
-onready var dependancy_menu = get_node(dependancy_menu_path)
-onready var update_menu = get_node(update_menu_path)
+export (NodePath) var conflict_menu_path = NodePath("")
+export (NodePath) var dependancy_menu_path = NodePath("")
+export (NodePath) var update_menu_path = NodePath("")
+onready var conflict_menu : Node = get_node(conflict_menu_path)
+onready var dependancy_menu : Node = get_node(dependancy_menu_path)
+onready var update_menu : Node = get_node(update_menu_path)
 
 func _open_conflicts():
-	var conflicts = pointers.ManifestV2.__check_mod_conflicts(currently_selected_mod_id)
-	var cfmods = ""
+	var conflicts : PoolStringArray = pointers.ManifestV2.__check_mod_conflicts(currently_selected_mod_id)
+	var cfmods : String = ""
 	for mod in conflicts:
 		if mod.begins_with("res://"):
 			cfmods += "\n ->" + pointers.ManifestV2.__get_mod_data()[mod].get("name",mod.split("/",false)[1]) + " (" + mod + ")"
@@ -388,9 +345,7 @@ func _open_conflicts():
 			cfmods += "\n ->" + data.get("name",mod.split("/",false)[1]) + " (" + data.get("manifest",{}).get("manifest_data",{}).get("mod_information",{}).get("id",mod) + ")"
 	conflict_menu.dialog_text = TranslationServer.translate("HEVLIB_CONFLICT_INFO_BODY") % cfmods
 	conflict_menu.popup()
-	var size = Settings.getViewportSize()
-	var offset = (size - conflict_menu.rect_size) / 2
-	conflict_menu.rect_position = offset
+	conflict_menu.rect_position = (Settings.getViewportSize() - conflict_menu.rect_size) / 2.0
 	conflict_menu.rect_size = Vector2(700,450)
 
 func _open_dependancies():
@@ -405,14 +360,12 @@ func _open_dependancies():
 		cfmods += "\n -> %s" % (("%s (%s)" % [depModName.get_basename(),mod]) if depModName else mod)
 	dependancy_menu.dialog_text = TranslationServer.translate("HEVLIB_DEPENDANCY_INFO_BODY") % cfmods
 	dependancy_menu.popup()
-	var size = Settings.getViewportSize()
-	var offset = (size - dependancy_menu.rect_size) / 2
-	dependancy_menu.rect_position = offset
+	dependancy_menu.rect_position = (Settings.getViewportSize() - dependancy_menu.rect_size) / 2.0
 	dependancy_menu.rect_size = Vector2(700,450)
 
 func _open_updates():
-	var update_data:Dictionary = pointers.needs_updates[currently_selected_mod_id]
-	var tex:String = TranslationServer.translate("HEVLIB_UPDATE_INFO_BODY") % [
+	var update_data : Dictionary = pointers.needs_updates[currently_selected_mod_id]
+	update_menu.dialog_text = TranslationServer.translate("HEVLIB_UPDATE_INFO_BODY") % [
 			"%d.%d.%d" % [
 				update_data["version"][0],
 				update_data["version"][1],
@@ -424,18 +377,15 @@ func _open_updates():
 				update_data["new_version"][2]
 			]
 		]
-	update_menu.dialog_text = tex
 	update_menu.popup()
-	var size = Settings.getViewportSize()
-	var offset = (size - update_menu.rect_size) / 2
-	update_menu.rect_position = offset
+	update_menu.rect_position = (Settings.getViewportSize() - update_menu.rect_size) / 2.0
 	update_menu.rect_size = Vector2(700,450)
 	
 
 var zip_folder = "user://cache/updates/zip_cache/"
 func updates_started():
-	var data:Dictionary = pointers.needs_updates[currently_selected_mod_id]
-	var github:String = data.get("github","")
+	var data : Dictionary = pointers.needs_updates[currently_selected_mod_id]
+	var github : String = data.get("github","")
 	if github:
 		http.download_file = zip_folder + data["file_name"]
 		http.request(github)
@@ -443,29 +393,29 @@ func updates_started():
 	
 	get_node("../../../../../../WAIT").popup_centered()
 
-func update_return(result, response_code,headers,body):
-	var fp = http.download_file
+func update_return(result : int, response_code : int,headers : PoolStringArray,body : PoolByteArray):
+	var fp : String = http.download_file
 	http.download_file = ""
 	updating_percent = false
 	_downloaded_zip(fp)
 
-var updating_percent = false
-var percent:float = 0
-var bytes_downloaded: int = 0
-var total_bytes: int = 0
+var updating_percent : bool = false
+var percent : float = 0
+var bytes_downloaded : int = 0
+var total_bytes : int = 0
 
-func _downloaded_zip(filepath):
+func _downloaded_zip(filepath : String):
 	get_node("../../../../../../WAIT").hide()
 	pointers.needs_updates.erase(currently_selected_mod_id)
 	subroot.restart_menu.popup_centered()
 	if filepath:
 		pointers.FileAccess.__precache_mod_file(filepath)
 	updates_button.visible = false
-var tween
+var tween : Tween = Tween.new()
 func _visibility_changed():
 	if is_visible_in_tree():
 		yield(pointers,"process_tick")
-		var count = 0.03125
+		var count : float = 0.03125
 		for child in listContainer.get_children():
 			if "MOD_INFO" in child:
 				tween.interpolate_property(child,"modulate",Color(1,1,1,0),Color(1,1,1,1),0.25,Tween.TRANS_LINEAR,Tween.EASE_IN,count)

@@ -70,7 +70,6 @@ func add_mod():
 	var icon = get_node("ICON")
 	var button = get_node("MOD_BUTTON")
 	var name_label = get_node("MOD_BUTTON/VBoxContainer/NAME")
-	var author_label = get_node("MOD_BUTTON/VBoxContainer/AUTHOR")
 	button.connect("pressed",self,"_pressed")
 	
 	var mod_id = DATA["formatted"]["header_data"].get("MOD_ID")
@@ -79,12 +78,13 @@ func add_mod():
 	if not this_name:
 		this_name = mod_id
 	name_label.text = DATA["formatted"]["header_data"].get("MOD_NAME")
-	var author = DATA["formatted"]["header_data"].get("AUTHOR")
-	author_label.text = author
+	get_node("MOD_BUTTON/VBoxContainer/AUTHOR").text = DATA["formatted"]["header_data"].get("AUTHOR")
 	unique_icon = filepath + mod_id + ".png"
 	if not file.file_exists(unique_icon) or ((Time.get_unix_time_from_system() - file.get_modified_time(unique_icon)) < (7 * 3600)):
-		var icon_url = DATA.get("icon_path","")
+		var icon_url : String = DATA.get("icon_path","")
 		if icon_url:
+			if not is_inside_tree():
+				yield(self,"tree_entered")
 			$iconrequest.download_file = unique_icon
 			$iconrequest.connect("request_completed",self,"icon_requested")
 			$iconrequest.request(icon_url)

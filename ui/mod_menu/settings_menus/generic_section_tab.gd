@@ -31,11 +31,13 @@
 
 extends Tabs
 
-var section_info = {}
+var section_info : Dictionary = Dictionary()
 
-var section_values = {}
+var section_values : Dictionary = Dictionary()
 
-var mod = ""
+var mod : String = ""
+
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func _draw():
 	$MarginContainer.rect_size = rect_size
@@ -43,38 +45,37 @@ func _draw():
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func _ready():
-	var close_button = $MarginContainer/VBoxContainer/HBoxContainer/CloseButton
-	var ordered_section_info:Dictionary = {}
-	var orderof = {}
-	var reorder = []
+	var ordered_section_info : Dictionary = Dictionary()
+	var orderof : Dictionary = Dictionary()
+	var reorder : Array = Array()
 	for entry in section_info:
 		var secentry = section_info[entry]
 		if "display_order_position" in secentry:
-			var pos = secentry.display_order_position
+			var pos : int = secentry.display_order_position
 			while pos in orderof:
 				pos += 1
 			orderof[pos] = [entry,secentry]
 		else:
 			reorder.append([entry,secentry])
-	var ctr = 0
+	var ctr : int = 0
 	for i in orderof:
 		if i > ctr:
 			ctr = i
 	for i in reorder:
 		ctr += 1
 		orderof[ctr] = i
-	var orderKeys = orderof.keys()
+	var orderKeys : Array = orderof.keys()
 	orderKeys.sort()
 	for r in orderKeys:
-		var i = orderof[r]
+		var i : Array = orderof[r]
 		ordered_section_info[i[0]] = i[1]
 	for entry in ordered_section_info:
-		var entry_info = ordered_section_info[entry]
-		var type = entry_info["type"].to_lower()
-		var wait = true
+		var entry_info : Dictionary = ordered_section_info[entry]
+		var type : String = entry_info["type"].to_lower()
+		var wait : bool = true
 		match type:
 			"bool","boolean":
-				var input = BOOL.instance()
+				var input : Node = BOOL.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -82,7 +83,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"color","colour":
-				var input = COLOR.instance()
+				var input : Node = COLOR.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -90,7 +91,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"float","int","integer","real":
-				var input = INT_FLOAT.instance()
+				var input : Node = INT_FLOAT.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -103,7 +104,7 @@ func _ready():
 						input.val_type = "float"
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"string","str":
-				var input = STRING.instance()
+				var input : Node = STRING.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -111,7 +112,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"option","optionbutton","option_button":
-				var input = OPTION.instance()
+				var input : Node = OPTION.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -119,7 +120,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"input":
-				var input = INPUT.instance()
+				var input : Node = INPUT.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -127,7 +128,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"action":
-				var input = ACTION.instance()
+				var input : Node = ACTION.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -135,7 +136,7 @@ func _ready():
 				input.CONFIG_MOD = mod
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 			"display":
-				var input = DISPLAY.instance()
+				var input : Node = DISPLAY.instance()
 				input.name = entry
 				input.CONFIG_DATA = entry_info
 				input.CONFIG_ENTRY = entry
@@ -144,25 +145,25 @@ func _ready():
 				wait = false
 				$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(input)
 		if wait:
-			yield(ModLoader._savedObjects[0],"process_tick")
-	var hb = HBoxContainer.new()
+			yield(pointers,"process_tick")
+	var hb : HBoxContainer = HBoxContainer.new()
 	hb.name = "BottomSeparatorForToolTipsPlsIgnore"
 	hb.set_script(load("res://HevLib/ui/mod_menu/mod_list/BottomSeparator.gd"))
-	hb.close_button = close_button
+	hb.close_button = $MarginContainer/VBoxContainer/HBoxContainer/CloseButton
 	hb.connect("visibility_changed",hb,"_visibility_changed")
 	$MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer.add_child(hb)
 #	breakpoint
 
 
 
-var BOOL = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/bool.tscn")
-var INT_FLOAT = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/int-float.tscn")
-var STRING = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/string.tscn")
-var OPTION = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/option_button.tscn")
-var INPUT = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/input.tscn")
-var ACTION = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/action.tscn")
-var COLOR = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/color.tscn")
-var DISPLAY = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/display.tscn")
+var BOOL : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/bool.tscn")
+var INT_FLOAT : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/int-float.tscn")
+var STRING : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/string.tscn")
+var OPTION : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/option_button.tscn")
+var INPUT : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/input.tscn")
+var ACTION : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/action.tscn")
+var COLOR : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/color.tscn")
+var DISPLAY : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/entry_inputs/display.tscn")
 
 func cancel():
 	get_parent().get_parent().get_parent().get_parent().get_parent().get_parent().cancel()

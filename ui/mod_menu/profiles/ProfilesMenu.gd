@@ -31,37 +31,36 @@
 
 extends Popup
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var profiles = []
-var display = []
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var profiles : Array = Array()
+var display : Array = Array()
 
-var current = -1
+var current : int = -1
 
-var new = -1
+var new : int = -1
 
-var forceReboot = false
+var forceReboot : bool = false
 
 onready var profile_selections = $PanelContainer/VBoxContainer/Main/VBoxContainer/ProfileSelections
-var c = ConfigFile.new()
-var dir = Directory.new()
+var c : ConfigFile = ConfigFile.new()
+var dir : Directory = Directory.new()
 
-var profiles_dir = "user://cfg/.profiles/"
-var profiles_setter = ".profiles.ini"
+var profiles_dir : String = "user://cfg/.profiles/"
+var profiles_setter : String = ".profiles.ini"
 
 func _about_to_show():
 	lastFocus = get_focus_owner()
 	refresh_list()
 
 func refresh_list():
-	profiles = []
-	display = []
+	profiles = Array()
+	display = Array()
 	profile_selections.clear()
 	profiles = pointers.FolderAccess.__fetch_folder_files(profiles_dir)
 	if ".profiles.ini" in profiles:
 		profiles.erase(".profiles.ini")
 	for i in profiles:
-		var entry = i.split("." + i.split(".")[i.split(".").size() - 1])[0]
-		display.append(entry)
+		display.append(i.get_file().get_basename())
 	for i in display:
 		profile_selections.add_item(i)
 	c.load(profiles_dir + profiles_setter)
@@ -81,8 +80,8 @@ func add_profile(txt):
 	profile_selections.selected = new
 
 func rename_profile(txt):
-	var old = display[profile_selections.selected]
-	var oldcfg = profiles_dir + old + ".cfg"
+	var old : String = display[profile_selections.selected]
+	var oldcfg : String = profiles_dir + old + ".cfg"
 	c.load(oldcfg)
 	c.set_value("HevLib/HEVLIB_CONFIG_SECTION_DRIVERS","profile_name",txt)
 	c.save(profiles_dir + txt + ".cfg")
@@ -95,22 +94,20 @@ func rename_profile(txt):
 	profile_selections.selected = new
 
 func delete_profile():
-	var oldpos = profile_selections.selected
+	var oldpos : int = profile_selections.selected
 	if oldpos == 0:
 		forceReboot = true
-	var old = display[profile_selections.selected]
-	var oldcfg = profiles_dir + old + ".cfg"
+	var old : String = display[profile_selections.selected]
+	var oldcfg : String = profiles_dir + old + ".cfg"
 	dir.remove(oldcfg)
-	var disp2 = display.duplicate(true)
+	var disp2 : Array = display.duplicate(true)
 	disp2.erase(old)
-	var nv = disp2[0]
+	var nv : String = disp2[0]
 	refresh_list()
 	
 	c.set_value("profiles","selected",nv)
 	c.save(profiles_dir + profiles_setter)
 	c.clear()
-	
-	pass
 
 func show_menu():
 	popup_centered()
@@ -129,8 +126,8 @@ func refocus():
 		Debug.l("I have no focus to fall back to!")
 
 func save_selection(index):
-	var i = profiles[index]
-	var conf = i.split("." + i.split(".")[i.split(".").size() - 1])[0]
+	var i : String = profiles[index]
+	var conf : String = i.get_file().get_basename()
 	
 	c.set_value("profiles","selected",conf)
 	c.save(profiles_dir + profiles_setter)
@@ -139,7 +136,6 @@ func save_selection(index):
 
 func profile_select(index):
 	new = index
-
 
 func save_profile_selection():
 	if (new != current) or forceReboot:

@@ -31,9 +31,9 @@
 
 extends HBoxContainer
 
-var data = {}
-var modname = ""
-var parent
+var data : Dictionary = Dictionary()
+var modname : String = ""
+var parent : Node
 
 func set_text(how:String):
 	$Label.text = how

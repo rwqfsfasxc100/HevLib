@@ -31,28 +31,28 @@
 
 extends Popup
 
-const offset:Vector2 = Vector2(100,75)
+const offset : Vector2 = Vector2(100,75)
 
-onready var container:Node = $base/VBoxContainer/ScrollContainer/LabelContainer
-onready var no_download_popup:Node = $NoDownload
+onready var container : Node = $base/VBoxContainer/ScrollContainer/LabelContainer
+onready var no_download_popup : Node = $NoDownload
 
-var file = File.new()
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var update_container:PackedScene = load("res://HevLib/ui/mod_menu/updates/ModUpdateContainer.tscn")
+var file : File = File.new()
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var update_container : PackedScene = load("res://HevLib/ui/mod_menu/updates/ModUpdateContainer.tscn")
 
 export (NodePath) var restart_dialog_path:NodePath = NodePath("")
-onready var restart_dialog:Node = get_node_or_null(restart_dialog_path)
+onready var restart_dialog : Node = get_node_or_null(restart_dialog_path)
 
-var updating_all:bool = false
+var updating_all : bool = false
 
 func _about_to_show():
 	lastFocus = get_focus_owner()
 	for child in container.get_children():
 		Tool.remove(child)
 	
-	var update_data:Dictionary = pointers.needs_updates
-	var uKeys:Array = update_data.keys()
-	var currently_ignored:Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+	var update_data : Dictionary = pointers.needs_updates
+	var uKeys : Array = update_data.keys()
+	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
 	for u in currently_ignored.keys():
 		if u in uKeys:
 			if currently_ignored[u] == "%s.%s.%s" % [update_data[u]["new_version"][0],update_data[u]["new_version"][1],update_data[u]["new_version"][2]]:
@@ -63,12 +63,12 @@ func _about_to_show():
 	pointers.ConfigDriver.__store_value("ModMenu2","datastore","ignored_updates",currently_ignored)
 	
 	for mod in uKeys:
-		var c:Node = update_container.instance()
-		var md:Dictionary = update_data[mod]
-		var info:Dictionary = pointers.ManifestV2.__get_mod_by_id(mod)
-		var display_name:String = md["display"]
-		var old_version:Array = md["version"]
-		var new_version:Array = md["new_version"]
+		var c : Node = update_container.instance()
+		var md : Dictionary = update_data[mod]
+		var info : Dictionary = pointers.ManifestV2.__get_mod_by_id(mod)
+		var display_name : String = md["display"]
+		var old_version : Array = md["version"]
+		var new_version : Array = md["new_version"]
 		c.get_node("ModInfo/Label").text = TranslationServer.translate(display_name)
 		c.mod_id = mod
 		c.mod_name = TranslationServer.translate(md["name"])
@@ -76,13 +76,14 @@ func _about_to_show():
 		c.new_version = "%s.%s.%s" % [new_version[0],new_version[1],new_version[2]]
 		container.add_child(c)
 	yield(pointers,"physics_process_tick")
-	match update_data.size():
-		0:
-			no_mods_available()
-		1:
+	var uSize : int = update_data.size()
+	if uSize:
+		if uSize == 1:
 			container.get_child(0).repos()
-		_:
+		else:
 			container.get_child(1).repos()
+	else:
+		no_mods_available()
 	_on_resize()
 
 func _visibility_changed():
@@ -90,7 +91,7 @@ func _visibility_changed():
 
 func show_menu():
 	popup()
-var updates:Dictionary = {}
+var updates : Dictionary = Dictionary()
 func _ready():
 	restart_dialog.get_node("PanelContainer/VBoxContainer/HBoxContainer/Restart/Button").connect("pressed",self,"_confirmed")
 	restart_dialog.get_node("PanelContainer/VBoxContainer/HBoxContainer/Exit/Button").connect("pressed",self,"_custom_action")
@@ -99,7 +100,7 @@ func _ready():
 		notifications_button.connect("pressed",self,"notifications_pressed")
 	
 
-func _input(event):
+func _input(event : InputEvent):
 	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
 		cancel()
 
@@ -123,22 +124,21 @@ func refocus():
 		Debug.l("I have no focus to fall back to!")
 
 func _on_resize():
-	var size:Vector2 = Settings.getViewportSize()
+	var size : Vector2 = Settings.getViewportSize()
 	rect_size = size
 	$ColorRect.rect_size = size
 	$base.rect_min_size = size - offset
 	$base.rect_position = offset/2
-	
 
-var mods_to_download:Array = []
+var mods_to_download : Array = Array()
 
-var update_all_count:int = 0
-var update_all_current:int = 0
+var update_all_count : int = 0
+var update_all_current : int = 0
 
 func _update_all_pressed():
 	updating_all = true
 	for mod in container.get_children():
-		mods_to_download.append({"name":mod.mod_name,"id":mod.mod_id,"version":mod.new_version,"container":mod})
+		mods_to_download.append({"name" : mod.mod_name,"id" : mod.mod_id,"version" : mod.new_version,"container" : mod})
 	start_updates()
 
 func start_updates():
@@ -146,12 +146,12 @@ func start_updates():
 	move_to_next_mod()
 	$WAIT.popup_centered()
 
-var current_mod_text:String = ""
-var download_status:String = ""
+var current_mod_text : String = ""
+var download_status : String = ""
 
 func move_to_next_mod():
 	if mods_to_download:
-		var current = mods_to_download.pop_front()
+		var current : Dictionary = mods_to_download.pop_front()
 		update_all_current += 1
 		current_mod_text = TranslationServer.translate("HEVLIB_WAIT_TO_UPDATE_ALL") % [update_all_current,update_all_count,current["name"],current["id"],current["version"]]
 		current["container"].display_wait_popup = false
@@ -192,14 +192,14 @@ func _update_all_desired():
 func _ignore_all_desired():
 	$IgnorePopup.popup_centered()
 
-export var notifications_button_path:NodePath = NodePath("")
-onready var notifications_button:Node = get_node_or_null(notifications_button_path)
+export (NodePath) var notifications_button_path = NodePath("")
+onready var notifications_button : Node = get_node_or_null(notifications_button_path)
 
 func notifications_pressed():
 	updates = pointers.needs_updates
 	
-	var currently_ignored:Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
-	var iKeys:Array = currently_ignored.keys()
+	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+	var iKeys : Array = currently_ignored.keys()
 	for u in updates.keys():
 		if u in iKeys:
 			if currently_ignored[u] == "%s.%s.%s" % [updates[u]["new_version"][0],updates[u]["new_version"][1],updates[u]["new_version"][2]]:

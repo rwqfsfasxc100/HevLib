@@ -31,21 +31,21 @@
 
 extends Popup
 
-export var update_menu_path:NodePath = NodePath("")
-onready var update_menu:Node = get_node(update_menu_path)
+export (NodePath) var update_menu_path = NodePath("")
+onready var update_menu : Node = get_node(update_menu_path)
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var file:File = File.new()
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var file : File = File.new()
 
 func _ready():
 	check()
 	pointers.connect("updates_fetched",self,"check")
 
 func check():
-	var updates:Dictionary = pointers.needs_updates
-	var uKeys:Array = updates.keys()
+	var updates : Dictionary = pointers.needs_updates
+	var uKeys : Array = updates.keys()
 	if updates:
-		var currently_ignored:Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+		var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
 		for u in currently_ignored.keys():
 			if u in uKeys:
 				if currently_ignored[u] == "%s.%s.%s" % [updates[u]["new_version"][0],updates[u]["new_version"][1],updates[u]["new_version"][2]]:
@@ -64,7 +64,6 @@ func show_menu():
 
 func cancel():
 	hide()
-#	refocus()
 
 var lastFocus = null
 func refocus():
@@ -73,11 +72,8 @@ func refocus():
 	else:
 		Debug.l("I have no focus to fall back to!")
 
-
 func _about_to_show():
-	
 	lastFocus = get_focus_owner()
-
 
 func _confirmed():
 	update_menu.popup()

@@ -31,21 +31,21 @@
 
 extends HBoxContainer
 
-var CONFIG_DATA = {}
+var CONFIG_DATA : Dictionary = Dictionary()
 
-var CONFIG_ENTRY = ""
+var CONFIG_ENTRY : String = ""
 
-var CONFIG_SECTION = ""
+var CONFIG_SECTION : String = ""
 
-var CONFIG_MOD = ""
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var CONFIG_MOD : String = ""
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 
-var volatile = false
+var volatile : bool = false
 
-onready var reset_button = $reset
-onready var bool_button = $CheckButton
-onready var name_label = $Label
-onready var label_button = $Label/LABELBUTTON
+onready var reset_button : Button = $reset
+onready var bool_button : CheckButton = $CheckButton
+onready var name_label : Label = $Label
+onready var label_button : Button = $Label/LABELBUTTON
 
 func _ready():
 	var value = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
@@ -54,9 +54,9 @@ func _ready():
 	volatile = CONFIG_DATA.get("require_restart",false)
 	name_label.text = CONFIG_DATA.get("name","BOOL_MISSING_NAME")
 	bool_button.pressed = value
-	var desc = str(CONFIG_DATA.get("description",""))
+	var desc : String = CONFIG_DATA.get("description","")
 	if volatile:
-		if desc != "":
+		if desc:
 			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
@@ -65,18 +65,12 @@ func _ready():
 
 func _toggled(button_pressed):
 	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != button_pressed:
+		if pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != button_pressed:
 			triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,button_pressed)
-	var tex = StreamTexture.new()
-	if button_pressed:
-		tex.load_path = "res://HevLib/ui/themes/icons/on_25.stex"
-	else:
-		tex.load_path = "res://HevLib/ui/themes/icons/off_25.stex"
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 	
-	bool_button.icon = tex
+	bool_button.icon.load_path = "res://HevLib/ui/themes/icons/on_25.stex" if button_pressed else "res://HevLib/ui/themes/icons/off_25.stex"
 
 func recheck_availability():
 	yield(pointers,"process_tick")
@@ -89,24 +83,23 @@ func recheck_availability():
 		reset_button.visible = false
 		label_button.focus_neighbour_right = label_button.get_path_to(bool_button)
 		bool_button.focus_neighbour_left = bool_button.get_path_to(label_button)
-	var requirements = PoolStringArray(CONFIG_DATA.get("requires_bools",[]))
+	var requirements : PoolStringArray = PoolStringArray(CONFIG_DATA.get("requires_bools",PoolStringArray()))
 	if requirements:
-		var show = true
-		var valid_options = 0
-		var true_valids = 0
-		var flip = CONFIG_DATA.get("invert_bool_requirement",false)
+		var show : bool = true
+		var valid_options : int = 0
+		var true_valids : int = 0
+		var flip : bool = CONFIG_DATA.get("invert_bool_requirement",false)
 		for option in requirements:
-			
-			var split = option.split("/")
+			var split : PoolStringArray = option.split("/")
 			if split.size() == 3:
 				var value = pointers.ConfigDriver.__get_value(split[0],split[1],split[2])
-				if typeof(value) == TYPE_BOOL:
+				if value is bool:
 					valid_options += 1
-					if value == true:
+					if value:
 						true_valids += 1
-		if valid_options >= 1:
+		if valid_options:
 			if flip:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(0.6,0.6,0.6,1)
 					reset_button.disabled = true
 					bool_button.modulate = Color(0.6,0.6,0.6,1)
@@ -117,7 +110,7 @@ func recheck_availability():
 					bool_button.modulate = Color(1,1,1,1)
 					bool_button.disabled = false
 			else:
-				if true_valids >= 1:
+				if true_valids:
 					reset_button.modulate = Color(1,1,1,1)
 					reset_button.disabled = false
 					bool_button.modulate = Color(1,1,1,1)
@@ -134,18 +127,15 @@ func recheck_availability():
 		bool_button.disabled = false
 
 func _reset_pressed():
-	var defaultVal = CONFIG_DATA.get("default",false)
-	if volatile:
-		var old_val = pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY)
-		if old_val != defaultVal:
-			triggerVolatile()
+	var defaultVal : bool = CONFIG_DATA.get("default",false)
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != defaultVal:
+		triggerVolatile()
 	bool_button.pressed = defaultVal
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,defaultVal)
 	bool_button.grab_focus()
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func _draw():
-	
 	refocus()
 
 func refocus():
@@ -163,11 +153,11 @@ func _visibility_changed():
 func triggerVolatile():
 	pointers.has_updated = true
 
-func get_focusable(direction = 0):
+func get_focusable(direction : int = 0):
 	return bool_button
 
-func get_label(direction = 0):
+func get_label(direction : int = 0):
 	return label_button
 
-func get_reset(direction = 0):
+func get_reset(direction : int = 0):
 	return reset_button

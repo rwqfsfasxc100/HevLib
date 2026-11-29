@@ -31,22 +31,22 @@
 
 extends Tabs
 
-export var mod = ""
-export var mod_id = ""
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+export (String) var mod = ""
+export (String) var mod_id = ""
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var tab_base:PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/generic_section_tab.tscn")
+var tab_base : PackedScene = load("res://HevLib/ui/mod_menu/settings_menus/generic_section_tab.tscn")
 
-onready var container = $MarginContainer/TabContainer
+onready var container : TabContainer = $MarginContainer/TabContainer
 
 func _ready():
 	name = mod
-	var data = pointers.ConfigDriver.__get_config(mod)
-	var mdata = pointers.ManifestV2.__get_mod_by_id(mod_id)["manifest"]["manifest_data"].get("configs",{})
+	var data : Dictionary = pointers.ConfigDriver.__get_config(mod)
+	var mdata : Dictionary = pointers.ManifestV2.__get_mod_by_id(mod_id)["manifest"]["manifest_data"].get("configs",{})
 	
-	for section in mdata:
-		var sec_data = mdata[section]
-		var tab = tab_base.instance()
+	for section in mdata.keys():
+		var sec_data : Dictionary = mdata[section]
+		var tab : Node = tab_base.instance()
 		tab.name = section
 		tab.section_info = sec_data
 		tab.section_values = data[section]
@@ -56,28 +56,6 @@ func _ready():
 	yield(pointers,"process_tick")
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
-#func _process(_delta):
 func _draw():
 	$MarginContainer.rect_size = rect_size
-	
 	name = mod
-
-#func _gui_input(event):
-#	var this_pos = get_position_in_parent()
-#	if get_parent().current_tab == this_pos:
-#		if event.is_action_pressed("ui_page_up"):
-#			var subtab_count = container.get_child_count()
-#			if current_tab != 0:
-#				current_tab -= 1
-#			else:
-#				if not this_pos == 0:
-#					get_parent().current_tab -= 1
-#
-#		if event.is_action_pressed("ui_page_down"):
-#			var subtab_count = container.get_child_count()
-#			if current_tab != subtab_count - 1:
-#				current_tab += 1
-#			else:
-#				if not this_pos == get_parent().get_child_count() - 1:
-#					get_parent().current_tab += 1
-	

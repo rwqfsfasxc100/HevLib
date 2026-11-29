@@ -31,10 +31,10 @@
 
 extends HBoxContainer
 
-var url:String = ""
-var text:String = ""
-var tooltip:String = ""
-var icon_path:String = "res://HevLib/ui/themes/icons/alias.stex"
+var url : String = ""
+var text : String = ""
+var tooltip : String = ""
+var icon_path : String = "res://HevLib/ui/themes/icons/alias.stex"
 
 func _ready():
 	$Button/Label.text = TranslationServer.translate(text)

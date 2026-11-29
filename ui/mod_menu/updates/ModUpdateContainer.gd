@@ -31,16 +31,17 @@
 
 extends HBoxContainer
 
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 
-var mod_id = ""
-var mod_name = ""
-var current_version = ""
-var new_version = ""
+var mod_id : String = ""
+var mod_name : String = ""
+var current_version : String = ""
+var new_version : String = ""
 
-var file:File = File.new()
-var http:HTTPRequest = HTTPRequest.new()
+var file : File = File.new()
+var http : HTTPRequest = HTTPRequest.new()
 onready var manager = get_parent().get_parent().get_parent().get_parent().get_parent()
+
 func _ready():
 	add_child(http)
 	http.connect("request_completed",self,"update_return")
@@ -54,10 +55,10 @@ func _Ignore_pressed():
 func _Update_pressed():
 	$Popups/UpdatePopup.popup_centered()
 
-var display_wait_popup = true
+var display_wait_popup : bool = true
 
 func _ignore_confirmed():
-	var currently_ignored:Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
 	currently_ignored[mod_id] = new_version
 	pointers.ConfigDriver.__store_value("ModMenu2","datastore","ignored_updates",currently_ignored)
 	repos()
@@ -69,33 +70,31 @@ func _do_update():
 	manager.start_updates()
 
 func _update_confirmed():
-	var data:Dictionary = pointers.needs_updates[mod_id]
-	var github:String = data.get("github","")
+	var data : Dictionary = pointers.needs_updates[mod_id]
+	var github : String = data.get("github","")
 	if github:
 		http.download_file = zip_folder + data["file_name"]
 		http.request(github)
 		updating_percent = true
 		_get_github_progress("HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE",0,0,0)
 	else:
-		var nod = manager.no_download_popup
+		var nod : Node = manager.no_download_popup
 		nod.dialog_text = TranslationServer.translate("HEVLIB_NO_DOWNLOAD_CONTENT") % TranslationServer.translate(mod_name)
 		nod.current_mod = self
 		nod.call_deferred("popup_centered")
 	if display_wait_popup:
 		$Popups/WAIT.popup_centered()
 
-func update_return(result, response_code,headers,body):
+func update_return(result : int, response_code : int,headers : PoolStringArray,body : PoolByteArray):
 	_get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE",0,0,0)
-	var fp:String = http.download_file
+	var fp : String = http.download_file
 	http.download_file = ""
 	updating_percent = false
 	_downloaded_zip(fp)
 
-func _downloaded_zip(filepath):
+func _downloaded_zip(filepath : String):
 	$Popups/WAIT.hide()
-	
 	pointers.needs_updates.erase(mod_id)
-	
 	repos()
 	if filepath:
 		pointers.FileAccess.__precache_mod_file(filepath)
@@ -113,20 +112,20 @@ func repos():
 	else:
 		get_parent().get_parent().get_parent().get_parent().get_parent().no_mods_available()
 
-var frameCounter = 0
+var frameCounter : float = 0
 
-var download_text = ""
+var download_text : String = ""
 
-var updating_percent = false
-var percent:float = 0
-var bytes_downloaded: int = 0
-var total_bytes: int = 0
+var updating_percent : bool = false
+var percent : float = 0
+var bytes_downloaded : int = 0
+var total_bytes : int = 0
 
 func _physics_process(delta):
 	if updating_percent:
 		total_bytes = http.get_body_size()
 		bytes_downloaded = http.get_downloaded_bytes()
-		var frac:float = float(bytes_downloaded)/float(total_bytes)
+		var frac : float = float(bytes_downloaded)/float(total_bytes)
 		percent = frac * 100
 		print("HevLib GitHub Zip Downloader: Updating percent: %s%% | %s of %s" % [str(percent),bytes_downloaded,total_bytes])
 		if bytes_downloaded > 0.0:
@@ -141,7 +140,7 @@ func _handle_downloaded_percent():
 		_get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES",percent,bytes_downloaded,total_bytes)
 
 func _get_github_progress(response:String,percent:float,bytes_downloaded:int,total_bytes:int):
-	var txt = ""
+	var txt : String = ""
 	frameCounter = 0
 	match response:
 		"HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE":
@@ -151,10 +150,10 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE":
 			txt = TranslationServer.translate(response)
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING":
-			var c = float(bytes_downloaded)
-			var t = float(total_bytes)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
-			var t_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var t : float = float(total_bytes)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
+			var t_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -169,8 +168,8 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					t_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [percent,c,TranslationServer.translate(c_label),t,TranslationServer.translate(t_label)]
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES":
-			var c = float(bytes_downloaded)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -178,9 +177,9 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					c /=1024
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
-	if txt != "":
+	if txt:
 		download_text = txt
-var prev_dt = ""
+var prev_dt : String = ""
 func _process(delta):
 	if is_visible_in_tree():
 		if frameCounter > 10:
