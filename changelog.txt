@@ -1,3 +1,8 @@
+[1.18.11]
+
+1=* Mod dependency list now shows the mod's name if it has an entry and file name in UpdateDB
+2=* Removed extra newline in conflict/dependency list texts
+
 [1.18.10]
 
 1=* Fixed issue with missing dependancies attempting to fetch mod information that isn't available.
