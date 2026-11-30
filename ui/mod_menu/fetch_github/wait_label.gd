@@ -34,12 +34,12 @@ extends Label
 func clear():
 	text = "HEVLIB_PLEASE_WAIT"
 	set_process(false)
-var download_text = ""
-var current_mod_text = ""
-var frameCounter = 0.0
+var download_text : String = ""
+var current_mod_text : String = ""
+var frameCounter : float = 0.0
 
-func _get_github_progress(response:String,percent:float,bytes_downloaded:int,total_bytes:int):
-	var txt = ""
+func _get_github_progress(response : String,percent : float,bytes_downloaded : int,total_bytes : int):
+	var txt : String = ""
 	frameCounter = 0.0
 	match response:
 		"HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE":
@@ -49,10 +49,10 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE":
 			txt = TranslationServer.translate(response)
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING":
-			var c = float(bytes_downloaded)
-			var t = float(total_bytes)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
-			var t_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var t : float = float(total_bytes)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
+			var t_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -67,8 +67,8 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					t_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [percent,c,TranslationServer.translate(c_label),t,TranslationServer.translate(t_label)]
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES":
-			var c = float(bytes_downloaded)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -76,10 +76,10 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					c /=1024
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
-	if txt != "":
+	if txt:
 		download_text = txt
 
-var prev_dt = ""
+var prev_dt : String = ""
 func _process(delta):
 	if is_visible_in_tree():
 		if frameCounter > 10:

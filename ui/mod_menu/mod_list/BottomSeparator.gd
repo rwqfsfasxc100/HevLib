@@ -41,20 +41,19 @@ func _visibility_changed():
 	
 func modify():
 	rect_min_size.y = 300
-	var pos = get_parent().get_child_count()
-	get_parent().call_deferred("move_child",self,pos)
+	get_parent().call_deferred("move_child",self,get_parent().get_child_count())
 	if close_button:
 		for i in range(get_position_in_parent(),0,-1):
-			var node:Node = get_parent().get_child(i)
+			var node : Node = get_parent().get_child(i)
 			if node.has_method("get_focusable"):
-				var foc = node.get_focusable()
+				var foc : Control = node.get_focusable()
 				if foc:
 					close_button.focus_neighbour_top = close_button.get_path_to(foc)
 					break
 
-func get_label(dir = null):
+func get_label(dir : int = 0):
 	return close_button
-func get_reset(dir = null):
+func get_reset(dir : int = 0):
 	return close_button
-func get_focusable(dir = null):
+func get_focusable(dir : int = 0):
 	return close_button

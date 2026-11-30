@@ -31,14 +31,13 @@
 
 extends Tabs
 
-var changelog_display:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ChangelogDisplay.tscn")
+var changelog_display : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ChangelogDisplay.tscn")
 
-var mod_data = {}
+var mod_data : Dictionary = Dictionary()
 
 func _ready():
-	var menu:VBoxContainer = changelog_display.instance()
-	var path:String = mod_data.get("path")
-	menu.path = path.split(path.split("/")[path.split("/").size() - 1])[0] + mod_data.get("changelog")
+	var menu : VBoxContainer = changelog_display.instance()
+	menu.path = mod_data.get("path").get_base_dir() + "/" + mod_data.get("changelog")
 	add_child(menu)
 
 func show():

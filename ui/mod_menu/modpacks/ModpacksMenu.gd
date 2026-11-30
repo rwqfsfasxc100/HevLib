@@ -31,11 +31,11 @@
 
 extends Popup
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-export var modmenu = NodePath("")
+export (NodePath) var modmenu = NodePath("")
 onready var mod_menu = get_node(modmenu)
-var offset = Vector2(600,500)
+var offset : Vector2 = Vector2(600,500)
 
 func _about_to_show():
 	lastFocus = get_focus_owner()

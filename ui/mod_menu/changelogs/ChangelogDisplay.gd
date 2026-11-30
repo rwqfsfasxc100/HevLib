@@ -31,13 +31,12 @@
 
 extends VBoxContainer
 
-var path = ""
+var path : String = ""
 
-var rich_entry_label:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/rich_changelog_entry.tscn")
+var rich_entry_label : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/rich_changelog_entry.tscn")
+var changelog_container : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ChangelogContainer.tscn")
 
-var changelog_container:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ChangelogContainer.tscn")
-
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
 export (String,"singular","dynamic") var operation = "singular"
 
 onready var LEFT = $PAGES/LEFT
@@ -54,9 +53,9 @@ func _ready():
 	if path and operation == "singular":
 		rect_size = get_parent().rect_size
 
-var refs = []
-var panelRefs = []
-var antispam = true
+var refs : Array = Array()
+var panelRefs : Array = Array()
+var antispam : bool = true
 func _left_pressed():
 	if antispam and current_page > 0:
 		antispam = false
@@ -83,13 +82,13 @@ func _right_pressed():
 		yield(pointers,"process_tick")
 		antispam = true
 
-var clearing = false
+var clearing : bool = false
 
-export var page_size = 15
-var current_page = 0
+export (int) var page_size = 15
+var current_page : int = 0
 func parse():
 	if path:
-		var panel = changelog_container.instance()
+		var panel : Control = changelog_container.instance()
 		panelRefs.append(panel)
 		panel.rect_min_size = rect_size - Vector2(12,6)
 		add_container.add_child(panel)

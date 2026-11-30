@@ -31,19 +31,19 @@
 
 extends HBoxContainer
 
-var DATA = {}
+var DATA : Dictionary = Dictionary()
 var list
-var formatted_data = {"readme":"","header_data":{}}
+var formatted_data : Dictionary = {"readme":"","header_data":Dictionary()}
 
 signal done(box)
 signal pressed(data,box)
 
-onready var http = get_node("HTTPRequest")
+onready var http : HTTPRequest = get_node("HTTPRequest")
 
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
-var dir = Directory.new()
-var unique_icon = ""
-var user_icon_uuid = ""
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
+var dir : Directory = Directory.new()
+var unique_icon : String = ""
+var user_icon_uuid : String = ""
 func boot():
 	# Also rework fetch FS to use the following:
 	# https://api.github.com/repos/company/project/contents/
@@ -51,30 +51,29 @@ func boot():
 	
 	finished()
 
-var file = File.new()
+var file : File = File.new()
 func _tree_entered():
 	call_deferred("get_readme")
 
-var base_folder_path = "user://cache/github_list/"
-var filepath = base_folder_path + "icon_cache/"
-var zip_path = base_folder_path + "downloaded_zips/"
-var releases_cache_path = base_folder_path + "releases_cache.json"
-var update_check_path = base_folder_path + "update_check_cache.json"
-var readmePath = ""
+const base_folder_path = "user://cache/github_list/"
+const filepath = base_folder_path + "icon_cache/"
+const zip_path = base_folder_path + "downloaded_zips/"
+const releases_cache_path = base_folder_path + "releases_cache.json"
+const update_check_path = base_folder_path + "update_check_cache.json"
+var readmePath : String = ""
 func get_readme():
 	yield(pointers,"physics_process_tick")
 	http.connect("request_completed",self,"_request_completed")
 	add_mod()
 
 func add_mod():
-	var icon = get_node("ICON")
-	var button = get_node("MOD_BUTTON")
-	var name_label = get_node("MOD_BUTTON/VBoxContainer/NAME")
+	var button : Button = get_node("MOD_BUTTON")
+	var name_label : Label = get_node("MOD_BUTTON/VBoxContainer/NAME")
 	button.connect("pressed",self,"_pressed")
 	
-	var mod_id = DATA["formatted"]["header_data"].get("MOD_ID")
+	var mod_id : String = DATA["formatted"]["header_data"].get("MOD_ID")
 	
-	var this_name = DATA["formatted"]["header_data"].get("MOD_NAME")
+	var this_name : String = DATA["formatted"]["header_data"].get("MOD_NAME")
 	if not this_name:
 		this_name = mod_id
 	name_label.text = DATA["formatted"]["header_data"].get("MOD_NAME")
@@ -104,19 +103,18 @@ func _pressed():
 	yield(pointers,"process_tick")
 	$MOD_BUTTON.grab_focus()
 
-
-func icon_announcement(u):
+func icon_announcement(u : String):
 	if u == user_icon_uuid:
 		set_icon_to(unique_icon)
 func set_icon_to(path):
 	get_node("ICON").texture = pointers.FileAccess.__load_png(path,get_node("ICON").texture.get_data())
 
-var is_downloading = false
-var this_zip_filename = ""
-var this_zip_url = ""
-var mode = 0
+var is_downloading : bool = false
+var this_zip_filename : String = ""
+var this_zip_url : String = ""
+var mode : int = 0
 
-var base_downloads_list = "https://api.github.com/repos/%s/releases"
+const base_downloads_list = "https://api.github.com/repos/%s/releases"
 
 func download_this_mod():
 	if not is_downloading and this_zip_filename and this_zip_url:
@@ -126,16 +124,14 @@ func download_this_mod():
 		http.request(this_zip_url)
 		list.btn_to_download.disabled = true
 
-var percent:float = 0
-var bytes_downloaded: int = 0
-var total_bytes: int = 0
-func _physics_process(delta):
+var percent : float = 0
+var bytes_downloaded : int = 0
+var total_bytes : int = 0
+func _physics_process(delta : float):
 	if is_downloading:
 		total_bytes = http.get_body_size()
 		bytes_downloaded = http.get_downloaded_bytes()
-		var frac = float(bytes_downloaded)/float(total_bytes)
-		var f2 = frac * 100
-		percent = f2
+		percent = (float(bytes_downloaded) / total_bytes) * 100.0
 		print("HevLib GitHub Zip Downloader: Updating percent: %s%% | %s of %s" % [str(percent),bytes_downloaded,total_bytes])
 		if bytes_downloaded > 0.0:
 			if list.WAIT_LABEL.has_method("_get_github_progress"):

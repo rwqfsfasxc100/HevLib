@@ -37,40 +37,39 @@ onready var import_button = get_node_or_null(NodePath("../Buttons/Import"))
 onready var applicable_list = $ScrollContainer/VBoxContainer
 onready var applicable_label:PackedScene = load("res://HevLib/ui/mod_menu/modpacks/ApplicableModLabel.tscn")
 onready var root = get_node_or_null("../../..")
-var applicable_mods = {}
-var exported_mods = []
+var applicable_mods : Dictionary = Dictionary()
+var exported_mods : Array = Array()
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var modPathPrefix = ""
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var modPathPrefix : String = ""
 func _ready():
-	var mods:Dictionary = pointers.ManifestV2.__get_mod_data()
+	var mods : Dictionary = pointers.ManifestV2.__get_mod_data()
 	for m in pointers.ManifestV2.__get_mod_list_keys():
-		var mod:Dictionary = mods[m]
+		var mod : Dictionary = mods[m]
 		if mod["manifest"]["has_manifest"]:
-			var manifest:Dictionary = mod["manifest"]["manifest_data"]
+			var manifest : Dictionary = mod["manifest"]["manifest_data"]
 			if "HEVLIB_GITHUB" in manifest["links"].keys():
-				var github:String = manifest["links"]["HEVLIB_GITHUB"].get("URL","")
+				var github : String = manifest["links"]["HEVLIB_GITHUB"].get("URL","")
 				if github:
-					var info:Dictionary = manifest["mod_information"]
-					var id:String = info["id"]
+					var info : Dictionary = manifest["mod_information"]
+					var id : String = info["id"]
 					applicable_mods[id] = {"name":info["name"],"github_url":github}
 					exported_mods.append(id)
 	for mod in applicable_mods:
-		var m = applicable_mods[mod]
-		var label = applicable_label.instance()
+		var m : Dictionary = applicable_mods[mod]
+		var label : Node = applicable_label.instance()
 		label.set_text(m["name"])
 		label.modname = mod
 		label.data = m.duplicate(true)
 		label.parent = self
 		label.name = str(hash(mod))
 		applicable_list.add_child(label)
-	var gameInstallDirectory = OS.get_executable_path().get_base_dir()
+	var gameInstallDirectory : String = OS.get_executable_path().get_base_dir()
 	if OS.get_name() == "OSX":
 		gameInstallDirectory = gameInstallDirectory.get_base_dir().get_base_dir().get_base_dir()
 	modPathPrefix = gameInstallDirectory.plus_file("mods")
-	
 
-func toggled(id,how):
+func toggled(id : String,how : bool):
 	if how:
 		if not id in exported_mods:
 			exported_mods.append(id)
@@ -79,47 +78,43 @@ func toggled(id,how):
 			exported_mods.erase(id)
 
 func make_valid_modpack() -> Dictionary:
-	var out : Dictionary = {}
+	var out : Dictionary = Dictionary()
 	for mod in exported_mods:
-		var modData = applicable_mods[mod]
-		out[mod] = modData
+		out[mod] = applicable_mods[mod]
 	return out
 
 onready var openPack = get_node_or_null(NodePath("../../../OpenPack"))
 onready var savePack = get_node_or_null(NodePath("../../../SavePack"))
 
 func _on_Export_pressed():
-	var directory:String = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path","")
+	var directory : String = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path","")
 	if directory:
 		savePack.set_current_dir(directory)
 	savePack.set_current_file("modpack.dvmodpack")
 	savePack.popup_centered()
 
-var file = File.new()
+var file : File = File.new()
 
-func _on_SavePack_file_selected(path):
-	var directory = path.split(path.split("/")[path.split("/").size() - 1])[0]
-	pointers.ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path",directory)
-	var data = JSON.print(make_valid_modpack())
+func _on_SavePack_file_selected(path : String):
+	pointers.ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path",path.get_base_dir() + "/")
 	file.open(path,File.WRITE)
-	file.store_string(data)
+	file.store_string(JSON.print(make_valid_modpack()))
 	file.close()
 
-var handling = false
-func _on_OpenPack_file_selected(path):
+var handling : bool = false
+func _on_OpenPack_file_selected(path : String):
 	if not handling:
 		if not root.visible:
 			root.show_menu()
 		handling = true
-		var directory = path.split(path.split("/")[path.split("/").size() - 1])[0]
-		pointers.ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path",directory)
+		pointers.ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path",path.get_base_dir() + "/")
 		file.open(path,File.READ)
-		var data = JSON.parse(file.get_as_text()).result
+		var data : Dictionary = JSON.parse(file.get_as_text()).result
 		file.close()
 		start_downloads(data)
 		
 func _on_Import_pressed():
-	var directory:String = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path","")
+	var directory : String = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","modpack_last_path","")
 	if directory:
 		openPack.set_current_dir(directory)
 	openPack.set_current_file("modpack.dvmodpack")
@@ -130,48 +125,43 @@ func hide_all():
 	savePack.hide()
 	root.cancel()
 
-
-
-
-var already_installed = 0
-func start_downloads(data):
-	var currently_installed = pointers.ManifestV2.__get_mod_ids()
-	var to_download = []
+var already_installed : int = 0
+func start_downloads(data : Dictionary):
+	var currently_installed : PoolStringArray = pointers.ManifestV2.__get_mod_ids()
+	mods_to_download.clear()
 	already_installed = 0
 	current_mod = 0
 	for mod in data:
 		if not mod in currently_installed:
-			var dv = data[mod].duplicate(true)
-			dv.merge({"id":mod})
-			to_download.append(dv)
+			var dv : Dictionary = data[mod]
+			dv["id"] = mod
+			mods_to_download.append(dv)
 		else:
 			already_installed += 1
 	total_downloads = 0
-	if to_download:
-		mods_to_download = to_download.duplicate(true)
+	if mods_to_download:
 		wait_popup.popup_centered()
 		total_downloads = mods_to_download.size()
 		handle_downloads()
-var total_downloads = 0
-var current_mod = 0
-var zip_folder = "user://cache/updates/zip_cache/"
-var mods_to_download = []
+var total_downloads : int = 0
+var current_mod : int = 0
+const zip_folder = "user://cache/updates/zip_cache/"
+var mods_to_download : Array = Array()
 func handle_downloads():
-	var this_mod = mods_to_download.pop_front()
-	var github = this_mod.get("github_url","")
+	var this_mod : Dictionary = mods_to_download.pop_front()
+	var github : String = this_mod.get("github_url","")
 	if github:
 		if github.ends_with("/"):
 			github.rstrip("/")
 		if not github.ends_with("/releases"):
-			github = github + "/releases"
+			github += "/releases"
 		current_mod += 1
 		
-		var id = this_mod.get("id","Missing ID")
-		var mdname = this_mod.get("name",id)
-		current_mod_text = TranslationServer.translate("HEVLIB_MODPACK_DOWNLOADING") % [current_mod,total_downloads,mdname,id,already_installed]
+		var id : String = this_mod.get("id","Missing ID")
+		current_mod_text = TranslationServer.translate("HEVLIB_MODPACK_DOWNLOADING") % [current_mod,total_downloads,this_mod.get("name",id),id,already_installed]
 		pointers.Github.__get_github_release(github,zip_folder,self,true,"zip")
 
-func _downloaded_zip(file, filepath):
+func _downloaded_zip(file : String, filepath : String):
 	if filepath:
 		pointers.FileAccess.__precache_mod_file(filepath)
 	if mods_to_download:
@@ -181,11 +171,11 @@ func _downloaded_zip(file, filepath):
 		wait_popup.hide()
 		handling = true
 
-var download_text = ""
-var current_mod_text = ""
-var frameCounter = 0.0
-func _get_github_progress(response:String,percent:float,bytes_downloaded:int,total_bytes:int):
-	var txt = ""
+var download_text : String = ""
+var current_mod_text : String = ""
+var frameCounter : float = 0.0
+func _get_github_progress(response : String,percent : float,bytes_downloaded : int,total_bytes : int):
+	var txt : String = ""
 	frameCounter = 0.0
 	match response:
 		"HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE":
@@ -195,10 +185,10 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE":
 			txt = TranslationServer.translate(response)
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING":
-			var c = float(bytes_downloaded)
-			var t = float(total_bytes)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
-			var t_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var t : float = float(total_bytes)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
+			var t_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -213,8 +203,8 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					t_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [percent,c,TranslationServer.translate(c_label),t,TranslationServer.translate(t_label)]
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES":
-			var c = float(bytes_downloaded)
-			var c_label = "HEVLIB_SIZE_LABEL_BYTES"
+			var c : float = float(bytes_downloaded)
+			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			if c > 1000:
 				c /= 1024
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
@@ -222,10 +212,10 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					c /=1024
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
-	if txt != "":
+	if txt:
 		download_text = txt
 
-var prev_dt = ""
+var prev_dt : String = ""
 func _process(delta):
 	if wait_popup.is_visible_in_tree():
 		if frameCounter > 10:

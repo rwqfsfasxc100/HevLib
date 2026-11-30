@@ -31,20 +31,20 @@
 
 extends Popup
 
-export var offset = Vector2(12,12)
-export var tablist = NodePath("")
+export (Vector2) var offset = Vector2(12,12)
+export (NodePath) var tablist = NodePath("")
 onready var tabs = get_node_or_null(tablist)
 
-var mod_tab:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ModChangelogTab.tscn")
+var mod_tab : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/ModChangelogTab.tscn")
 
 func open(mods):
 	if tabs:
 		for i in tabs.get_children():
 			tabs.remove_child(i)
 		for mod in mods:
-			var data:Dictionary = mods[mod]
-			if data["changelog"] != "":
-				var tab = mod_tab.instance()
+			var data : Dictionary = mods[mod]
+			if data["changelog"]:
+				var tab : Control = mod_tab.instance()
 				tab.name = data.get("name",mod)
 				tab.mod_data = data.duplicate(true)
 				tabs.add_child(tab)
@@ -81,8 +81,8 @@ func _unhandled_input(event):
 
 func _on_resize():
 	if is_visible_in_tree():
-		var size:Vector2 = Settings.getViewportSize()
-		var offsetSize:Vector2 = size - offset
+		var size : Vector2 = Settings.getViewportSize()
+		var offsetSize : Vector2 = size - offset
 		rect_size = size
 		$ColorRect.rect_size = size
 		$base.rect_size = offsetSize

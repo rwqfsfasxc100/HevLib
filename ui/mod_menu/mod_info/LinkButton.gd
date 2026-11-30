@@ -31,41 +31,30 @@
 
 extends Button
 
-export var URL = "https://example.com"
+export (String) var URL = "https://example.com"
 
-export var static_link = true
-
-export var icon_path = NodePath("icon")
+export (NodePath) var icon_path = NodePath("icon")
 
 export (float) var scale_factor = 1.0
 
 export (String, "github", "discord","nexus","donations","wiki","bug_reports","custom_links")var dynamic_mode = "github" 
 
 func _ready():
-	var ic = get_node(icon_path)
-	transform(ic)
+	transform(get_node(icon_path))
 
 func transform(ic):
 	ic.rect_size = self.rect_size
 	ic.expand = true
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var size = ic.rect_size
-	var newsize = size * scale_factor
+	var size : Vector2 = ic.rect_size
+	var newsize : Vector2 = size * scale_factor
 	
-	var ox = size.x
-	var nx = newsize.x
-	var oy = size.y
-	var ny = newsize.y
-	
-	var xpos = ox-nx
-	var ypos = oy-ny
-	ic.rect_size = Vector2(nx,ny)
-	ic.rect_position = Vector2(xpos/2,ypos/2)
+	ic.rect_size = newsize
+	ic.rect_position = Vector2((size.x - newsize.x) / 2.0,(size.y - newsize.y) / 2.0)
 
 func _visibility_changed():
-	var ic = get_node(icon_path)
-	var tex = StreamTexture.new()
-	var fp = ""
+	var tex : StreamTexture = StreamTexture.new()
+	var fp : String = ""
 	match dynamic_mode:
 		"github":
 			fp = "res://HevLib/ui/themes/icons/github.stex"
@@ -81,16 +70,13 @@ func _visibility_changed():
 			fp = ""
 		"custom_links":
 			fp = "res://HevLib/ui/themes/icons/custom.stex"
-	if fp == "":
+	if not fp:
 		fp = "res://HevLib/ui/themes/icons/file.stex"
 	tex.load_path = fp
+	var ic : Control = get_node(icon_path)
 	ic.texture = tex
 	transform(ic)
 	$AnimationPlayer.play("draw")
 
 func _pressed():
-	if not static_link:
-		pass
-	
-	
 	OS.shell_open(URL)

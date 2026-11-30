@@ -31,15 +31,11 @@
 
 extends Label
 
-var count = 0
+var count : int = 0
 
-func _process(delta):
-	var vc = 0
-	var listbox = get_node("../../ModList/ScrollContainer/VBoxContainer")
-	for node in listbox.get_children():
+func _process(delta : float):
+	count = 0
+	for node in get_node("../../ModList/ScrollContainer/VBoxContainer").get_children():
 		if node.visible:
-			vc += 1
-	count = vc
-	var txt = TranslationServer.translate("HEVLIB_MODMENU_MODS_VISIBLE")
-	
-	text = txt % int(count - 1)
+			count += 1
+	text = TranslationServer.translate("HEVLIB_MODMENU_MODS_VISIBLE") % (count - 1)

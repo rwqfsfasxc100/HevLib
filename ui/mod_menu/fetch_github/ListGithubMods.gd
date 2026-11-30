@@ -47,7 +47,7 @@ onready var unavailable_diag = get_node_or_null(path_to_unavailablePopup)
 const topic_url_base = "https://api.github.com/search/repositories?q=topic:delta-v-rings-of-saturn&per_page=%d&page=%d"
 const topic_url_database = "https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/refs/heads/main/github_fetcher_store/compiled_topic_store.json"
 const page_size = 100
-var current_page = 1
+var current_page : int = 1
 const icon_folder_path = "user://cache/github_list/icon_cache/"
 
 onready var count = $Header/Count
@@ -58,54 +58,45 @@ onready var rich = info.get_node("ScrollContainer/VBoxContainer/RichTextLabel")
 onready var WAIT = parent.get_node_or_null(NodePath("WAIT"))
 onready var WAIT_LABEL = WAIT.get_node_or_null(NodePath("PanelContainer/Button/VBoxContainer/wait_label"))
 
-var mod_item = load("res://HevLib/ui/mod_menu/fetch_github/list_items/ModItem.tscn")
-var file = File.new()
+var mod_item : PackedScene = load("res://HevLib/ui/mod_menu/fetch_github/list_items/ModItem.tscn")
+var file : File  = File.new()
 signal icon_downloaded(uuid)
 
-var pointers :HevLibPointers= ModLoader._savedObjects[0]
-var mod_ids:Array = pointers.ManifestV2.__get_mod_ids()
+var pointers : HevLibPointers= ModLoader._savedObjects[0]
+var mod_ids : Array = pointers.ManifestV2.__get_mod_ids()
 
 const mod_list_cache = "user://cache/github_list/list_cache.json"
 func _ready():
 	if prevent_load:
 		return
-	var disabledModlets:Dictionary = pointers.ManifestV2.__get_disabled_modlets()
-	for i in disabledModlets:
-		mod_ids.append(disabledModlets[i])
+	mod_ids.append_array(pointers.ManifestV2.__get_disabled_modlets().values())
 	downloader.connect("request_completed",self,"download_complete")
 	count.text = TranslationServer.translate("HEVLIB_GITHUBMODS_COUNT") % [0]
 	btn_to_download.disabled = true
 	http.connect("request_completed",self,"request_complete")
-	var dt = {}
-	if file.file_exists(mod_list_cache):
-		var fileAge = Time.get_unix_time_from_system() - file.get_modified_time(mod_list_cache)
-		if fileAge < int(floor(0.5 * 3600)):
-			file.open(mod_list_cache,File.READ)
-			dt = JSON.parse(file.get_as_text(true)).result
-			file.close()
-			if typeof(dt) != TYPE_DICTIONARY:
-				dt = {}
-	if dt.size():
+	var dt : Dictionary = Dictionary()
+	if file.file_exists(mod_list_cache) and (Time.get_unix_time_from_system() - file.get_modified_time(mod_list_cache)) < 1800:
+		file.open(mod_list_cache,File.READ)
+		dt = JSON.parse(file.get_as_text(true)).result
+		file.close()
+	if dt:
 		fill_in_mods(dt)
 	else:
 		http.request(topic_url_database)
 
-var mod_count = 0
+var mod_count : int = 0
 
-var needed_pages = 0
-var mods_found_from_api = 0
-func request_complete(result, response_code, headers, body):
+var needed_pages : int = 0
+var mods_found_from_api : int = 0
+func request_complete(result : int, response_code : int, headers : PoolStringArray, body : PoolByteArray):
 	if response_code != 200:
 		if file.file_exists(mod_list_cache):
 			file.open(mod_list_cache,File.READ)
-			var dt = JSON.parse(file.get_as_text()).result
+			var dt : Dictionary = JSON.parse(file.get_as_text()).result
 			file.close()
-			if typeof(dt) != TYPE_DICTIONARY:
-				dt = {}
 			fill_in_mods(dt)
 	else:
-		var string = body.get_string_from_utf8()
-		var json = JSON.parse(string).result
+		var json : Dictionary = JSON.parse(body.get_string_from_utf8()).result
 		if json:
 			file.open(mod_list_cache,File.WRITE)
 			file.store_string(JSON.print(json))
@@ -121,12 +112,11 @@ func subtract_mod_count():
 	count.text = TranslationServer.translate("HEVLIB_GITHUBMODS_COUNT") % mod_count
 
 func fill_in_mods(items : Dictionary):
-	var current_ids = pointers.ManifestV2.__get_mod_ids()
+	var current_ids : PoolStringArray = pointers.ManifestV2.__get_mod_ids()
 	for mod_id in items:
 		if mod_id and not mod_id in current_ids:
-			var item = items[mod_id]
-			var box = mod_item.instance()
-			box.DATA = item
+			var box : Control = mod_item.instance()
+			box.DATA = items[mod_id]
 			box.list = self
 			connect("icon_downloaded",box,"icon_announcement")
 			box.connect("done",self,"add_box")
@@ -135,11 +125,10 @@ func fill_in_mods(items : Dictionary):
 func add_box(box):
 	box.connect("pressed",self,"_mod_selected")
 	list.add_child(box)
-	
 
-var last_uuid = ""
+var last_uuid : String = ""
 
-func download_complete(result, response_code, headers, body):
+func download_complete(result : int, response_code : int, headers : PoolStringArray, body : PoolByteArray):
 	emit_signal("icon_downloaded",last_uuid)
 	
 
@@ -152,17 +141,14 @@ func _mod_selected(mod,btn):
 
 func select_first_mod():
 	yield(pointers,"physics_process_tick")
-	var v:Array = list.get_children()
+	var v : Array = list.get_children()
 	if v:
-		var first = v[0]
-		if first:
-			first._pressed()
+		v[0]._pressed()
 	else:
 		rich.clear()
 		btn_to_download.disabled = true
 		current_button = null
 		$Footer/Close.grab_focus()
-	
 
 func _on_DownloadMod_pressed():
 	if current_button:

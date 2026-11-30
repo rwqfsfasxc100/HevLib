@@ -31,28 +31,28 @@
 
 extends VBoxContainer
 
-var clearing = false
-onready var header_label:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/version_label.tscn")
-onready var entry_label:PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/changelog_entry.tscn")
+var clearing : bool = false
+onready var header_label : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/version_label.tscn")
+onready var entry_label : PackedScene = load("res://HevLib/ui/mod_menu/changelogs/labels/changelog_entry.tscn")
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-func parse(path:String,current_page:int,page_size:int,LEFT:Button,RIGHT:Button,refs:Array):
-	var pointers:HevLibPointers = ModLoader._savedObjects[0]
-	var data:Dictionary = pointers.ManifestV2.__parse_changelogs(path)
-	var size:int = data.size()
-	var offset:int = current_page * page_size
-	var keys:Array = data.keys()
+func parse(path : String,current_page : int,page_size : int,LEFT : Button,RIGHT : Button,refs : Array):
+	var data : Dictionary = pointers.ManifestV2.__parse_changelogs(path)
+	var size : int = data.size()
+	var offset : int = current_page * page_size
+	var keys : Array = data.keys()
 	LEFT.disabled = current_page < 1
 	RIGHT.disabled = current_page > (int(ceil(size/float(page_size))) - 2)
 	for iv in clamp(size - offset,0,page_size):
-		var config:String = keys[iv + offset]
-		var lines:Array = data[config]
-		var header:Label = header_label.instance()
+		var config : String = keys[iv + offset]
+		var lines : Array = data[config]
+		var header : Label = header_label.instance()
 		header.text = config
 		if not clearing:
 			refs.append(header)
 			add_child(header)
 		for l in lines:
-			var label:Label = entry_label.instance()
+			var label : Label = entry_label.instance()
 			label.text = TranslationServer.translate(l)
 			if not clearing:
 				refs.append(label)
@@ -61,5 +61,5 @@ func parse(path:String,current_page:int,page_size:int,LEFT:Button,RIGHT:Button,r
 		yield(self,"process_tick")
 
 signal process_tick
-func _process(delta: float) -> void:
+func _process(delta : float) -> void:
 	emit_signal("process_tick")

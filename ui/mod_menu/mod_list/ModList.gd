@@ -104,7 +104,6 @@ func _exit():
 func restart_cancel():
 	subroot.restart_menu.hide()
 
-
 var http : HTTPRequest = HTTPRequest.new()
 var ptnull : bool = false
 func _ready():

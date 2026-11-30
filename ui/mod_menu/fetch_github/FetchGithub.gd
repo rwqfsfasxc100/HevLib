@@ -36,14 +36,8 @@ func _ready():
 	connect("visibility_changed",self,"_on_resize")
 	get_tree().get_root().connect("size_changed", self, "_on_resize")
 
-
-
-
-
-
-
-export var modmenu = NodePath("")
-onready var mod_menu = get_node(modmenu)
+export (NodePath) var modmenu = NodePath("")
+onready var mod_menu : Popup = get_node(modmenu)
 
 
 
@@ -52,7 +46,6 @@ func _about_to_show():
 	$base/VBoxContainer/Content/ListGithubMods.select_first_mod()
 
 func show_menu():
-#	get_parent().hide()
 	popup()
 
 func cancel():
@@ -70,10 +63,10 @@ func refocus():
 	else:
 		Debug.l("I have no focus to fall back to!")
 
-export var offset = Vector2(12,12)
+export (Vector2) var offset = Vector2(12,12)
 
 func _on_resize():
-	var size = Settings.getViewportSize()
+	var size : Vector2 = Settings.getViewportSize()
 	rect_size = size
 	$ColorRect.rect_min_size = size
 	$ColorRect.rect_size = size

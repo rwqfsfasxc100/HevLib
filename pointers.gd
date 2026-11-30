@@ -190,7 +190,7 @@ func _init(e,v,w):
 		breakpoint
 	
 	yield(e,"ready")
-	var CRoot : Viewport=e.get_tree().get_root()
+	var CRoot : Viewport = e.get_tree().get_root()
 	fetch_autoloads()
 	
 	var verstr : String = "%d.%d.%d" % Array(VANILLA_VERSION)
@@ -7342,10 +7342,10 @@ class _ManifestV2:
 						elif minimum is Vector3:
 							mnm = minimum
 						elif minimum is Dictionary:
-							var minarr = Vector3.ZERO
-							minarr[0] = int(minimum.get("major",0))
-							minarr[1] = int(minimum.get("minor",0))
-							minarr[2] = int(minimum.get("bugfix",0))
+							var minarr : Vector3 = Vector3.ZERO
+							minarr.x = int(minimum.get("major",0))
+							minarr.y = int(minimum.get("minor",0))
+							minarr.z = int(minimum.get("bugfix",0))
 							mnm = minarr
 						if mnm != null:
 							for i in 3:
@@ -7365,10 +7365,10 @@ class _ManifestV2:
 						elif minimum is Vector3:
 							mnm = minimum
 						elif minimum is Dictionary:
-							var minarr = Vector3.ZERO
-							minarr[0] = int(minimum.get("major",0))
-							minarr[1] = int(minimum.get("minor",0))
-							minarr[2] = int(minimum.get("bugfix",0))
+							var minarr : Vector3 = Vector3.ZERO
+							minarr.x = int(minimum.get("major",0))
+							minarr.y = int(minimum.get("minor",0))
+							minarr.z = int(minimum.get("bugfix",0))
 							mnm = minarr
 						if mnm != null:
 							for i in 3:
@@ -8767,8 +8767,10 @@ class _Threading:
 		
 		func running_thread(a):
 			mutex.lock()
+			reference()
 			while true:
 				if not next_op is Dictionary:
+					unreference()
 					mutex.unlock()
 					semaphore.wait()
 					mutex.lock()
@@ -8777,6 +8779,7 @@ class _Threading:
 					mutex.unlock()
 					return
 				
+				reference()
 				var not_async : bool = next_op["not_async"]
 				var current_thread_id : int = next_op["request_id"]
 				var current_object : Object = next_op.get("object",null)

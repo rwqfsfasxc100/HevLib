@@ -31,14 +31,14 @@
 
 extends Popup
 
-export var offset = Vector2(12,12)
+export (Vector2) var offset = Vector2(12,12)
 
 func clear():
 	$base/PanelContainer/VBoxContainer/VBoxContainer/ChangelogDisplay.clear()
 
-var current_path:String = ""
+var current_path : String = ""
 
-func update_this(path:String):
+func update_this(path : String):
 	current_path = path
 	$base/PanelContainer/VBoxContainer/VBoxContainer/ChangelogDisplay.clear_and_update(path)
 
@@ -75,8 +75,8 @@ func _unhandled_input(event):
 
 func _on_resize():
 	if is_visible_in_tree():
-		var size:Vector2 = Settings.getViewportSize()
-		var offsetSize:Vector2 = size - offset
+		var size : Vector2 = Settings.getViewportSize()
+		var offsetSize : Vector2 = size - offset
 		rect_size = size
 		$base.rect_size = offsetSize
 		$base.rect_position = offset/2
