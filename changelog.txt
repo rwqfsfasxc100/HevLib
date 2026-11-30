@@ -247,6 +247,9 @@
 74.3=* `minimum_game_version` and `maximum_game_version` respectively
 74.3.1=* Both are 3-length PoolIntArrays for the min/max game version needed respectively.
 75=* Updated credits
+76=* Added new developer-only menu for changing features only available when run from the editor.
+76.1=* Currently only has one feature: a toggle that can soft-enable all functional DLC for testing compatibility with mods.
+76.2=* Found in a submenu accessed from the Dev Push panel on the title screen
 
 [1.17.8]
 
