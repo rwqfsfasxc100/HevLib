@@ -1194,7 +1194,6 @@ modmenu = NodePath("..")
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/WarningButtons/CFB" to="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList" method="_open_conflicts"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/WarningButtons/DB" to="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList" method="_open_dependancies"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/WarningButtons/UB" to="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList" method="_open_updates"]
-[connection signal="pressed" from="base/PanelContainer/VBoxContainer/FooterButtons/OpenFolder" to="base/PanelContainer/VBoxContainer/FooterButtons/OpenFolder" method="_pressed"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/FooterButtons/Close" to="." method="cancel"]
 [connection signal="about_to_show" from="FilterPopup" to="FilterPopup" method="_about_to_show"]
 [connection signal="visibility_changed" from="FilterPopup" to="FilterPopup" method="_visibility_changed"]

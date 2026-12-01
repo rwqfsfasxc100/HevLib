@@ -1,10 +1,12 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=5 format=2]
 
 [ext_resource path="res://HevLib/ui/neo_mod_menu/NeoModMenu.gd" type="Script" id=1]
 [ext_resource path="res://HevLib/ui/neo_mod_menu/SolidBackgroundColour.tscn" type="PackedScene" id=2]
 [ext_resource path="res://HevLib/ui/themes/hev_theme.tres" type="Theme" id=3]
+[ext_resource path="res://HevLib/ui/mod_menu/filters/OpenFolder.gd" type="Script" id=4]
 
 [node name="NeoModMenu" type="Popup"]
+visible = true
 margin_right = 1280.0
 margin_bottom = 720.0
 theme = ExtResource( 3 )
@@ -16,15 +18,135 @@ window_path = NodePath("Window")
 margin_right = 1280.0
 margin_bottom = 720.0
 
-[node name="ColorRect" parent="Window" instance=ExtResource( 2 )]
+[node name="HAlign" type="HBoxContainer" parent="Window"]
+margin_right = 1288.0
+margin_bottom = 728.0
+mouse_filter = 2
 
-[node name="CenterContainer" type="CenterContainer" parent="Window"]
-margin_right = 1280.0
-margin_bottom = 720.0
+[node name="Buffer1" type="VBoxContainer" parent="Window/HAlign"]
+margin_right = 6.0
+margin_bottom = 728.0
+rect_min_size = Vector2( 6, 0 )
+mouse_filter = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="Window/CenterContainer"]
-margin_left = 6.0
-margin_top = 6.0
-margin_right = 1274.0
-margin_bottom = 714.0
+[node name="VAlign" type="VBoxContainer" parent="Window/HAlign"]
+margin_left = 10.0
+margin_right = 1278.0
+margin_bottom = 728.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Buffer1" type="VBoxContainer" parent="Window/HAlign/VAlign"]
+margin_right = 1268.0
+margin_bottom = 6.0
+rect_min_size = Vector2( 0, 6 )
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="Window/HAlign/VAlign"]
+margin_top = 10.0
+margin_right = 1268.0
+margin_bottom = 718.0
 rect_min_size = Vector2( 1268, 708 )
+
+[node name="MarginContainer" type="MarginContainer" parent="Window/HAlign/VAlign/PanelContainer"]
+margin_left = 5.0
+margin_top = 5.0
+margin_right = 1263.0
+margin_bottom = 703.0
+
+[node name="ColorRect" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer" instance=ExtResource( 2 )]
+margin_right = 1258.0
+margin_bottom = 698.0
+mouse_filter = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer"]
+margin_right = 1258.0
+margin_bottom = 698.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ModDisplay" type="HBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer"]
+margin_right = 1258.0
+margin_bottom = 644.0
+size_flags_vertical = 3
+
+[node name="ModList" type="VBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/ModDisplay"]
+margin_right = 623.0
+margin_bottom = 644.0
+size_flags_horizontal = 3
+
+[node name="VSeparator" type="VSeparator" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/ModDisplay"]
+margin_left = 627.0
+margin_right = 631.0
+margin_bottom = 644.0
+
+[node name="ModData" type="VBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/ModDisplay"]
+margin_left = 635.0
+margin_right = 1258.0
+margin_bottom = 644.0
+size_flags_horizontal = 3
+
+[node name="FooterButtons" type="HBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer"]
+margin_top = 648.0
+margin_right = 1258.0
+margin_bottom = 698.0
+rect_min_size = Vector2( 0, 50 )
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/FooterButtons"]
+margin_right = 623.0
+margin_bottom = 50.0
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="OpenFolder" type="Button" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/FooterButtons/HBoxContainer"]
+margin_left = 91.0
+margin_right = 531.0
+margin_bottom = 50.0
+rect_min_size = Vector2( 400, 0 )
+focus_neighbour_left = NodePath(".")
+focus_neighbour_right = NodePath("../../HBoxContainer2/Close")
+focus_neighbour_bottom = NodePath(".")
+focus_next = NodePath("../../HBoxContainer2/Close")
+theme = ExtResource( 3 )
+text = "HEVLIB_MODMENU_OPENFOLDER"
+script = ExtResource( 4 )
+
+[node name="VSeparator" type="VSeparator" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/FooterButtons"]
+margin_left = 627.0
+margin_right = 631.0
+margin_bottom = 50.0
+mouse_filter = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/FooterButtons"]
+margin_left = 635.0
+margin_right = 1258.0
+margin_bottom = 50.0
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Close" type="Button" parent="Window/HAlign/VAlign/PanelContainer/MarginContainer/VBoxContainer/FooterButtons/HBoxContainer2"]
+margin_left = 111.0
+margin_right = 511.0
+margin_bottom = 50.0
+rect_min_size = Vector2( 400, 0 )
+focus_neighbour_left = NodePath("../../HBoxContainer/OpenFolder")
+focus_neighbour_right = NodePath(".")
+focus_neighbour_bottom = NodePath(".")
+focus_previous = NodePath("../../HBoxContainer/OpenFolder")
+theme = ExtResource( 3 )
+text = "HEVLIB_MODMENU_CLOSE"
+
+[node name="Buffer2" type="VBoxContainer" parent="Window/HAlign/VAlign"]
+margin_top = 722.0
+margin_right = 1268.0
+margin_bottom = 728.0
+rect_min_size = Vector2( 0, 6 )
+mouse_filter = 2
+
+[node name="Buffer2" type="VBoxContainer" parent="Window/HAlign"]
+margin_left = 1282.0
+margin_right = 1288.0
+margin_bottom = 728.0
+rect_min_size = Vector2( 6, 0 )
+mouse_filter = 2

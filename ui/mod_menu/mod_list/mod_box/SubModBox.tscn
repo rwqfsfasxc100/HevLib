@@ -61,6 +61,7 @@ focusAt = NodePath("../../..")
 margin_right = 442.0
 margin_bottom = 100.0
 rect_min_size = Vector2( 0, 94 )
+mouse_filter = 2
 size_flags_horizontal = 3
 
 [node name="NAME" type="Label" parent="MarginContainer/LABELS"]

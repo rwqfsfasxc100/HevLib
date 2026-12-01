@@ -33,11 +33,8 @@ extends Button
 
 export (String,"mods","exe","user","cache","cfg") var place_to_open = "mods"
 
-var gameInstallDirectory = ""
-var modPathPrefix = ""
-var user_dir = "user://"
-var cache_dir = "user://cache/"
-var cfg_dir = "user://cfg/"
+var gameInstallDirectory : String = ""
+var modPathPrefix : String = ""
 
 func _ready():
 	gameInstallDirectory = OS.get_executable_path().get_base_dir()
@@ -52,8 +49,8 @@ func _pressed():
 		"exe":
 			OS.shell_open(gameInstallDirectory)
 		"user":
-			OS.shell_open(user_dir)
+			OS.shell_open("user://")
 		"cache":
-			OS.shell_open(cache_dir)
+			OS.shell_open("user://cache/")
 		"cfg":
-			OS.shell_open(cfg_dir)
+			OS.shell_open("user://cfg/")
