@@ -54,19 +54,18 @@ func _ready():
 	volatile = CONFIG_DATA.get("require_restart",false)
 	name_label.text = CONFIG_DATA.get("name","BOOL_MISSING_NAME")
 	bool_button.pressed = value
-	var desc : String = CONFIG_DATA.get("description","")
+	var desc : String = TranslationServer.translate(CONFIG_DATA.get("description",""))
 	if volatile:
 		if desc:
-			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
+			desc += "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
 	label_button.hint_tooltip = desc
 	add_to_group("hevlib_settings_tab",true)
 
 func _toggled(button_pressed):
-	if volatile:
-		if pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != button_pressed:
-			triggerVolatile()
+	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != button_pressed:
+		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,button_pressed)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 	
