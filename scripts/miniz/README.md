@@ -26,8 +26,8 @@ func get_miniz_helper():
 ```
 # Create a ZIP archive and stores files using various means.
 func write_zip_file():
-	var miniz:MINIZ = MINIZ.new()
-	var err:int = miniz.open_write("user://save.zip")
+	var miniz : MINIZ = MINIZ.new()
+	var err : int = miniz.open_write("user://save.zip")
 	if err != OK:
 		# Call get_last_error() to get a readable error message.
 		# For methods that return data, it can be used to determine an error from empty data if calling get_last_error() does not return an empty string.
@@ -59,8 +59,8 @@ func write_zip_file():
 
 # Opens a ZIP archive and fetches data
 func read_zip_file():
-	var miniz:MINIZ = MINIZ.new()
-	var err:int = miniz.open_read("user://save.zip")
+	var miniz : MINIZ = MINIZ.new()
+	var err : int = miniz.open_read("user://save.zip")
 	if err != OK:
 		printerr(miniz.get_last_error())
 		return err
@@ -69,11 +69,11 @@ func read_zip_file():
 	print("File list: ",miniz.list_files())
 	
 	# Reads a file and outputs it as a string
-	var meta:String = miniz.read_file_as_string("meta.json")
+	var meta : String = miniz.read_file_as_string("meta.json")
 	print("Meta data: ",parse_json(meta))
 	
 	# Reads a file and outputs it as a PoolByteArray
-	var bytes: PoolByteArray = miniz.read_file("data/blob.bin")
+	var bytes : PoolByteArray = miniz.read_file("data/blob.bin")
 	
 	# Extracts the entire zip archive into a given folder
 	miniz.extract_all("user://dump")
@@ -82,8 +82,8 @@ func read_zip_file():
 
 # Opens a ZIP archive and modifies data within it
 func modify_zip_file():
-	var miniz:MINIZ = MINIZ.new()
-	var err:int = miniz.open_append("user://save.zip")
+	var miniz : MINIZ = MINIZ.new()
+	var err : int = miniz.open_append("user://save.zip")
 	if err != OK:
 		printerr(miniz.get_last_error())
 		return err
