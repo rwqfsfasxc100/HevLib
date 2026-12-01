@@ -5,6 +5,8 @@
 3=* Vanilla data for mod menu is now built-in as a constant within the pointers node.
 4=* Improved performance of config settings menus and profiles
 4.1=* Please report any issues that may have occurred from these changes.
+5=* Pointer threads now have a forceful reference counter increment to ensure they don't get wrongfully freed during operations
+6=* Fixed issues with double saving of configs
 
 [1.18.10]
 
