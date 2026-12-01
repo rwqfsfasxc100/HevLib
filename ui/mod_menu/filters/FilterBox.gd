@@ -34,7 +34,7 @@ extends HBoxContainer
 export (NodePath) var label_path
 onready var label : Label = get_node_or_null(label_path)
 export (NodePath) var button_path
-onready var button : CheckButton = get_node_or_null(label_path)
+onready var button : CheckButton = get_node_or_null(button_path)
 
 var mod_menu : Popup = null
 
