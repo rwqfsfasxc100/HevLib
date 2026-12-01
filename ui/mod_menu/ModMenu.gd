@@ -39,9 +39,9 @@ var is_in_game : bool = false
 const cache_folder = "user://cache/menu_filter_cache.json"
 var file : File = File.new()
 
-onready var mod_list : Node = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList
+onready var mod_list : HBoxContainer = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList
 
-onready var filter_list : Node = $FilterPopup/base/FilterContainer/VBoxContainer/ScrollContainer/VBoxContainer
+onready var filter_list : VBoxContainer = $FilterPopup/base/FilterContainer/VBoxContainer/ScrollContainer/VBoxContainer
 
 func _about_to_show():
 	file.open(cache_folder,File.WRITE)
