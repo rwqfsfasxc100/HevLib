@@ -33,7 +33,7 @@ extends Reference
 class_name MINIZ
 
 # Translation layer to permit proper autocompletion of the miniz implementation
-# SCRIPT USAGE: var miniz:MINIZ = MINIZ.new()
+# SCRIPT USAGE: var miniz : MINIZ = MINIZ.new()
 # See res://HevLib/scripts/miniz/README.md for complete usage instructions
 
 var miniz = load("res://HevLib/scripts/miniz/miniz.gdns").new()
