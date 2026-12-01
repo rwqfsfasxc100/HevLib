@@ -36,13 +36,17 @@ var text : String = ""
 var tooltip : String = ""
 var icon_path : String = "res://HevLib/ui/themes/icons/alias.stex"
 
+export (NodePath) var button_path
+onready var button : Button = get_node_or_null(button_path)
+export (NodePath) var label_path
+onready var label : Label = get_node_or_null(label_path)
+export (NodePath) var text_rect_path
+onready var textrect : TextureRect = get_node_or_null(text_rect_path)
+
 func _ready():
-	$Button/Label.text = TranslationServer.translate(text)
-	$Control/TextureRect.texture = ModLoader._savedObjects[0].FileAccess.__load_png(icon_path)
-	$Button.hint_tooltip = tooltip
+	label.text = TranslationServer.translate(text)
+	textrect.texture = ModLoader._savedObjects[0].FileAccess.__load_png(icon_path)
+	button.hint_tooltip = tooltip
 
 func _pressed():
 	OS.shell_open(url)
-
-func _resized():
-	$Button/Label.rect_size = $Button.rect_size

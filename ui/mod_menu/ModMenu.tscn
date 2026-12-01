@@ -1059,6 +1059,7 @@ rect_min_size = Vector2( 450, 300 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource( 16 )
+link_list_path = NodePath("VBoxContainer/ScrollContainer/GridContainer")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="URLPopup/base/URLContainer"]
 margin_left = 5.0
@@ -1098,7 +1099,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource( 5 )
 
-[node name="VBoxContainer" type="GridContainer" parent="URLPopup/base/URLContainer/VBoxContainer/ScrollContainer"]
+[node name="GridContainer" type="GridContainer" parent="URLPopup/base/URLContainer/VBoxContainer/ScrollContainer"]
 margin_right = 674.0
 margin_bottom = 244.0
 size_flags_horizontal = 3

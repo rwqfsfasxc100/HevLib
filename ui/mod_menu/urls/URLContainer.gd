@@ -37,26 +37,28 @@ var MOD_INFO : Dictionary = Dictionary()
 
 var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-onready var b : GridContainer = $VBoxContainer/ScrollContainer/VBoxContainer
+export (NodePath) var link_list_path
+onready var link_list : GridContainer = get_node_or_null(link_list_path)
 
 func update():
-	for object in b.get_children():
+	for object in link_list.get_children():
 		Tool.remove(object)
 	var manifestData : Dictionary = MOD_INFO["manifest"]["manifest_data"]
 	if manifestData:
 		var links : Dictionary = manifestData["links"]
-		for link in links:
-			var URL : String = links[link].get("URL","")
+		for link in links.keys():
+			var link_data : Dictionary = links[link]
+			var URL : String = link_data.get("URL","")
 			if URL and pointers.DataFormat.__is_valid_url(URL):
-				var node : Node = link_button.instance()
+				var node : HBoxContainer = link_button.instance()
 				node.url = URL
 				node.name = link
-				node.icon_path = match_builtin_icon(link,links[link].get("ICON","res://HevLib/ui/themes/icons/alias.stex"))
-				node.tooltip = match_builtin_tooltip(link,links[link].get("TOOLTIP",""))
+				node.icon_path = match_builtin_icon(link,link_data.get("ICON","res://HevLib/ui/themes/icons/alias.stex"))
+				node.tooltip = match_builtin_tooltip(link,link_data.get("TOOLTIP",""))
 				node.text = link
-				b.add_child(node)
+				link_list.add_child(node)
 
-func match_builtin_icon(link_name : String,icon : String = "res://HevLib/ui/themes/icons/alias.stex") -> String:
+func match_builtin_icon(link_name : String, icon : String = "res://HevLib/ui/themes/icons/alias.stex") -> String:
 	match link_name:
 		"HEVLIB_GITHUB":
 			return "res://HevLib/ui/themes/icons/github.stex"
@@ -72,7 +74,7 @@ func match_builtin_icon(link_name : String,icon : String = "res://HevLib/ui/them
 			return "res://HevLib/ui/themes/icons/bug.stex"
 	return icon
 
-func match_builtin_tooltip(link_name : String,tooltip : String) -> String:
+func match_builtin_tooltip(link_name : String, tooltip : String) -> String:
 	match link_name:
 		"HEVLIB_GITHUB":
 			return "HEVLIB_GITHUB_TOOLTIP"
