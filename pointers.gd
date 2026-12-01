@@ -183,8 +183,8 @@ func _init(e,v,w):
 		for i in 100000:
 			pass
 		var t3 : int = Time.get_ticks_usec()
-		var d1 : int = t2-t1
-		var d2 : int = t3-t2
+		var d1 : int = t2 - t1
+		var d2 : int = t3 - t2
 		
 		
 		breakpoint

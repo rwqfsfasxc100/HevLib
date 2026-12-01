@@ -31,7 +31,7 @@
 
 extends Popup
 
-var filter_offset = Vector2(300,450)
+var filter_offset : Vector2 = Vector2(300,450)
 
 func _filter_pressed():
 	show_menu()
@@ -49,7 +49,7 @@ func refocus():
 		Debug.l("I have no focus to fall back to!")
 
 func _on_resize():
-	var size = Settings.getViewportSize()
+	var size : Vector2 = Settings.getViewportSize()
 	rect_size = size
 	$ColorRect.rect_size = size
 	$base.rect_size = size - filter_offset

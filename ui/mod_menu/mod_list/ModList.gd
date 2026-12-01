@@ -281,7 +281,7 @@ func _process(_delta : float):
 	else:
 		if aligned_zero_focus:
 			var node : Array = get_visible_mods()
-			if node.size() > 0:
+			if node:
 				var ar : Dictionary = node[0]
 				var iconTexture : Texture = null
 				if ar["mod_icon"]["has_icon_file"]:
@@ -344,7 +344,7 @@ func _open_conflicts():
 			cfmods += "\n ->" + pointers.ManifestV2.__get_mod_data()[mod].get("name",mod.split("/",false)[1]) + " (" + mod + ")"
 		else:
 			var data : Dictionary = pointers.ManifestV2.__get_mod_by_id(mod)
-			cfmods += "\n ->" + data.get("name",mod.split("/",false)[1]) + " (" + data.get("manifest",{}).get("manifest_data",{}).get("mod_information",{}).get("id",mod) + ")"
+			cfmods += "\n ->" + data.get("name",mod.split("/",false)[1]) + " (" + data.get("manifest",Dictionary()).get("manifest_data",Dictionary()).get("mod_information",Dictionary()).get("id",mod) + ")"
 	conflict_menu.dialog_text = TranslationServer.translate("HEVLIB_CONFLICT_INFO_BODY") % cfmods
 	conflict_menu.popup()
 	conflict_menu.rect_position = (Settings.getViewportSize() - conflict_menu.rect_size) / 2.0

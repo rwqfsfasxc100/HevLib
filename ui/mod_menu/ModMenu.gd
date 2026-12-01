@@ -34,21 +34,16 @@ extends Popup
 var pointers : HevLibPointers = ModLoader._savedObjects[0]
 var offset : Vector2 = Vector2(12,12)
 
-var is_in_game : bool = false
+export (NodePath) var mod_list_path
+onready var mod_list : HBoxContainer = get_node_or_null(mod_list_path)
+export (NodePath) var filter_list_path
+onready var filter_list : VBoxContainer = get_node_or_null(filter_list_path)
 
-const cache_folder = "user://cache/menu_filter_cache.json"
-var file : File = File.new()
-
-onready var mod_list : HBoxContainer = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList
-
-onready var filter_list : VBoxContainer = $FilterPopup/base/FilterContainer/VBoxContainer/ScrollContainer/VBoxContainer
+var filter_cache : Array = Array()
 
 func _about_to_show():
-	file.open(cache_folder,File.WRITE)
-	file.store_string("[]")
-	file.close()
 	for node in filter_list.get_children():
-		node.get_node("CheckButton").pressed = true
+		node.button.pressed = true
 	mod_list.about_to_show()
 	lastFocus = get_focus_owner()
 	_on_resize()
@@ -57,12 +52,9 @@ func _about_to_show():
 func _unhandled_input(event):
 	if visible and Input.is_action_just_pressed("ui_cancel"):
 		if $WAIT.visible:
-			Debug.l("Currently downloading a mod update, not closing wait window.")
-		elif $ModpacksMenu/WAIT.visible:
-			Debug.l("Currently downloading a mod, not closing wait window.")
-		elif $FetchGithub/WAIT.visible:
-			Debug.l("Currently downloading a mod, not closing wait window.")
-		
+			pointers.l("Currently downloading a mod update, not closing wait window.")
+		elif $ModpacksMenu/WAIT.visible or $FetchGithub/WAIT.visible:
+			pointers.l("Currently downloading a mod, not closing wait window.")
 		
 		elif $MMRestartDialog.visible:
 			$MMRestartDialog.hide()
@@ -108,13 +100,13 @@ func cancel():
 onready var restart_menu : Node = $MMRestartDialog
 
 func show_restart_menu():
-	var valid = true
+	var is_in_rings : bool = true
 	var ps : RigidBody2D = CurrentGame.getPlayerShip()
 	if Tool.claim(ps):
 		if ps.zone == "rings":
-			valid = false
+			is_in_rings = false
 		Tool.release(ps)
-	restart_menu.let_restart(valid)
+	restart_menu.let_restart(is_in_rings)
 	if pointers.has_updated:
 		restart_menu.show()
 		return true
@@ -142,7 +134,7 @@ func refocus():
 onready var bn : Node = $base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList/ScrollContainer/VBoxContainer
 
 func _on_resize():
-	var size: Vector2 = Settings.getViewportSize()
+	var size : Vector2 = Settings.getViewportSize()
 	rect_size = size
 	$ColorRect.rect_min_size = size
 	$ColorRect.rect_size = size
@@ -150,9 +142,7 @@ func _on_resize():
 	$base.rect_size = size - offset
 	$base.rect_position = offset/2
 	if bn and bn.get_child_count():
-		var buttonnode : Node = bn.get_child(0).get_node_or_null("ModButton")
-		if buttonnode:
-			buttonnode.grab_focus()
+		bn.get_child(0).button.grab_focus()
 
 func _ready():
 	get_tree().get_root().connect("size_changed", self, "_on_resize")

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=5 format=2]
 
 [ext_resource path="res://HevLib/ui/themes/hev_theme.tres" type="Theme" id=1]
 [ext_resource path="res://HevLib/ui/mod_menu/updates/MMRestartDialog.gd" type="Script" id=2]
 [ext_resource path="res://HevLib/ui/mod_menu/PlaySoundsOnTheseButtons.tscn" type="PackedScene" id=3]
+[ext_resource path="res://HevLib/ui/neo_mod_menu/SolidBackgroundColour.tscn" type="PackedScene" id=4]
 
 [node name="MMRestartDialog" type="Popup"]
 margin_left = 390.0
@@ -19,14 +20,11 @@ margin_right = 10.0
 margin_bottom = 10.0
 rect_min_size = Vector2( 500, 250 )
 
-[node name="ColorRect" type="ColorRect" parent="PanelContainer"]
+[node name="ColorRect" parent="PanelContainer" instance=ExtResource( 4 )]
 margin_left = 5.0
 margin_top = 5.0
 margin_right = 908.0
 margin_bottom = 245.0
-size_flags_horizontal = 3
-size_flags_vertical = 3
-color = Color( 0, 0, 0, 0.941176 )
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer"]
 margin_left = 5.0

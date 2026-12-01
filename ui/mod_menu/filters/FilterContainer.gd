@@ -31,39 +31,18 @@
 
 extends PanelContainer
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var filter_box_nd:PackedScene = load("res://HevLib/ui/mod_menu/filters/FilterBox.tscn")
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var filter_box_nd : PackedScene = load("res://HevLib/ui/mod_menu/filters/FilterBox.tscn")
 
-var tags = pointers.ManifestV2.__get_tags()
-
-var tag_visibility = {}
-
-var mod_visibility = []
-
-var filtering = false
+export (NodePath) var list_path
+onready var list : VBoxContainer = get_node_or_null(list_path)
+export (NodePath) var mod_menu_path
+onready var mod_menu : Popup = get_node_or_null(mod_menu_path)
 
 func _ready():
-	for tag in tags:
-		var node = filter_box_nd.instance()
+	for tag in pointers.ManifestV2.__get_tags():
+		var node : HBoxContainer = filter_box_nd.instance()
 		node.name = tag
-		node.get_node("P/Label").text = tag
-		node.get_node("CheckButton").pressed = true
-		$VBoxContainer/ScrollContainer/VBoxContainer.add_child(node)
-		tag_visibility.merge({tag:false})
-	
-
-func update_filters(tag,change):
-	tag_visibility[tag] = change
-	mod_visibility = []
-	var currently_filtering_tags = []
-	var has_filters = false
-	for t in tag_visibility:
-		if tag_visibility[t] == true:
-			has_filters = true
-			currently_filtering_tags.append(t)
-	filtering = has_filters
-	for tag in currently_filtering_tags:
-		var mods = tags[tag]
-		for mod in mods:
-			if not mod in mod_visibility:
-				mod_visibility.append(mod)
+		node.mod_menu = mod_menu
+		list.add_child(node)
+		node.label.text = tag

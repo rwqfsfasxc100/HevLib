@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=10 format=2]
 
 [ext_resource path="res://HevLib/ui/mod_menu/fetch_github/FetchGithub.gd" type="Script" id=1]
 [ext_resource path="res://HevLib/ui/mod_menu/AnimateAppear.tscn" type="PackedScene" id=2]
@@ -8,8 +8,10 @@
 [ext_resource path="res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd" type="Script" id=6]
 [ext_resource path="res://HevLib/ui/mod_menu/fetch_github/WAIT.gd" type="Script" id=7]
 [ext_resource path="res://HevLib/ui/mod_menu/fetch_github/wait_label.gd" type="Script" id=8]
+[ext_resource path="res://HevLib/ui/neo_mod_menu/SolidBackgroundColour.tscn" type="PackedScene" id=9]
 
 [node name="FetchGithub" type="Popup"]
+visible = true
 margin_right = 40.0
 margin_bottom = 40.0
 rect_min_size = Vector2( 1280, 720 )
@@ -17,11 +19,7 @@ theme = ExtResource( 3 )
 popup_exclusive = true
 script = ExtResource( 1 )
 
-[node name="ColorRect" type="ColorRect" parent="."]
-margin_right = 40.0
-margin_bottom = 40.0
-rect_min_size = Vector2( 1280, 720 )
-color = Color( 0, 0, 0, 0.921569 )
+[node name="ColorRect" parent="." instance=ExtResource( 9 )]
 
 [node name="base" type="MarginContainer" parent="."]
 margin_right = 40.0

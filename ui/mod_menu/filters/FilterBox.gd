@@ -31,24 +31,18 @@
 
 extends HBoxContainer
 
-const cache_folder = "user://cache/menu_filter_cache.json"
-var file:File = File.new()
+export (NodePath) var label_path
+onready var label : Label = get_node_or_null(label_path)
+export (NodePath) var button_path
+onready var button : CheckButton = get_node_or_null(label_path)
 
+var mod_menu : Popup = null
 
-func _toggled(button_pressed):
-	var toggle = self.name
-	file.open(cache_folder,File.READ)
-	var data:Array = JSON.parse(file.get_as_text(true)).result
-	file.close()
+func _toggled(button_pressed : bool):
+	var data : Array = mod_menu.filter_cache
 	if button_pressed:
-		var replace:Array = []
-		for item in data:
-			if item != toggle:
-				replace.append(item)
-		data = replace
+		if name in data:
+			data.erase(name)
 	else:
-		if not toggle in data:
-			data.append(toggle)
-	file.open(cache_folder,File.WRITE)
-	file.store_string(JSON.print(data))
-	file.close()
+		if not name in data:
+			data.append(name)

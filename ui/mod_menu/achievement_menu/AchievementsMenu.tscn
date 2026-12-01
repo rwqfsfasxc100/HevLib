@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=9 format=2]
 
 [ext_resource path="res://HevLib/ui/mod_menu/achievement_menu/AchievementsMenu.gd" type="Script" id=1]
 [ext_resource path="res://HevLib/ui/mod_menu/AnimateAppear.tscn" type="PackedScene" id=2]
 [ext_resource path="res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd" type="Script" id=3]
 [ext_resource path="res://menu/TabsWithGamepadControl.gd" type="Script" id=4]
 [ext_resource path="res://HevLib/ui/themes/hev_theme.tres" type="Theme" id=5]
+[ext_resource path="res://HevLib/ui/neo_mod_menu/SolidBackgroundColour.tscn" type="PackedScene" id=6]
 
 [sub_resource type="Animation" id=1]
 resource_name = "Blink"
@@ -49,11 +50,7 @@ achievement_list_path = NodePath("base/VBoxContainer/TabContainer/Achievements/S
 achievement_count_path = NodePath("base/AchievementCount")
 stats_list_path = NodePath("base/VBoxContainer/TabContainer/Stats/Scroll/VBoxContainer")
 
-[node name="ColorRect" type="ColorRect" parent="."]
-margin_right = 1280.0
-margin_bottom = 720.0
-mouse_filter = 2
-color = Color( 0, 0, 0, 0.921569 )
+[node name="ColorRect" parent="." instance=ExtResource( 6 )]
 
 [node name="base" type="MarginContainer" parent="."]
 margin_right = 1280.0

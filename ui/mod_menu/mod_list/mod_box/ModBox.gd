@@ -668,8 +668,6 @@ onready var mod_menu_panel = get_node(mod_menu_panel_path)
 export (NodePath) var filterContainerPath = NodePath("../../../../../../../../../FilterPopup/base/FilterContainer")
 onready var filter_container = get_node(filterContainerPath)
 
-const cache_folder = "user://cache/menu_filter_cache.json"
-
 func _process(_delta : float):
 	if mod_menu_panel and mod_menu_panel.visible:
 		var manifestData : Dictionary = MOD_INFO["manifest"]["manifest_data"]
@@ -680,9 +678,7 @@ func _process(_delta : float):
 		var current_selection : String = filter_button.keys_pressed
 		
 		if all_tags:
-			file.open(cache_folder,File.READ)
-			var filter_data : Array = JSON.parse(file.get_as_text()).result
-			file.close()
+			var filter_data : Array = mod_menu_panel.filter_cache
 			if filter_data:
 				var tag_visible : bool = false
 				for tag in all_tags:
@@ -718,9 +714,10 @@ var modTranslations : Dictionary = Dictionary()
 var fetchedModTranslations : bool = false
 
 var tlCache : Dictionary = Dictionary()
+var tlKeys : PoolStringArray = PoolStringArray()
 func translateIfCan(translation : String):
 	if translation:
-		if translation in tlCache:
+		if translation in tlKeys:
 			return tlCache[translation]
 		else:
 			var newTL : String = TranslationServer.translate(translation)
@@ -748,5 +745,6 @@ func translateIfCan(translation : String):
 						elif rt is String:
 							newTL = rt
 			tlCache[translation] = newTL
+			tlKeys.append(translation)
 			return newTL
 	return ""

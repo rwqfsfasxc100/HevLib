@@ -33,9 +33,13 @@ extends Label
 
 var count : int = 0
 
+export (NodePath) var mod_list_path
+onready var mod_list : VBoxContainer = get_node_or_null(mod_list_path)
+
 func _process(delta : float):
-	count = 0
-	for node in get_node("../../ModList/ScrollContainer/VBoxContainer").get_children():
-		if node.visible:
-			count += 1
-	text = TranslationServer.translate("HEVLIB_MODMENU_MODS_VISIBLE") % (count - 1)
+	if is_visible_in_tree():
+		count = 0
+		for node in mod_list.get_children():
+			if node.visible:
+				count += 1
+		text = TranslationServer.translate("HEVLIB_MODMENU_MODS_VISIBLE") % (count - 1)
