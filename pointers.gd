@@ -9082,8 +9082,16 @@ class _Translations:
 					delim = d
 				elif d is Dictionary:
 					delim = d.get("string",delim)
-					if not pointers.ConfigDriver.__validate_dictionary(d):
-						operate = false
+					var mod : String = d.get("mod","")
+					var section : String = d.get("section","")
+					var setting : String = d.get("setting","")
+					if mod and section and setting:
+						var do = pointers.ConfigDriver.__get_value(mod,section,setting,null)
+						if do is bool:
+							if d.get("invert",false):
+								operate = !do
+							else:
+								operate = do
 				if operate:
 					var dict : Dictionary = __translation_file_to_dictionary(tl,delim)
 					for lang in dict:
@@ -9112,6 +9120,17 @@ class _Translations:
 				if v is String:
 					tl.add_message(t,v.c_unescape())
 				elif v is Dictionary:
+					var mod : String = v.get("mod","")
+					var section : String = v.get("section","")
+					var setting : String = v.get("setting","")
+					if mod and section and setting:
+						var do = pointers.ConfigDriver.__get_value(mod,section,setting,null)
+						if do is bool:
+							if v.get("invert",false):
+								if do:
+									continue
+							elif not do:
+								continue
 					if check_ml:
 						if mlt and t in mlt:
 							var c = mlt[t]
