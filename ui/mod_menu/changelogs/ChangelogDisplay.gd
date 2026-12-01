@@ -93,7 +93,8 @@ func parse():
 		panel.rect_min_size = rect_size - Vector2(12,6)
 		add_container.add_child(panel)
 		yield(pointers,"process_tick")
-		panel.parse(path,current_page,page_size,LEFT,RIGHT,refs)
+		if Tool.ov(panel):
+			panel.parse(path,current_page,page_size,LEFT,RIGHT,refs)
 
 func _visibility_changed():
 	yield(pointers,"process_tick")

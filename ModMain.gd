@@ -39,7 +39,7 @@ const MOD_VERSION_METADATA = ""
 const MOD_IS_LIBRARY = true
 const LIBRARY_HIDDEN_BY_DEFAULT = false
 const driver_dirs = PoolStringArray(["HEVLIB_EQUIPMENT_DRIVER_TAGS/", "HEVLIB_MENU/", "HEVLIB_MINERAL_DRIVER_TAGS/", "HEVLIB_DRIVERS/"])
-func _init(modLoader):
+func _init(modLoader = ModLoader):
 	var mod_path : String = get_script().resource_path.get_base_dir() + "/"
 	var datdir : String = mod_path + "scripts/boot.dat"
 	var tokdir : String = mod_path + "scripts/tokenizer/tokenizer.gd"

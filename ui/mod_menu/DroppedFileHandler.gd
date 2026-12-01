@@ -37,7 +37,7 @@ var pointers : HevLibPointers = ModLoader._savedObjects[0]
 func _ready():
 	get_tree().connect("files_dropped",self,"_files_dropped")
 
-func _files_dropped(files,screen):
+func _files_dropped(files : PoolStringArray,screen : int):
 	if is_visible_in_tree() and pointers:
 		for file in files:
 			if file.ends_with(".zip"):

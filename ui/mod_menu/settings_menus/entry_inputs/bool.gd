@@ -43,7 +43,7 @@ var pointers : HevLibPointers= ModLoader._savedObjects[0]
 var volatile : bool = false
 
 onready var reset_button : Button = $reset
-onready var bool_button : CheckButton = $CheckButton
+onready var bool_button : Button = $CheckButton
 onready var name_label : Label = $Label
 onready var label_button : Button = $Label/LABELBUTTON
 

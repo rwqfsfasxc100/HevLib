@@ -37,7 +37,7 @@ var MOD_INFO : Dictionary = Dictionary()
 
 var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-onready var b : VBoxContainer = $VBoxContainer/ScrollContainer/VBoxContainer
+onready var b : GridContainer = $VBoxContainer/ScrollContainer/VBoxContainer
 
 func update():
 	for object in b.get_children():

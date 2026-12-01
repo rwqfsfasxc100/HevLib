@@ -1189,7 +1189,6 @@ modmenu = NodePath("..")
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ListHeader/OptionButtonBox/MODPACKS" to="ModpacksMenu" method="show_menu"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ListHeader/OptionButtonBox/DOWNLOAD" to="FetchGithub" method="show_menu"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ListHeader/OptionButtonBox/ACHIEVEMENTS" to="AchievementMenu" method="show_menu"]
-[connection signal="visibility_changed" from="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList" to="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ModList" method="_visibility_changed"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/Header/SETTINGS/SETTINGS" to="ModSettingsMenu" method="show_menu"]
 [connection signal="pressed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/LINKBOX/LINKS" to="URLPopup" method="show_menu"]
 [connection signal="visibility_changed" from="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/LINKBOX/LINKS/LabelContainer" to="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/LINKBOX/LINKS/LabelContainer" method="_visibility_changed"]

@@ -63,10 +63,10 @@ func _ready():
 		option_button.add_item(opt,ct)
 		options.append(opt)
 		ct += 1
-	var desc : String = CONFIG_DATA.get("description","")
+	var desc : String = TranslationServer.translate(CONFIG_DATA.get("description",""))
 	if volatile:
 		if desc:
-			desc = TranslationServer.translate(desc) + "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
+			desc += "\n\n" + TranslationServer.translate("HEVLIB_SETTING_REQUIRES_RESTART")
 		else:
 			desc = "HEVLIB_SETTING_REQUIRES_RESTART"
 	option_button.selected = find_int(value)
@@ -76,7 +76,7 @@ func _ready():
 func recheck_availability():
 	yield(pointers,"process_tick")
 	option_button.selected = find_int(pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY))
-	var def : int = find_int(CONFIG_DATA.get("default",find_int(0)))
+	var def : int = find_int(CONFIG_DATA.get("default",0))
 	if option_button.selected != def:
 		reset_button.visible = true
 		label_button.focus_neighbour_right = label_button.get_path_to(reset_button)
@@ -129,13 +129,10 @@ func recheck_availability():
 		option_button.disabled = false
 
 func _reset_pressed():
-	var defaultVal : int = CONFIG_DATA.get("default",find_int(0))
+	var defaultVal = CONFIG_DATA.get("default",0)
 	if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != defaultVal:
-			triggerVolatile()
-	if store_method == "string":
-		option_button.selected = find_int(defaultVal)
-	else:
-		option_button.selected = defaultVal
+		triggerVolatile()
+	option_button.selected = find_int(defaultVal)
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,defaultVal)
 	option_button.grab_focus()
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
@@ -154,8 +151,7 @@ func _visibility_changed():
 		label_button.grab_focus()
 	refocus()
 
-
-func _on_OptionButton_item_selected(index):
+func _on_OptionButton_item_selected(index : int):
 	if store_method == "string":
 		var o : String = options[index]
 		if volatile and pointers.ConfigDriver.__get_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY) != o:
@@ -168,18 +164,12 @@ func _on_OptionButton_item_selected(index):
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
 
 func find_int(value):
-	var i : int = 0
-	if store_method == "string":
-		if value in options:
-			i = options.find(value)
-		else:
-			i = 0
+	if value is String and value in options:
+		return options.find(value)
+	elif value is int and value < options.size():
+		return value
 	else:
-		if value < options.size():
-			i = value
-		else:
-			i = 0
-	return i
+		return 0
 
 func triggerVolatile():
 	pointers.has_updated = true

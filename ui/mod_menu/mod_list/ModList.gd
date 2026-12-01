@@ -107,6 +107,7 @@ func restart_cancel():
 var http : HTTPRequest = HTTPRequest.new()
 var ptnull : bool = false
 func _ready():
+	connect("visibility_changed",self,"_visibility_changed")
 	http.connect("request_completed",self,"update_return")
 	
 	add_child(http)
@@ -209,7 +210,7 @@ func _ready():
 		if manifestGroups[mod].size() > 1:
 			var main : String = mainManifestMods[mod]
 			var mainmod : Dictionary = data[main].duplicate()
-			mainmod["children"] = {}
+			mainmod["children"] = Dictionary()
 			for item in manifestGroups[mod]:
 				if item != main:
 					mainmod["children"][item] = manifestGroups[mod][item]

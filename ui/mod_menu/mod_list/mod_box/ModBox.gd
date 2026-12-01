@@ -558,8 +558,8 @@ func _draw():
 	button_brief.text = brief
 	
 	if is_library:
-		visible = is_library and (pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","show_hidden_libraries",false) or always_display)
-		tooltip_text += ("\n" + translateIfCan("HEVLIB_MM_TOOLTIP_LIBRARY") % [is_library,always_display])
+		visible = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","show_hidden_libraries",false) or always_display
+		tooltip_text += "\n" + translateIfCan("HEVLIB_MM_TOOLTIP_LIBRARY") % [is_library,always_display]
 	
 	
 	button.hint_tooltip = tooltip_text

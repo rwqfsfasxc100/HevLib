@@ -176,15 +176,15 @@ func _init(e,v,w):
 	if false:
 		
 		
-		var t1 : int=Time.get_ticks_usec()
+		var t1 : int = Time.get_ticks_usec()
 		for i in 100000:
 			pass
-		var t2 : int=Time.get_ticks_usec()
+		var t2 : int = Time.get_ticks_usec()
 		for i in 100000:
 			pass
-		var t3 : int=Time.get_ticks_usec()
-		var d1 : int=t2-t1
-		var d2 : int=t3-t2
+		var t3 : int = Time.get_ticks_usec()
+		var d1 : int = t2-t1
+		var d2 : int = t3-t2
 		
 		
 		breakpoint
@@ -213,8 +213,7 @@ func _init(e,v,w):
 	CRoot.add_child(self)
 	# Set the logging interval
 	logging_frame_interval = ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","pointer_logging_frame_interval",2)
-	# Initialize Configs, Achievements, & RPC
-	ConfigDriver.ready()
+	# Initialize Achievements & RPC
 	Achievements.ready()
 	RPC.ready()
 	# Declutter webtranslate's children.
@@ -225,8 +224,6 @@ func _init(e,v,w):
 	CRoot.add_child(load("res://HevLib/logging/_HevLib_Gamespace_Canvas.tscn").instance())
 	CRoot.add_child(load("res://HevLib/scenes/keymapping/keybind_interrupt.tscn").instance())
 	yield(self,"process_tick")
-	
-	
 	
 	for i in FolderAccess.__fetch_folder_files("user://cache/updates/zip_cache/",false,true):
 		dir.remove(i)
@@ -322,7 +319,7 @@ func fetch_mod_updates():
 							ID,newVer[0],newVer[1],newVer[2],file_name
 						],
 						"file_name" : file_name,
-						"display" : "%s (%s)"%[mod_name,ID]
+						"display" : "%s (%s)" % [mod_name,ID]
 					}
 		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
 		file.store_string(var2str(p))
@@ -338,10 +335,10 @@ func fetch_mod_updates():
 			var cb : int = curr.version_bugfix
 			var ood : bool = false
 			if major > cm:
-				if minor > 0 or bugfix > 3 or abs(major-cm) > 1:ood = true
+				if minor > 0 or bugfix > 3 or abs(major - cm) > 1: ood = true
 			elif minor > cn:
-				if bugfix > cb + 3 or abs(minor-cn) > 1:ood = true
-			elif bugfix > cb + 9:ood = true
+				if bugfix > cb + 3 or abs(minor - cn) > 1: ood = true
+			elif bugfix > cb + 9: ood = true
 			if ood:NodeAccess.__exit(false,ood_err_text,"pointers.SafeMode",60.0)
 		
 		emit_signal("updates_fetched")
@@ -452,7 +449,7 @@ const VANILLA_MOD_ENTRY_DATA = {
 	"file_path":"",
 	"manifest":{
 		"has_manifest":true,
-		"manifest_version":2.2,
+		"manifest_version":2.3,
 		"manifest_data":{
 			"mod_information":{
 				"name":"ΔV: Rings of Saturn",
@@ -460,7 +457,7 @@ const VANILLA_MOD_ENTRY_DATA = {
 				"description":"HEVLIB_VANILLA_DESCRIPTION",
 				"brief":"HEVLIB_VANILLA_BRIEF",
 				"author":"Kodera Software",
-				"credits":[]
+				"credits":Array()
 			},
 			"version":{
 				"version_major":1,
@@ -481,13 +478,10 @@ const VANILLA_MOD_ENTRY_DATA = {
 				"HEVLIB_VANILLA_ITCH_STORE":{"URL":"https://koder.itch.io/dv-rings-of-saturn/","ICON":"res://HevLib/ui/themes/icons/itch.stex","TOOLTIP":"HEVLIB_VANILLA_ITCH_STORE_TOOLTIP"},
 				"HEVLIB_VANILLA_EPIC_STORE":{"URL":"https://store.epicgames.com/en-US/p/deltav-rings-of-saturn-4cd187/","ICON":"res://HevLib/ui/themes/icons/epic.stex","TOOLTIP":"HEVLIB_VANILLA_EPIC_STORE_TOOLTIP"},
 				"HEVLIB_VANILLA_GOG_STORE":{"URL":"https://www.gog.com/en/game/dv_rings_of_saturn/","ICON":"res://HevLib/ui/themes/icons/gog.stex","TOOLTIP":"HEVLIB_VANILLA_GOG_STORE_TOOLTIP"},
-				
 			},
-			"configs":{
-				
-			},
+			"configs":Dictionary(),
 			"manifest_definitions":{
-				"manifest_version":2.1,
+				"manifest_version":2.3,
 				"dependancy_mod_ids":Array(),
 				"conflicting_mod_ids":Array(),
 				"complementary_mod_ids":Array(),
@@ -1036,9 +1030,6 @@ class _Achievements:
 		non_static["pointers"].Scripting.log_essential_info_for_bugreports()
 
 class _ConfigDriver:
-	static func ready():
-		pushCFG()
-	
 	const log_header = "pointers.ConfigDriver"
 	
 	# Signals used for
@@ -1217,14 +1208,6 @@ class _ConfigDriver:
 				if key in cfg.get_section_keys(full):
 					return cfg.get_value(full,key,default)
 			return default
-	
-	# Method called onready to prepare the config and hashes, and push any connections
-	static func pushCFG(cfg_filename : String = "Mod_Configurations" + ".cfg"):
-		var current_config : Dictionary = __config_parse("user://cfg/" + cfg_filename)
-		var base : _ConfigDriver = non_static["pointers"].ConfigDriver
-		base.settings = current_config
-		base.settingsHash = current_config.hash()
-		__change_made()
 	
 	# All-encompassing handler to connect a method to handle any changes to configs
 	static func __establish_connection(method : String, node : Object, type : String = "config", input_method : String = "input_changed"): # Type accepts "config", "input", or "both"
@@ -1490,7 +1473,7 @@ class _ConfigDriver:
 				for key in sectData.keys():
 					var key_data : Dictionary = sectData[key]
 					var type : String = key_data.get("type","").to_lower()
-					if!type:
+					if not type:
 						printerr("Config %s does not define a type" % key)
 						continue
 					if key in current_config[sect].keys():
@@ -3446,7 +3429,7 @@ class _Equipment:
 							for v in ac.keys():
 								var ax : Dictionary = ac[v]
 								if pointers.ConfigDriver.__validate_dictionary(ax,false):
-									register_ship_numerics_store[ar].append({v:ax})
+									register_ship_numerics_store[ar].append({v : ax})
 					"MODIFY_SHIP_NUMERICS.gd":
 						for di in constants.values():
 							var ship : String = di.get("ship_name","")
@@ -4360,9 +4343,6 @@ script = ExtResource( 5 )"""
 		return typeof(main) == typeof(setter)
 	
 	static func make_exhaust_scene(data : Dictionary,sys : String) -> String:
-		var exhaust_header : String = "[gd_scene load_steps=3 format=2]\n\n[ext_resource path=\"res://sfx/exhaust.tscn\" type=\"PackedScene\" id=1]\n[ext_resource path=\"%s\" type=\"%s\" id=2]\n\n[sub_resource type=\"CircleShape2D\" id=1]\nradius = %s\n\n[node name=\"exhaust\" instance=ExtResource( 1 )]"
-		var exhaust_footer : String = "[node name=\"Sprite\" parent=\".\" index=\"1\"]\ntexture = ExtResource( 2 )"
-		
 		var light_lag_chance : float = data.get("exhaust_light_lag_chance",0)
 		var base_lifetime : float = data.get("exhaust_base_lifetime",0.25)
 		var lifetime : float = data.get("exhaust_lifetime",0.25)
@@ -4382,7 +4362,7 @@ script = ExtResource( 5 )"""
 			tex_type = "Texture"
 			sprite = "res://sfx/ball-of-flame.png"
 		
-		var exhaust_text : String = exhaust_header % [sprite,tex_type,str(radius)]
+		var exhaust_text : String = "[gd_scene load_steps=3 format=2]\n\n[ext_resource path=\"res://sfx/exhaust.tscn\" type=\"PackedScene\" id=1]\n[ext_resource path=\"%s\" type=\"%s\" id=2]\n\n[sub_resource type=\"CircleShape2D\" id=1]\nradius = %f\n\n[node name=\"exhaust\" instance=ExtResource( 1 )]" % [sprite,tex_type,radius]
 		
 		exhaust_text += "\nmass = %s" % mass
 		exhaust_text += "\nlightLagChance = %s" % light_lag_chance
@@ -4394,7 +4374,7 @@ script = ExtResource( 5 )"""
 		else:
 			exhaust_text += "\nselfRemove = false"
 		
-		exhaust_text += "\n\n[node name=\"CollisionShape2D\" parent=\".\" index=\"0\"]\nshape = SubResource( 1 )\n\n" + exhaust_footer
+		exhaust_text += "\n\n[node name=\"CollisionShape2D\" parent=\".\" index=\"0\"]\nshape = SubResource( 1 )\n\n[node name=\"Sprite\" parent=\".\" index=\"1\"]\ntexture = ExtResource( 2 )"
 		if sprite_scale is Vector2 or ((sprite_scale is Array or sprite_scale is PoolIntArray or sprite_scale is PoolRealArray) and sprite_scale.size() > 1):
 			exhaust_text += "\nscale = Vector2(%s,%s)" % [sprite_scale[0],sprite_scale[1]]
 		return exhaust_text
@@ -4540,14 +4520,10 @@ script = ExtResource( 5 )"""
 			base += "\ndisabledColor = Color( %f, %f, %f, %f )" % [disabled_color.r,disabled_color.g,disabled_color.b,disabled_color.a]
 		
 		if cfg:
-			var cfg_id : String = cfg.get("id","")
-			var cfg_section : String = cfg.get("section","")
-			var cfg_setting : String = cfg.get("entry","")
-			var cfg_invert : bool = cfg.get("invert_config",false)
-			base += "\nconfig_id = \"%s\"" % cfg_id
-			base += "\nconfig_section = \"%s\"" % cfg_section
-			base += "\nconfig_setting = \"%s\"" % cfg_setting
-			if cfg_invert:
+			base += "\nconfig_id = \"%s\"" % cfg.get("id","")
+			base += "\nconfig_section = \"%s\"" % cfg.get("section","")
+			base += "\nconfig_setting = \"%s\"" % cfg.get("entry","")
+			if cfg.get("invert_config",false):
 				base += "\ninvert_config = true"
 			else:
 				base += "\ninvert_config = false"
@@ -4588,14 +4564,10 @@ script = ExtResource( 5 )"""
 		else:
 			base += "\nopenByDefault = false"
 		if cfg:
-			var cfg_id : String = cfg.get("id","")
-			var cfg_section : String = cfg.get("section","")
-			var cfg_setting : String = cfg.get("entry","")
-			var cfg_invert : bool = cfg.get("invert_config",false)
-			base += "\nconfig_id = \"%s\"" % cfg_id
-			base += "\nconfig_section = \"%s\"" % cfg_section
-			base += "\nconfig_setting = \"%s\"" % cfg_setting
-			if cfg_invert:
+			base += "\nconfig_id = \"%s\"" % cfg.get("id","")
+			base += "\nconfig_section = \"%s\"" % cfg.get("section","")
+			base += "\nconfig_setting = \"%s\"" % cfg.get("entry","")
+			if cfg.get("invert_config",false):
 				base += "\ninvert_config = true"
 			else:
 				base += "\ninvert_config = false"
@@ -4621,17 +4593,18 @@ script = ExtResource( 5 )"""
 		
 		if hasNone:
 			base += "\n\n" + __make_equipment_for_scene({"system" : "SYSTEM_NONE","default" : true,"name" : "None"}, slotNodeName, systemSlot)
-		var editable_path : String = "[editable path=\"VB/MarginContainer/ScrollContainer/MarginContainer/Items/%s\"]" % slotNodeName
-		var dict : Dictionary = {
-				"add_vanilla_equipment" : add_vanilla_equipment,
-				"hardpoint_type" : hardpoint_type,
-				"alignment" : alignment,
-				"restriction" : restriction,
-				"override_additive" : override_additive,
-				"override_subtractive" : override_subtractive,
+		return [
+			base,
+			"[editable path=\"VB/MarginContainer/ScrollContainer/MarginContainer/Items/%s\"]" % slotNodeName,
+			{
+					"add_vanilla_equipment" : add_vanilla_equipment,
+					"hardpoint_type" : hardpoint_type,
+					"alignment" : alignment,
+					"restriction" : restriction,
+					"override_additive" : override_additive,
+					"override_subtractive" : override_subtractive,
 			}
-		
-		return [base, editable_path, dict]
+		]
 	
 	func __post_load_handling():
 		pointers.Threading.__request_multiple_threads(thruster_data_to_write,true,true)
