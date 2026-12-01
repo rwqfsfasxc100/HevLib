@@ -219,13 +219,15 @@ func _ready():
 			var modgroup : String = manifestGroups[mod].keys()[0]
 			mod_data[modgroup] = data[modgroup]
 	
+	var MC : Control = get_parent()
+	
 	for mod in mod_data:
 		var info : Dictionary = mod_data[mod]
 		var button : Node = mod_box.instance()
 		
 		button.MOD_INFO = info
 		button.name = info["name"]
-		button.ModContainer = get_parent()
+		button.ModContainer = MC
 		button.information_nodes = information_nodes
 		button.modulate = Color(1,1,1,0)
 		listContainer.add_child(button)

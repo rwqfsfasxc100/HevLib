@@ -35,26 +35,31 @@ var MOD_INFO : Dictionary = Dictionary()
 
 var ModContainer = null
 
-onready var icon_node = $BaseModBox/Icon
-onready var icon_conflicts = $BaseModBox/Icon/Control/Conflicts
-onready var icon_dependancies = $BaseModBox/Icon/Control/Dependancies
-onready var icon_updates = $BaseModBox/Icon/Control/Updates
-onready var icon_complementary = $BaseModBox/Icon/Control/Complementary
+export (NodePath) var icon_node_path
+onready var icon_node : TextureRect = get_node_or_null(icon_node_path)
+export (NodePath) var icon_conflics_path
+onready var icon_conflicts : TextureRect = get_node_or_null(icon_conflics_path)
+export (NodePath) var icon_dependencies_path
+onready var icon_dependancies : TextureRect = get_node_or_null(icon_dependencies_path)
+export (NodePath) var icon_updates_path
+onready var icon_updates : TextureRect = get_node_or_null(icon_updates_path)
+export (NodePath) var icon_complementary_path
+onready var icon_complementary : TextureRect = get_node_or_null(icon_complementary_path)
 
-onready var button = $BaseModBox/ModButton
-onready var button_box = $BaseModBox/ModButton/VBoxContainer
-onready var button_box2 = $BaseModBox/ModButton/VBoxContainer/HBoxContainer
-onready var button_label = $BaseModBox/ModButton/VBoxContainer/HBoxContainer/LABELS/NAME
-onready var button_brief = $BaseModBox/ModButton/VBoxContainer/HBoxContainer/LABELS/BRIEF
-onready var button_lib_icon = $BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer/Library
-onready var button_children_icon = $BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer/Children
-onready var button_children_count = $BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer/Children/Count
+export (NodePath) var button_path
+onready var button : Button = get_node_or_null(button_path)
+export (NodePath) var button_label_path
+onready var button_label : Label = get_node_or_null(button_label_path)
+export (NodePath) var button_brief_path
+onready var button_brief : Label = get_node_or_null(button_brief_path)
+export (NodePath) var button_lib_icon_path
+onready var button_lib_icon : TextureRect = get_node_or_null(button_lib_icon_path)
+export (NodePath) var button_children_icon_path
+onready var button_children_icon : TextureRect = get_node_or_null(button_children_icon_path)
+export (NodePath) var button_children_count_path
+onready var button_children_count : Label = get_node_or_null(button_children_count_path)
 
-var button_size : Vector2 = Vector2(0,0)
-
-var SubModBox : PackedScene = load("res://HevLib/ui/mod_menu/mod_list/SubModBox.tscn")
-
-var MAX_SIZE : Vector2 = Vector2(0,0)
+var SubModBox : PackedScene = load("res://HevLib/ui/mod_menu/mod_list/mod_box/SubModBox.tscn")
 
 var information_nodes : Dictionary = Dictionary()
 
@@ -287,7 +292,6 @@ func _pressed():
 		information_nodes["toggle_modlet_button"].change_modlet_to(self,mod_path)
 	information_nodes["toggle_modlet_box"].visible = is_modlet
 	
-	
 	focus_button_neighbours(true)
 
 func get_mod_data(data):
@@ -395,8 +399,11 @@ func _ready():
 	
 	for i in children:
 		var pdata : Dictionary = children[i]
-		var panel : Node = SubModBox.instance()
+		var panel : HBoxContainer = SubModBox.instance()
 		var pname : String = pdata["name"]
+		panel.name = pname
+		panel.visible = false
+		add_child(panel)
 		var iconTexture : Texture = null
 		if pdata["mod_icon"]["has_icon_file"]:
 			var icon_filepath : String = pdata["mod_icon"]["icon_path"]
@@ -410,21 +417,16 @@ func _ready():
 			var tex : StreamTexture = StreamTexture.new()
 			tex.load_path = "res://HevLib/ui/themes/icons/missing_icon.png.stex"
 			iconTexture = tex
-		panel.get_node("Icon").texture = iconTexture
-		panel.get_node("ModButton/VBoxContainer/HBoxContainer/LABELS/NAME").text = translateIfCan(pname)
+		panel.icon_node.texture = iconTexture
+		panel.button_label.text = translateIfCan(pname)
 		if pdata["manifest"]["has_manifest"]:
-			panel.get_node("ModButton/VBoxContainer/HBoxContainer/LABELS/BRIEF").text = translateIfCan(pdata["manifest"]["manifest_data"]["mod_information"]["brief"])
+			panel.button_brief.text = translateIfCan(pdata["manifest"]["manifest_data"]["mod_information"]["brief"])
 		else:
-			panel.get_node("ModButton/VBoxContainer/HBoxContainer/LABELS/BRIEF").text = ""
-		panel.name = pname
-		panel.visible = false
-		add_child(panel)
+			panel.button_brief.text = ""
 
 var ID : String = ""
 
-
 func _draw():
-	MAX_SIZE = Vector2(get_parent().rect_size.x,130) - Vector2(4,0)
 	button_lib_icon.visible = false
 	button_children_icon.visible = false
 	icon_complementary.visible = false
@@ -480,10 +482,6 @@ func _draw():
 		icon_complementary.hint_tooltip = translateIfCan("HEVLIB_ICON_TOOLTIP_COMPLEMENTARY") % cd
 	else:
 		icon_complementary.visible = false
-	
-	
-	button_box.rect_size.x = button.rect_size.x - 4
-	button_box.rect_size.y = 94
 	
 	var disabled_text : String = ""
 	var is_disabled : bool = false
@@ -572,8 +570,6 @@ func _draw():
 		button_children_icon.visible = true
 		button_children_count.visible = true
 		button_children_count.text = "%s" % children.size()
-		
-		handle_sub_mods()
 
 func _input(event):
 	if Input.is_action_just_pressed("ui_focus_next") or Input.is_action_just_pressed("ui_focus_prev"):
@@ -586,13 +582,9 @@ func _input(event):
 onready var desc_box = ModContainer.get_node(NodePath("../ModInfo/DESC"))
 
 func get_button(pos):
-	return get_parent().get_child(pos).get_node("BaseModBox/ModButton")
+	return get_parent().get_child(pos).button
 
 func _refocus():
-	var parent : Node = get_parent()
-	MAX_SIZE = Vector2(parent.rect_size.x,130) - Vector2(4,0)
-	button_box.rect_size.x = button.rect_size.x - 4
-	button_box.rect_size.y = 94
 	focus_button_neighbours(false)
 	yield(pointers,"process_tick")
 	if is_visible_in_tree():
@@ -607,33 +599,33 @@ func focus_button_neighbours(on_press : bool):
 	
 	
 	var pos : int = get_position_in_parent()
-	var end_pos : int = get_parent().get_node("HEVLIB_NODE_SEPARATOR_IGNORE_PLS").get_position_in_parent()
+	var end_pos : int = get_parent().get_child_count() - 1
 	if submod_visibility:
 		if pos == 0:
 			button.focus_neighbour_top = button.get_path_to(filter_button)
-			button.focus_neighbour_bottom = button.get_path_to(get_child(1).get_node("ModButton"))
-			get_button(pos+1).focus_neighbour_top = get_button(pos+1).get_path_to(get_child(get_child_count() - 1).get_node("ModButton"))
+			button.focus_neighbour_bottom = button.get_path_to(get_child(1).button)
+			get_button(pos + 1).focus_neighbour_top = get_button(pos + 1).get_path_to(get_child(get_child_count() - 1).button)
 		elif pos + 1 == end_pos:
-			button.focus_neighbour_top = button.get_path_to(get_button(pos-1))
-			button.focus_neighbour_bottom = button.get_path_to(get_child(1).get_node("ModButton"))
-			get_node(openMods_button).focus_neighbour_top = get_node(openMods_button).get_path_to(get_child(get_child_count() - 1).get_node("ModButton"))
+			button.focus_neighbour_top = button.get_path_to(get_button(pos - 1))
+			button.focus_neighbour_bottom = button.get_path_to(get_child(1).button)
+			get_node(openMods_button).focus_neighbour_top = get_node(openMods_button).get_path_to(get_child(get_child_count() - 1).button)
 		else:
-			button.focus_neighbour_top = button.get_path_to(get_button(pos-1))
-			button.focus_neighbour_bottom = button.get_path_to(get_child(1).get_node("ModButton"))
-			get_button(pos+1).focus_neighbour_top = get_button(pos+1).get_path_to(get_child(get_child_count() - 1).get_node("ModButton"))
+			button.focus_neighbour_top = button.get_path_to(get_button(pos - 1))
+			button.focus_neighbour_bottom = button.get_path_to(get_child(1).button)
+			get_button(pos + 1).focus_neighbour_top = get_button(pos + 1).get_path_to(get_child(get_child_count() - 1).button)
 	else:
 		if pos == 0:
 			button.focus_neighbour_top = button.get_path_to(filter_button)
-			button.focus_neighbour_bottom = button.get_path_to(get_button(pos+1))
-			get_button(pos+1).focus_neighbour_top = get_button(pos+1).get_path_to(button)
+			button.focus_neighbour_bottom = button.get_path_to(get_button(pos + 1))
+			get_button(pos + 1).focus_neighbour_top = get_button(pos + 1).get_path_to(button)
 		elif pos + 1 == end_pos:
-			button.focus_neighbour_top = button.get_path_to(get_button(pos-1))
+			button.focus_neighbour_top = button.get_path_to(get_button(pos - 1))
 			button.focus_neighbour_bottom = button.get_path_to(get_node(openMods_button))
 			get_node(openMods_button).focus_neighbour_top = get_node(openMods_button).get_path_to(button)
 		else:
-			button.focus_neighbour_top = button.get_path_to(get_button(pos-1))
-			button.focus_neighbour_bottom = button.get_path_to(get_button(pos+1))
-			get_button(pos+1).focus_neighbour_top = get_button(pos+1).get_path_to(button)
+			button.focus_neighbour_top = button.get_path_to(get_button(pos - 1))
+			button.focus_neighbour_bottom = button.get_path_to(get_button(pos + 1))
+			get_button(pos + 1).focus_neighbour_top = get_button(pos + 1).get_path_to(button)
 	
 	
 	if on_press:
@@ -679,7 +671,6 @@ onready var filter_container = get_node(filterContainerPath)
 const cache_folder = "user://cache/menu_filter_cache.json"
 
 func _process(_delta : float):
-	handle_sub_mods()
 	if mod_menu_panel and mod_menu_panel.visible:
 		var manifestData : Dictionary = MOD_INFO["manifest"]["manifest_data"]
 		var check_against : String = MOD_INFO["name"].to_upper()
@@ -696,10 +687,10 @@ func _process(_delta : float):
 				var tag_visible : bool = false
 				for tag in all_tags:
 					if not tag in filter_data:
-						var tag_mods : Array = all_tags[tag]
-						for md in tag_mods:
+						for md in all_tags[tag]:
 							if md.to_upper() == id_against:
 								tag_visible = true
+								break
 				visible = tag_visible
 			else:
 				visible = true
@@ -711,29 +702,11 @@ func _process(_delta : float):
 						visible = false
 				else:
 					visible = true
-	var btnResize : Vector2 = Vector2($BaseModBox.rect_size.x - $BaseModBox/ModButton.rect_position.x,$BaseModBox.rect_size.y)
-	$BaseModBox/ModButton.rect_size = btnResize
-	button_box.rect_size.x = button.rect_size.x - 4
-	button_box.rect_size.y = 94
 
 func _visibility_changed():
-	MAX_SIZE = Vector2(get_parent().rect_size.x,130) - Vector2(4,0)
-	button_box.rect_size.x = button.rect_size.x - 4
-	button_box.rect_size.y = 94
 	_refocus()
-	handle_sub_mods()
-	if is_visible_in_tree():
-		if get_position_in_parent() == 0:
-			
-			button.grab_focus()
-
-func handle_sub_mods():
-	var panels : int = get_child_count()
-	if panels > 1:
-		for i in panels - 1:
-			var panel : Node = get_child(i + 1)
-			if panel.visible:
-				panel.get_node("ModButton/VBoxContainer").rect_size.x = panel.get_node("ModButton").rect_size.x - 4
+	if is_visible_in_tree() and  get_position_in_parent() == 0:
+		button.grab_focus()
 
 var all_tags : Dictionary = pointers.ManifestV2.__get_tags()
 

@@ -170,6 +170,17 @@ rect_min_size = Vector2( 600, 100 )
 size_flags_horizontal = 3
 theme = ExtResource( 1 )
 script = ExtResource( 2 )
+icon_node_path = NodePath("BaseModBox/Icon")
+icon_conflics_path = NodePath("BaseModBox/Icon/Control/Conflicts")
+icon_dependencies_path = NodePath("BaseModBox/Icon/Control/Dependancies")
+icon_updates_path = NodePath("BaseModBox/Icon/Control/Updates")
+icon_complementary_path = NodePath("BaseModBox/Icon/Control/Complementary")
+button_path = NodePath("BaseModBox/MarginContainer/ModButton")
+button_label_path = NodePath("BaseModBox/MarginContainer/HBoxContainer/LABELS/NAME")
+button_brief_path = NodePath("BaseModBox/MarginContainer/HBoxContainer/LABELS/BRIEF")
+button_lib_icon_path = NodePath("BaseModBox/MarginContainer/HBoxContainer/VBoxContainer/Library")
+button_children_icon_path = NodePath("BaseModBox/MarginContainer/HBoxContainer/VBoxContainer/Children")
+button_children_count_path = NodePath("BaseModBox/MarginContainer/HBoxContainer/VBoxContainer/Children/Count")
 
 [node name="BaseModBox" type="HBoxContainer" parent="."]
 modulate = Color( 1.00021, 1.00021, 1.00021, 1 )
@@ -232,65 +243,77 @@ anims/RESET = SubResource( 11 )
 
 [node name="Complementary" type="TextureRect" parent="BaseModBox/Icon/Control"]
 modulate = Color( 0.186623, 1, 0.186623, 0.545107 )
-margin_left = 67.0
-margin_top = 67.0
-margin_right = 97.0
-margin_bottom = 97.0
+margin_left = 60.0
+margin_top = 60.0
+margin_right = 90.0
+margin_bottom = 90.0
 texture = SubResource( 5 )
 expand = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="BaseModBox/Icon/Control/Complementary"]
 anims/Modulate = SubResource( 12 )
 
-[node name="ModButton" type="Button" parent="BaseModBox"]
+[node name="MarginContainer" type="MarginContainer" parent="BaseModBox"]
 margin_left = 104.0
 margin_right = 600.0
+margin_bottom = 100.0
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="ModButton" type="Button" parent="BaseModBox/MarginContainer"]
+margin_right = 496.0
 margin_bottom = 100.0
 focus_neighbour_left = NodePath(".")
 size_flags_horizontal = 3
 align = 0
 
-[node name="SmoothScrollTo" parent="BaseModBox/ModButton" instance=ExtResource( 3 )]
-focusAt = NodePath("../..")
+[node name="SmoothScrollTo" parent="BaseModBox/MarginContainer/ModButton" instance=ExtResource( 3 )]
+focusAt = NodePath("../../..")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="BaseModBox/ModButton"]
+[node name="PlaySoundsOnTheseButtons" parent="BaseModBox/MarginContainer/ModButton" instance=ExtResource( 4 )]
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BaseModBox/MarginContainer"]
+margin_right = 496.0
+margin_bottom = 100.0
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Blank1" type="VBoxContainer" parent="BaseModBox/MarginContainer/HBoxContainer"]
+margin_bottom = 100.0
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BaseModBox/MarginContainer/HBoxContainer"]
 margin_left = 4.0
-margin_top = 2.0
-margin_right = 216.0
-margin_bottom = 96.0
-size_flags_horizontal = 3
-
-[node name="HBoxContainer" type="HBoxContainer" parent="BaseModBox/ModButton/VBoxContainer"]
-margin_right = 212.0
-margin_bottom = 94.0
-size_flags_horizontal = 3
-
-[node name="VBoxContainer" type="VBoxContainer" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer"]
-margin_right = 40.0
-margin_bottom = 94.0
+margin_right = 44.0
+margin_bottom = 100.0
+mouse_filter = 2
 size_flags_vertical = 3
 alignment = 1
 
-[node name="Library" type="TextureRect" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="Library" type="TextureRect" parent="BaseModBox/MarginContainer/HBoxContainer/VBoxContainer"]
 modulate = Color( 0.784314, 0.784314, 0, 1 )
+margin_top = 3.0
 margin_right = 40.0
-margin_bottom = 45.0
+margin_bottom = 48.0
 rect_min_size = Vector2( 40, 45 )
+mouse_filter = 2
 texture = SubResource( 13 )
 expand = true
 stretch_mode = 6
 
-[node name="Children" type="TextureRect" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="Children" type="TextureRect" parent="BaseModBox/MarginContainer/HBoxContainer/VBoxContainer"]
 self_modulate = Color( 0.588235, 0.588235, 0.588235, 0.784314 )
-margin_top = 49.0
+margin_top = 52.0
 margin_right = 40.0
-margin_bottom = 94.0
+margin_bottom = 97.0
 rect_min_size = Vector2( 40, 45 )
+mouse_filter = 2
 texture = SubResource( 14 )
 expand = true
 stretch_mode = 6
 
-[node name="Count" type="Label" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer/VBoxContainer/Children"]
+[node name="Count" type="Label" parent="BaseModBox/MarginContainer/HBoxContainer/VBoxContainer/Children"]
 self_modulate = Color( 1.25, 1.25, 1.25, 1 )
 margin_top = 10.0
 margin_right = 40.0
@@ -300,15 +323,16 @@ custom_fonts/font = ExtResource( 6 )
 text = "0"
 align = 1
 
-[node name="LABELS" type="VBoxContainer" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer"]
-margin_left = 44.0
-margin_right = 212.0
-margin_bottom = 94.0
+[node name="LABELS" type="VBoxContainer" parent="BaseModBox/MarginContainer/HBoxContainer"]
+margin_left = 48.0
+margin_right = 492.0
+margin_bottom = 100.0
 rect_min_size = Vector2( 0, 94 )
+mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="NAME" type="Label" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer/LABELS"]
-margin_right = 168.0
+[node name="NAME" type="Label" parent="BaseModBox/MarginContainer/HBoxContainer/LABELS"]
+margin_right = 444.0
 margin_bottom = 40.0
 rect_min_size = Vector2( 0, 40 )
 size_flags_horizontal = 3
@@ -317,10 +341,10 @@ text = "MOD_NAME"
 autowrap = true
 max_lines_visible = 2
 
-[node name="BRIEF" type="Label" parent="BaseModBox/ModButton/VBoxContainer/HBoxContainer/LABELS"]
+[node name="BRIEF" type="Label" parent="BaseModBox/MarginContainer/HBoxContainer/LABELS"]
 modulate = Color( 0.54902, 0.54902, 0.54902, 1 )
 margin_top = 44.0
-margin_right = 168.0
+margin_right = 444.0
 margin_bottom = 94.0
 rect_min_size = Vector2( 0, 50 )
 size_flags_horizontal = 3
@@ -330,10 +354,14 @@ text = "MOD_BRIEF"
 autowrap = true
 max_lines_visible = 2
 
-[node name="PlaySoundsOnTheseButtons" parent="BaseModBox/ModButton" instance=ExtResource( 4 )]
+[node name="Blank2" type="VBoxContainer" parent="BaseModBox/MarginContainer/HBoxContainer"]
+margin_left = 496.0
+margin_right = 496.0
+margin_bottom = 100.0
+mouse_filter = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="BaseModBox"]
 anims/show = SubResource( 15 )
 
 [connection signal="visibility_changed" from="." to="." method="_visibility_changed"]
-[connection signal="pressed" from="BaseModBox/ModButton" to="." method="_pressed"]
+[connection signal="pressed" from="BaseModBox/MarginContainer/ModButton" to="." method="_pressed"]
