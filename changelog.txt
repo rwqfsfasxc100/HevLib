@@ -1,3 +1,10 @@
+[1.18.13]
+
+1=* Mod menu now uses node path references to nodes to prevent issues with hardcoded values
+2=* Unified mod menu background to use a singular color (98% opacity solid black)
+3=* Fixed issue that could cause mod menu's "open mods" button to open the f…older twice
+4=* Fixed issue that caused translations toggled via a config to always be set regardless of the config
+
 [1.18.12]
 
 1=* Fixed visual issue with boolean configs caused by an optimization to how the image is changed

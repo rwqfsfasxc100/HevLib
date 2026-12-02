@@ -35,8 +35,4 @@ onready var window : MarginContainer = get_node_or_null(window_path)
 func _on_resize():
 	var size : Vector2 = Settings.getViewportSize()
 	rect_size = size
-	$ColorRect.rect_min_size = size
-	$ColorRect.rect_size = size
-	window.rect_min_size = size - offset
-	window.rect_size = size - offset
-	window.rect_position = offset/2
+	window.rect_min_size = size
