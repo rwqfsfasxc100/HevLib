@@ -3190,21 +3190,21 @@ class _Equipment:
 												"affect_inspection":val.get("affect_inspection",false)
 											}
 								if "storage_multi_upper" in item or "storage_multi_lower" in item:
-									ls["storage_multi"] = float(item.get("storage_multi_upper",1.0))/float(item.get("storage_multi_lower",1.0))
+									ls["storage_multi"] = float(item.get("storage_multi_upper", 1.0)) / float(item.get("storage_multi_lower", 1.0))
 								if "ammo_multi_upper" in item or "ammo_multi_lower" in item:
-									ls["ammo_multi"] = float(item.get("ammo_multi_upper",1.0))/float(item.get("ammo_multi_lower",1.0))
+									ls["ammo_multi"] = float(item.get("ammo_multi_upper", 1.0)) / float(item.get("ammo_multi_lower", 1.0))
 								if "nano_multi_upper" in item or "nano_multi_lower" in item:
-									ls["nano_multi"] = float(item.get("nano_multi_upper",1.0))/float(item.get("nano_multi_lower",1.0))
+									ls["nano_multi"] = float(item.get("nano_multi_upper", 1.0)) / float(item.get("nano_multi_lower", 1.0))
 								if "propellant_multi_upper" in item or "propellant_multi_lower" in item:
-									ls["propellant_multi"] = float(item.get("propellant_multi_upper",1.0))/float(item.get("propellant_multi_lower",1.0))
+									ls["propellant_multi"] = float(item.get("propellant_multi_upper", 1.0)) / float(item.get("propellant_multi_lower", 1.0))
 								if "mass_multi_upper" in item or "mass_multi_lower" in item:
-									ls["mass_multi"] = float(item.get("mass_multi_upper",1.0))/float(item.get("mass_multi_lower",1.0))
+									ls["mass_multi"] = float(item.get("mass_multi_upper", 1.0)) / float(item.get("mass_multi_lower", 1.0))
 								if "ammo_speed_multi_upper" in item or "ammo_speed_multi_lower" in item:
-									ls["ammo_speed_multi"] = float(item.get("ammo_speed_multi_upper",1.0))/float(item.get("ammo_speed_multi_lower",1.0))
+									ls["ammo_speed_multi"] = float(item.get("ammo_speed_multi_upper", 1.0)) / float(item.get("ammo_speed_multi_lower", 1.0))
 								if "nano_speed_multi_upper" in item or "nano_speed_multi_lower" in item:
-									ls["nano_speed_multi"] = float(item.get("nano_speed_multi_upper",1.0))/float(item.get("nano_speed_multi_lower",1.0))
+									ls["nano_speed_multi"] = float(item.get("nano_speed_multi_upper", 1.0)) / float(item.get("nano_speed_multi_lower", 1.0))
 								if "emp_scale_multi_upper" in item or "emp_scale_multi_lower" in item:
-									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper",1.0))/float(item.get("emp_scale_multi_lower",1.0))
+									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
 								
 								processed_storage_mods[listingSystemName].append(ls)
 					"NODE_DEFINITIONS.gd":
