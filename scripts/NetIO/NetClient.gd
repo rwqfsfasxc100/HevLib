@@ -40,7 +40,18 @@ enum {
 	ERR_BODY_SIZE_LIMIT_EXCEEDED
 }
 
+signal connected()
+signal disconnected()
+signal request_completed(response)
+signal response_stream(response, chunk)
 
+var http : HTTPClient = HTTPClient.new()
+
+var pointers : HevLibPointers = null
+
+func _init(pt : HevLibPointers) -> void:
+	pointers = pt
+	http.blocking_mode_enabled = true
 
 
 

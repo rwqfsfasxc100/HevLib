@@ -15,9 +15,9 @@ func _enter_tree():
 	if parent and parent is Sprite and parent.material:
 		match parent.material.shader.resource_path:
 			\"res://shader/ao-spec-difuse.shader\":
-				parent.material.shader = load(\"res://HevLib/ui/shaders/ap-spec-diffuse-polygon.shader\")
+				parent.material.shader = load(\"res://HevLib/ui/shaders/ao-spec-diffuse-polygon.gdshader\")
 			\"res://shader/blendWithMask.shader\":
-				parent.material.shader = load(\"res://HevLib/ui/shaders/blendWithMask-polygon.shader\")
+				parent.material.shader = load(\"res://HevLib/ui/shaders/blendWithMask-polygon.gdshader\")
 		if not saved_polygon.empty():
 			polygon = saved_polygon
 		elif parent.material.get_shader_param(\"poly_tex\") != null:
