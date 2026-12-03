@@ -2,7 +2,7 @@
 
 1=* Mod menu now uses node path references to nodes to prevent issues with hardcoded values
 2=* Unified mod menu background to use a singular color (98% opacity solid black)
-3=* Fixed issue that could cause mod menu's "open mods" button to open the f…older twice
+3=* Fixed issue that could cause mod menu's "open mods" button to open the folder twice
 4=* Fixed issue that caused translations toggled via a config to always be set regardless of the config
 5=* All library shaders now use the gdshader extension
 6=* Further improved the efficiency of modlet resource loading by splitting the loading of resources that need a dedicated order from those that don't across two threads
@@ -41,7 +41,7 @@
 9.3.16=* `request_completed` -> Emitted when a request is completed. Provides a Result object.
 9.3.17=* `response_stream` -> Emitted when a packet is received from the host when `stream` is enabled. Provides a Result object and the data chunk PoolByteArray.
 9.4=* `Request` (class):
-9.4.1=* Object provided by completed quests.
+9.4.1=* Object provided by completed requests.
 9.4.2=* METHODS:
 9.4.3=* `successful` -> (bool) Returns whether the connection was successful (no errors and an acceptible response)
 9.4.4=* `has_header` -> (bool) Returns whether a header was provided with the response.
