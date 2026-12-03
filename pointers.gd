@@ -52,6 +52,7 @@ var HevLib : _HevLib = _HevLib.new()
 var Keymapping : _Keymapping = _Keymapping.new()
 var ManifestV2 : _ManifestV2 = _ManifestV2.new()
 var Math : _Math = _Math.new()
+var NetIO : _NetIO = _NetIO.new()
 var NodeAccess : _NodeAccess = _NodeAccess.new()
 var RingInfo : _RingInfo = _RingInfo.new()
 var RPC : _RPC = _RPC.new()
@@ -2460,7 +2461,7 @@ class _DataFormat:
 					out = PoolVector3Array()
 			var offset : int = (specific_section * length)
 			for i in min(arrsize - offset,length):
-				out.append(arr[i + offset])
+				out.append(arr[offset + i])
 			return out
 		for i in int(ceil(arrsize / float(length))):
 			match arrType:
@@ -2598,7 +2599,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = null
+						array[size + i] = null
 			TYPE_COLOR_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2607,7 +2608,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = Color.black
+						array[size + i] = Color.black
 			TYPE_INT_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2616,7 +2617,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = 0
+						array[size + i] = 0
 			TYPE_RAW_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2625,7 +2626,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = 0x0
+						array[size + i] = 0x0
 			TYPE_REAL_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2634,7 +2635,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = 0.0
+						array[size + i] = 0.0
 			TYPE_STRING_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2643,7 +2644,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = ""
+						array[size + i] = ""
 			TYPE_VECTOR2_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2652,7 +2653,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = Vector2.ZERO
+						array[size + i] = Vector2.ZERO
 			TYPE_VECTOR3_ARRAY:
 				var size : int = array.size()
 				if absolute:
@@ -2661,7 +2662,7 @@ class _DataFormat:
 				array.resize(new_count)
 				if new_count > size:
 					for i in (new_count - size):
-						array[i + size] = Vector3.ZERO
+						array[size + i] = Vector3.ZERO
 			_:
 				return null
 		return array
@@ -7263,17 +7264,17 @@ class _ManifestV2:
 				var original_path : String = r[0]
 				if (ext == "gd" or ext == "gdc"):
 					var script : Script = load(path)
-					logs[idx + 1] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
+					logs[1 + idx] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
 					script.take_over_path(original_path)
-					_savedObjects[idx + offset] = script
+					_savedObjects[offset + idx] = script
 				else:
 					if not ResourceLoader.exists(path):
-						logs[idx + 1] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
+						logs[1 + idx] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
 						continue
-					logs[idx + 1] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
+					logs[1 + idx] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
 					var scene : Resource = load(path)
 					scene.take_over_path(original_path)
-					_savedObjects[idx + offset] = scene
+					_savedObjects[offset + idx] = scene
 		return logs
 	
 	static func process_mod_data_for_load(resources : Dictionary,modlet : String,pointers : HevLibPointers,priority : float):
@@ -7603,6 +7604,135 @@ class _NetIO:
 	
 	
 	
+	
+	
+	
+	
+	class NetClient:
+		signal connected()
+		signal disconnected()
+		signal request_completed(response)
+		signal response_stream(response, chunk)
+
+		# Object references
+		var http : HTTPClient = HTTPClient.new()
+		var pointers : HevLibPointers = null
+		var net_connection : Connection
+
+
+		var https : String = ""
+		var requesting : bool = false
+
+		var idle_timeout : int = 10000  setget set_idle_timeout , get_idle_timeout
+		var max_redirects : int = 8  setget set_max_redirects , get_max_redirects
+		var body_size_limit : int = -1  setget set_body_size_limit , get_body_size_limit
+		var stream : bool = false  setget enable_stream , is_stream_enabled
+		var keep_alive : bool = false
+
+		func _init(pt : HevLibPointers) -> void:
+			pointers = pt
+			net_connection = Connection.new(http)
+			http.blocking_mode_enabled = true
+			net_connection.connect("connected", self, "_on_connected")
+			net_connection.connect("disconnected", self, "_on_disconnected")
+			net_connection.connect("response_stream", self, "_on_response_stream")
+
+		func has_connection() -> bool:
+			return net_connection.has_connection()
+
+		func request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+			if not requesting:
+				net_connection.url = pointers.Networking.__parse_url(url)
+				net_connection.set_request({
+					method = method,
+					headers = header_dict_to_arr(headers),
+					body = body,
+				})
+				net_connection.verify_host = validate_ssl
+			else:
+				printerr("Already performing an HTTP request")
+				return null
+			requesting = true
+			reference()
+			if not has_connection():
+				net_connection.start()
+			var response : Response = yield(net_connection, "request_completed")
+			unreference()
+			requesting = false
+			if not keep_alive:
+				net_connection.close()
+			emit_signal("request_completed", response)
+			return response
+
+		func set_idle_timeout(value : int) -> void:
+			if requesting or not net_connection:
+				printerr("Cannot set [idle_timeout] while requesting")
+			else:
+				net_connection.idle_timeout = value
+
+		func set_max_redirects(value : int) -> void:
+			if requesting or not net_connection:
+				printerr("Cannot set [max_redirects] while requesting")
+			else:
+				net_connection.max_redirects = value
+
+		func set_body_size_limit(value : int) -> void:
+			if requesting or not net_connection:
+				printerr("Cannot set [body_size_limit] while requesting")
+			else:
+				net_connection.body_size_limit = value
+
+		func enable_stream(value : bool) -> void:
+			if requesting or not net_connection:
+				printerr("Cannot set [stream] while requesting")
+			else:
+				net_connection.stream = value
+
+		func get_idle_timeout() -> int:
+			if net_connection:
+				return net_connection.idle_timeout
+			return 10000
+
+		func get_max_redirects() -> int:
+			if net_connection:
+				return net_connection.max_redirects
+			return 8
+		
+		func get_body_size_limit() -> int:
+			if net_connection:
+				return net_connection.body_size_limit
+			return -1
+		
+		func is_stream_enabled() -> bool:
+			if net_connection:
+				return net_connection.stream
+			return false
+		
+		func close() -> void:
+			if net_connection:
+				net_connection.close()
+		
+		func _on_connected() -> void:
+			emit_signal("connected")
+		
+		func _on_disconnected() -> void:
+			emit_signal("disconnected")
+		
+		func _on_response_stream(response : Response, chunk : PoolByteArray) -> void:
+			call_deferred("emit_signal", "response_stream", response, chunk)
+		
+		func _notification(what : int) -> void:
+			if what == NOTIFICATION_PREDELETE and net_connection:
+				net_connection.close()
+				net_connection.call_deferred("free")
+		
+		static func header_dict_to_arr(headers : Dictionary) -> PoolStringArray:
+			var array : PoolStringArray = PoolStringArray()
+			for header in headers.keys():
+				array.append(header + ": " + headers[header])
+			return array
+
+	
 	class Connection:
 		extends Object
 		
@@ -7721,7 +7851,7 @@ class _NetIO:
 				call_deferred("close")
 		
 		func establish_connection(url : Dictionary) -> int:
-			return http.connect_to_host(url.host,url.port,url.use_ssl,verify_host)
+			return http.connect_to_host(url.host, url.port, url.use_ssl, verify_host)
 		
 		func thread_connection_loop(response : Response) -> void:
 			while thread_handle_status(http.get_status(), response):
@@ -7865,7 +7995,83 @@ class _NetIO:
 		func append_chunk(chunk : PoolByteArray) -> void:
 			body.append_array(chunk)
 	
+	signal request_completed(response, client)
 	
+	var clients : Array = Array()
+	
+	var active : int = 0
+	
+	var max_clients : int = 1
+	var min_clients : int = IP.RESOLVER_MAX_QUERIES
+	
+	var idle_timeout : int = 10000 setget set_idle_timeout
+	
+	var pointers : HevLibPointers = non_static["pointers"]
+	
+	func _init(minClients : int = 1, maxClients : int = IP.RESOLVER_MAX_QUERIES, idleTimeout : int = 10000) -> void:
+		min_clients = minClients
+		max_clients = maxClients
+		idle_timeout = idleTimeout
+		for i in min_clients:
+			create_client()
+	
+	func request_async(url : String, headers : Dictionary = Dictionary(),validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+		var state = _find_client()
+		var client : NetClient = yield(state, "completed") if state is GDScriptFunctionState else state
+		active += 1
+		reference()
+		state = client.request_async(url, headers, validate_ssl, method, body)
+		var response : Response = yield(state, "completed")
+		emit_signal("request_completed", response, client)
+		unreference()
+		active -= 1
+		return response
+	
+	func set_idle_timeout(value : int) -> void:
+		idle_timeout = int(max(0, value))
+		var total_clients : int = clients.size()
+		if total_clients < min_clients:
+			return
+		
+		for i in total_clients:
+			clients[min_clients + i].idle_timeout = idle_timeout
+	
+	func _find_client() -> NetClient:
+		var client : NetClient = null
+		var total_clients : int = clients.size()
+		
+		if active == max_clients:
+			while not client or client.requesting:
+				client = yield(self, "request_completed")[1]
+			if not client and total_clients < max_clients:
+				create_client()
+				client = clients[-1]
+		
+		if not client:
+			for subclient in clients:
+				if not subclient.requesting:
+					client = subclient
+					break
+		return client
+	
+	func create_client() -> void:
+		var client : NetClient = NetClient.new(pointers)
+		client.keep_alive = true
+		if clients.size() - 1 > min_clients:
+			client.idle_timeout = idle_timeout
+			client.connect("disconnected",self,"_on_client_disonnected",[client])
+		clients.append(client)
+	
+	func _on_request_completed(response : Response, client : NetClient) -> void:
+		emit_signal("request_completed", response, client)
+	
+	func _on_client_disonnected(client : NetClient) -> void:
+		clients.erase(client)
+	
+	func _notification(what : int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			for client in clients:
+				client.close()
 	
 
 class _NodeAccess:
@@ -7882,7 +8088,7 @@ class _NodeAccess:
 	static func getAllChildren(in_node : Node,arr : Array = Array()):
 		arr.push_back(in_node)
 		for child in in_node.get_children():
-			getAllChildren(child,arr)
+			getAllChildren(child, arr)
 	
 	static func strip_node(in_node, arr):
 		var paths : PoolStringArray = PoolStringArray()
@@ -8046,7 +8252,7 @@ class _RingInfo:
 	static func get_pixel_values(pos : Vector2) -> PoolRealArray:
 		if not pix_values:
 			var mineral_size : int = int(CurrentGame.traceMinerals.size() / 4.0) - 1
-			pix_values.resize(mineral_size + 2)
+			pix_values.resize(2 + mineral_size)
 			pix_values[0] = 1861.0
 			pix_values[1] = - 2531.0
 			if mineral_size:
@@ -8054,9 +8260,9 @@ class _RingInfo:
 				var nsi : int = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM.size()
 				for i in mineral_size:
 					if random:
-						pix_values[i + 2] = ((randi() % 2250) + 750) * sign(randf() - 0.5)
+						pix_values[2 + i] = ((randi() % 2250) + 750) * sign(randf() - 0.5)
 					else:
-						pix_values[i + 2] = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM[i%nsi]
+						pix_values[2 + i] = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM[i%nsi]
 		var pxSize : int = pix_values.size()
 		var out : PoolRealArray = PoolRealArray()
 		out.resize(pxSize * 4)
@@ -9191,8 +9397,8 @@ class _Translations:
 					var i : int = 0
 					while i < size:
 						if csvLine[i].ends_with("\\") and i < size:
-							csvLine[i] = csvLine[i].trim_suffix("\\") + delim + csvLine[i + 1]
-							csvLine.remove(i + 1)
+							csvLine[i] = csvLine[i].trim_suffix("\\") + delim + csvLine[1 + i]
+							csvLine.remove(1 + i)
 							size -= 1
 						i += 1
 				var translationID : String = csvLine[0]
