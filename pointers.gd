@@ -186,7 +186,6 @@ func _init(e,v,w):
 		var d1 : int = t2 - t1
 		var d2 : int = t3 - t2
 		
-		
 		breakpoint
 	
 	yield(e,"ready")
@@ -395,14 +394,14 @@ const messagesPerFile = 1000.0
 func l(msg : String, title : String = "",vanilla_log : bool = true):
 	if vanilla_log:
 		Debug.l(("[%s]: %s" % [title, msg]) if title else msg)
-	logCache.append("[%s]: %s\n" % [("%s %s" % [Debug.timeString(),title]) if title else Debug.timeString(),msg])
+	logCache.append("[%s]: %s" % [("%s %s" % [Debug.timeString(),title]) if title else Debug.timeString(),msg])
 func log_double_load_error(script_path : String):
 	l("Script at [%s] is likely double loaded! Please check your zips!" % script_path,"HevLib V%s" % version_string)
 
 # Notetaking function used to mark an important event in the game's performance logs
 func n(msg : String, title : String = ""):
 	Debug.n(("[%s]: %s" % [title, msg]) if title else msg)
-	logCache.append("[%s]: %s\n" % [("%s %s" % [Debug.timeString(),title]) if title else Debug.timeString(),msg])
+	logCache.append("[%s]: %s" % [("%s %s" % [Debug.timeString(),title]) if title else Debug.timeString(),msg])
 
 const deviceinfocache = "user://cache/logs/pointer_logs_%d.txt"
 var currentFileName : String = ""
@@ -7219,25 +7218,63 @@ class _ManifestV2:
 		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
 			cvr.append_array(r)
 		var ovr : Dictionary = Dictionary()
+		var ovk : PoolStringArray = PoolStringArray()
 		for f in cvr:
 			var extra : String = f[2]
-			if not extra in ovr: ovr[extra] = [f]
-			else: ovr[extra].append(f)
+			if not extra in ovk:
+				ovr[extra] = [f]
+				ovk.append(extra)
+			else:
+				ovr[extra].append(f)
 		var LO : Array = pointers.SafeMode.vanilla_load_order
 		var order : Array = Array()
-		for i in ovr:
+		var no_order : Array = Array()
+		for i in ovk:
 			var paths : Array = ovr[i]
 			paths.sort_custom(base,"sortModPathOrder")
-			order.append([i,paths,LO.find(i)])
+			var sort : int = LO.find(i)
+			if sort < 0:
+				no_order.append([i,paths])
+			else:
+				order.append([i,paths,sort])
 		order.sort_custom(base,"sortModLoadOrder")
-		for r in order:
+		var order_size : int = order.size()
+		var no_order_size : int = no_order.size()
+		var offset : int = _savedObjects.size()
+		_savedObjects.resize(offset + order_size + no_order_size)
+		var logs : Array = pointers.Threading.__request_multiple_threads([
+			{"object":base,"method":"load_resource_as","args":[order,order_size,offset + no_order_size,"Ordered loading:"]},
+			{"object":base,"method":"load_resource_as","args":[no_order,no_order_size,offset,"Non-ordered loading:"]}
+		])
+		var ts : String = Debug.timeString()
+		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
+		pointers.l(logs[1].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
+		pointers.Equipment.__post_load_handling()
+		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size,no_order_size],"pointers.SafeMode")
+	
+	static func load_resource_as(order : Array, size : int, offset : int, header_log : String):
+		var logs : PoolStringArray = PoolStringArray([header_log])
+		logs.resize(size + 1)
+		for idx in size:
+			var r : Array = order[idx]
 			for i in r[1]:
 				var path : String = i[0]
 				var ext : String = path.get_extension().to_lower()
-				if (ext == "gd" or ext == "gdc"): pointers.DataFormat.__override_script(path,r[0],pointers)
-				else: pointers.DataFormat.__replace_resource(path,r[0],pointers)
-		pointers.Equipment.__post_load_handling()
-		pointers.l("%d modlet resources loaded." % order.size(),"pointers.SafeMode")
+				var original_path : String = r[0]
+				if (ext == "gd" or ext == "gdc"):
+					var script : Script = load(path)
+					logs[idx + 1] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
+					script.take_over_path(original_path)
+					_savedObjects[idx + offset] = script
+				else:
+					if not ResourceLoader.exists(path):
+						logs[idx + 1] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
+						continue
+					logs[idx + 1] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
+					var scene : Resource = load(path)
+					scene.take_over_path(original_path)
+					_savedObjects[idx + offset] = scene
+		return logs
 	
 	static func process_mod_data_for_load(resources : Dictionary,modlet : String,pointers : HevLibPointers,priority : float):
 		var out : Array = Array()
@@ -7367,7 +7404,7 @@ class _Math:
 	
 	static func __rotate_point(point : Vector2, angle : float, degrees : bool = true) -> Vector2:
 		if degrees:angle = deg2rad(angle)
-		return Vector2((point.x*cos(-angle))-(point.y*sin(-angle)),(point.y*cos(-angle))+(point.x*sin(-angle)))
+		return Vector2((point.x * cos(-angle)) - (point.y * sin(-angle)), (point.y * cos(-angle)) + (point.x * sin(-angle)))
 	
 	static func __factorial(n : int) -> int:
 		var holdvalue : int = 0
@@ -7513,6 +7550,17 @@ class _Math:
 
 class _NetIO:
 	# https://github.com/Abdera7mane/Godot-SimpleHTTPClient
+	
+	enum {
+		ERR_SSL_HANDSHAKE_ERROR = 49,
+		ERR_NO_RESPONSE,
+		ERR_REDIRECT_LIMIT_REACHED,
+		ERR_CHUNKED_BODY_SIZE_MISMATCH
+		ERR_BODY_SIZE_LIMIT_EXCEEDED
+	}
+	
+	
+	
 	static func __parse_url(url : String) -> Dictionary:
 		var use_ssl : bool = url.begins_with("https://")
 		url = url.trim_prefix("http://").trim_prefix("https://")
@@ -7553,6 +7601,269 @@ class _NetIO:
 	
 	
 	
+	
+	
+	class Connection:
+		extends Object
+		
+		signal connected()
+		signal disconnected()
+		signal request_completed(response)
+		signal response_stream(response, chunk)
+		
+		var thread : Thread = Thread.new()
+		var mutex : Mutex = Mutex.new()
+		var request_data : Dictionary = Dictionary() setget set_request
+		var request_sent : bool = false
+		var response_obtained : bool = false
+		var do_reset_response : bool = false
+		var skip_body : bool = false
+		var has_responded : bool = false
+		var response_len : int = 0
+		var current_redirections : int = 0
+		var next_timeout : int = 0
+		
+		var http : HTTPClient = null
+		var url : Dictionary = Dictionary() setget set_url
+		var connected : bool = false
+		
+		var verify_host : bool = false
+		var idle_timeout : int = 0
+		var max_redirects : int = 0
+		var body_size_limit : int = 0
+		var stream : bool = false
+		
+		var pointers : HevLibPointers = non_static["pointers"]
+		
+		func _init(client : HTTPClient) -> void:
+			http = client
+		
+		func has_connection() -> bool:
+			return http.get_status() != HTTPClient.STATUS_DISCONNECTED
+		
+		func get_request() -> Dictionary:
+			mutex.lock()
+			var request : Dictionary = request_data
+			mutex.unlock()
+			return request
+		
+		func get_url() -> Dictionary:
+			mutex.lock()
+			var new_url : Dictionary = url
+			mutex.unlock()
+			return new_url
+		
+		func set_request(data : Dictionary) -> void:
+			mutex.lock()
+			request_data = data
+			mutex.unlock()
+		
+		static func must_reconnect(old : Dictionary, new : Dictionary) -> bool:
+			return (not old or not new) or old.host and (old.host != new.host or old.use_ssl != new.use_ssl) or old.port != new.port
+		
+		func set_url(new_url : Dictionary) -> void:
+			mutex.lock()
+			var reconnect : bool = must_reconnect(url, new_url)
+			url = new_url
+			mutex.unlock()
+			
+			if connected and reconnect:
+				establish_connection(url)
+		
+		func start() -> void:
+			thread.start(self, "run_net_thread")
+		
+		func close() -> void:
+			url.clear()
+			http.close()
+			if thread.is_active():
+				thread.wait_to_finish()
+				thread = Thread.new()
+			if connected:
+				connected = false
+				call_deferred("emit_signal", "disconnected")
+		
+		func handle_response(response : Response) -> void:
+			has_responded = true
+			do_reset_response = true
+			request_sent = false
+			response_obtained = false
+			response_len = 0
+			current_redirections = 0
+			
+			mutex.lock()
+			request_data.clear()
+			mutex.unlock()
+			
+			if response.body:
+				var compressed : PoolByteArray = response.body
+				var buffer_size : int = 0
+				
+				for header in response.headers:
+					if header.to_lower() == "content-encoding":
+						var encoding : String = response.headers[header]
+						if encoding == "gzip" or encoding == "x-gzip":
+							response.body = compressed.decompress(buffer_size, File.COMPRESSION_GZIP)
+							buffer_size = (compressed[-1] << 24 | compressed[-2] << 16 | compressed[-3] << 8 | compressed[-4])
+						break
+			call_deferred("emit_signal", "request_completed", response)
+		
+		func run_net_thread(data = null) -> void:
+			var response : Response = Response.new()
+			var error : int = establish_connection(url)
+			if error != OK:
+				response.error = error
+				handle_response(response)
+				return
+			thread_connection_loop(response)
+			
+			if has_connection():
+				call_deferred("close")
+		
+		func establish_connection(url : Dictionary) -> int:
+			return http.connect_to_host(url.host,url.port,url.use_ssl,verify_host)
+		
+		func thread_connection_loop(response : Response) -> void:
+			while thread_handle_status(http.get_status(), response):
+				if do_reset_response:
+					response = Response.new()
+					do_reset_response = false
+				OS.delay_msec(1)
+		
+		func thread_handle_status(status : int, response : Response) -> bool:
+			var resume : bool = true
+			match status:
+				HTTPClient.STATUS_DISCONNECTED,HTTPClient.STATUS_CANT_CONNECT:
+					response.error = ERR_CANT_CONNECT
+					resume = false
+				HTTPClient.STATUS_CANT_RESOLVE:
+					response.error = ERR_CANT_RESOLVE
+					resume = false
+				HTTPClient.STATUS_CONNECTION_ERROR:
+					response.error = ERR_CONNECTION_ERROR
+					resume = false
+				HTTPClient.STATUS_SSL_HANDSHAKE_ERROR:
+					response.error = ERR_SSL_HANDSHAKE_ERROR
+					resume = false
+				HTTPClient.STATUS_CONNECTING,HTTPClient.STATUS_RESOLVING,HTTPClient.STATUS_CONNECTED,HTTPClient.STATUS_REQUESTING,HTTPClient.STATUS_BODY:
+					http.poll()
+					continue
+				HTTPClient.STATUS_CONNECTED:
+					if not connected:
+						set_deferred("connected", true)
+						call_deferred("emit_signal", "connected")
+					skip_body = false
+					if not next_timeout:
+						next_timeout = OS.get_ticks_msec() + idle_timeout
+					if request_sent:
+						next_timeout = 0
+						if not response_obtained:
+							response.error = thread_handle_response(response)
+						if http.get_response_body_length() < 0:
+							handle_response(response)
+						else:
+							response.error = ERR_CHUNKED_BODY_SIZE_MISMATCH
+							handle_response(response)
+					elif request_data:
+						next_timeout = 0
+						http.request_raw(request_data.method,url.path,request_data.headers,request_data.body)
+						request_sent = true
+						has_responded = false
+					resume = not (idle_timeout * next_timeout > 0 and next_timeout <= OS.get_ticks_msec())
+				HTTPClient.STATUS_BODY:
+					if not response_obtained:
+						response.error = thread_handle_response(response)
+					response.error = handle_response_body(response)
+			if not (resume or has_responded):
+				handle_response(response)
+			return resume
+		
+		func thread_handle_response(response : Response) -> int:
+			if not http.has_response():
+				skip_body = true
+				handle_response(response)
+				return ERR_NO_RESPONSE
+			
+			response_obtained = true
+			response.code = http.get_response_code()
+			response.headers = http.get_response_headers_as_dictionary()
+			
+			var rc : int = response.code
+			if rc == HTTPClient.RESPONSE_MOVED_PERMANENTLY or rc == HTTPClient.RESPONSE_FOUND:
+				if max_redirects > -1 and current_redirections >= max_redirects:
+					skip_body = true
+					handle_response(response)
+					return ERR_REDIRECT_LIMIT_REACHED
+				
+				var redirect_url : String = response.get_header("Location")
+				if not redirect_url:
+					return OK
+				
+				url = pointers.Networking.__parse_url(redirect_url)
+				request_data.path = url.path
+				
+				
+				skip_body = true
+				request_sent = false
+				current_redirections += 1
+				return OK
+			return response.error
+		
+		func handle_response_body(response : Response) -> int:
+			if http.get_status() != HTTPClient.STATUS_BODY:
+				return response.error
+			
+			var body_length : int = http.get_response_body_length()
+			var chunk : PoolByteArray = http.read_response_body_chunk()
+			
+			if skip_body:
+				return response.error
+			
+			var chunk_size : int = chunk.size()
+			if chunk_size > 0:
+				response_len += chunk_size
+				if stream:
+					call_deferred("emit_signal","response_stream",response,chunk)
+				else:
+					response.append_chunk(chunk)
+			
+			if not http.is_response_chunked() and body_length == 0:
+				handle_response(response)
+			if body_size_limit > -1 and body_length > body_size_limit:
+				handle_response(response)
+				return ERR_BODY_SIZE_LIMIT_EXCEEDED
+			if body_size_limit > -1 and response_len > body_size_limit:
+				handle_response(response)
+				return ERR_BODY_SIZE_LIMIT_EXCEEDED
+			if body_length > -1 and response_len == body_length:
+				handle_response(response)
+			return response.error
+	
+	class Response:
+		const RESPONSE_SUCCESS_MAX = 298
+		
+		var error : int = 0
+		var code : int = 0
+		var headers : Dictionary = Dictionary()
+		var body : PoolByteArray = PoolByteArray()
+		
+		func _init(err : int = 0, cde : int = 0, header_data : Dictionary = Dictionary(), body_array : PoolByteArray = PoolByteArray()) -> void:
+			error = err
+			code = cde
+			headers = header_data
+			body = body_array
+		
+		func successful() -> bool:
+			return error == OK and code >= HTTPClient.RESPONSE_OK and code < RESPONSE_SUCCESS_MAX
+		
+		func has_header(item : String) -> bool:
+			return item in headers
+		
+		func get_header(item : String) -> String:
+			return headers.get(item, "")
+		
+		func append_chunk(chunk : PoolByteArray) -> void:
+			body.append_array(chunk)
 	
 	
 	
