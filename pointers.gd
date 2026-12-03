@@ -35,7 +35,7 @@ class_name HevLibPointers
 var equipment_modmain : Node = null
 var webtranslate_modmain : Node = null
 
-var library_loader : _libdll = _libdll.new(self,http)
+var library_loader : _libdll = _libdll.new(self)
 
 var Achievements : _Achievements = _Achievements.new()
 var ConfigDriver : _ConfigDriver = _ConfigDriver.new()
@@ -94,8 +94,6 @@ var logging_frame_interval : float = 0
 var logging_current_frame_timer : int = 0
 
 var pause_on_unfocus : bool = false
-
-var http : HTTPRequest = HTTPRequest.new()
 
 var dir : Directory = Directory.new()
 var file : File = File.new()
@@ -862,7 +860,7 @@ class _Achievements:
 	var steam_node = null
 	var steam_singleton = null
 	
-	
+	var pointers : HevLibPointers = non_static["pointers"]
 	
 	const completionCache : Dictionary = Dictionary()
 	const currentAchievementCache : Dictionary = Dictionary()
@@ -942,7 +940,7 @@ class _Achievements:
 		return Achivements.achivements.get(STAT,0.0) # Returns data on the stat, or 0.0 if nothing is stored
 	
 	# Fetches the completion percentage based on what's achieved within the achievement store file
-	static func __get_achievement_percentage() -> float:
+	func __get_achievement_percentage() -> float:
 		var percent : float = 0.0
 		var ach : Dictionary = Achivements.achievementRarity
 		var size : float = float(Achivements.achievementRarity.size())
@@ -953,7 +951,7 @@ class _Achievements:
 			achivements = parse_json(file.get_line())
 			file.close()
 		else:
-			non_static["pointers"].l("Error loading achievements file",log_header)
+			pointers.l("Error loading achievements file",log_header)
 			
 		
 		var count : float = 0.0
@@ -1009,25 +1007,15 @@ class _Achievements:
 	
 	# Fetches the steam completion percentage
 	func requestSteamStats():
-		var http : HTTPRequest = non_static["http"]
-		if not http.is_connected("request_completed",self,"out"):
-			http.connect("request_completed",self,"out")
-		http.request("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=846030")
-		
+		var data : HevLibPointers._NetIO.Response = yield(pointers.NetIO.__request_async("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=846030"),"completed")
+		if data.successful():
+			var d : Array = JSON.parse(data.body.get_string_from_utf8()).result.achievementpercentages.achievements
+			for dic in d:
+				completionCache[dic.get("name")] = dic.get("percent")
+		pointers.Scripting.log_essential_info_for_bugreports()
 		if Engine.has_singleton("Steam"):
 			# If the game is running with Steam, get Steam singleton
 			getSteamNode()
-	
-	# Handles all netdata for the achievement fetching
-	func out(result : int, response_code : int, headers : PoolStringArray, body : PoolByteArray):
-		if result == 0:
-			var d : Dictionary = JSON.parse(body.get_string_from_utf8()).result
-			if d:
-				var data : Array = d.get("achievementpercentages").get("achievements")
-				for dic in data:
-					completionCache[dic.get("name")] = dic.get("percent")
-		non_static["http"].disconnect("request_completed",self,"out")
-		non_static["pointers"].Scripting.log_essential_info_for_bugreports()
 
 class _ConfigDriver:
 	const log_header = "pointers.ConfigDriver"
@@ -1164,10 +1152,10 @@ class _ConfigDriver:
 		else:
 			# No hash means it has to be fetched from the file directly
 			var cfg : ConfigFile = ConfigFile.new()
-			var error : int = cfg.load("user://cfg/"+cfg_filename)
+			var error : int = cfg.load("user://cfg/" + cfg_filename)
 			if error != OK:
 				# File probably doesn't exist, aborting
-				pointers.l("HevLib Config File: Error loading settings %s" % error,log_header)
+				pointers.l("HevLib Config File: Error loading settings %s" % error, log_header)
 				return Dictionary()
 			for section in cfg.get_sections():
 				var split : PoolStringArray = section.split("/")
@@ -7590,12 +7578,12 @@ class _NetIO:
 			"use_ssl" : use_ssl
 		}
 	
-	func __request_async(url : String, headers : Dictionary = Dictionary(),validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+	func __request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
 		var state = find_client()
 		var client : NetClient = yield(state, "completed") if state is GDScriptFunctionState else state
 		active += 1
 		reference()
-		var response : Response = yield(client.__request_async(url, headers, validate_ssl, method, body), "completed")
+		var response : Response = yield(client.request_async(url, headers, validate_ssl, method, body), "completed")
 		emit_signal("request_completed", response, client)
 		unreference()
 		active -= 1
@@ -7615,10 +7603,8 @@ class _NetIO:
 		# Object references
 		var http : HTTPClient = HTTPClient.new()
 		var pointers : HevLibPointers = null
-		var net_connection : Connection
+		var net_connection : Connection = null
 		
-		
-		var https : String = ""
 		var requesting : bool = false
 		
 		var idle_timeout : int = 10000  setget set_idle_timeout , get_idle_timeout
@@ -7638,9 +7624,9 @@ class _NetIO:
 		func has_connection() -> bool:
 			return net_connection.has_connection()
 		
-		func __request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+		func request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
 			if not requesting:
-				net_connection.url = pointers.Networking.__parse_url(url)
+				net_connection.url = pointers.NetIO.__parse_url(url)
 				net_connection.set_request({
 					method = method,
 					headers = header_dict_to_arr(headers),
@@ -7755,9 +7741,9 @@ class _NetIO:
 		var connected : bool = false
 		
 		var verify_host : bool = false
-		var idle_timeout : int = 0
-		var max_redirects : int = 0
-		var body_size_limit : int = 0
+		var idle_timeout : int = 10000
+		var max_redirects : int = 8
+		var body_size_limit : int = -1
 		var stream : bool = false
 		
 		var pointers : HevLibPointers = non_static["pointers"]
@@ -7926,7 +7912,7 @@ class _NetIO:
 				if not redirect_url:
 					return OK
 				
-				url = pointers.Networking.__parse_url(redirect_url)
+				url = pointers.NetIO.__parse_url(redirect_url)
 				request_data.path = url.path
 				
 				
@@ -7950,7 +7936,7 @@ class _NetIO:
 			if chunk_size > 0:
 				response_len += chunk_size
 				if stream:
-					call_deferred("emit_signal","response_stream",response,chunk)
+					call_deferred("emit_signal", "response_stream", response,chunk)
 				else:
 					response.append_chunk(chunk)
 			
@@ -9889,15 +9875,12 @@ class _libdll extends Reference:
 	var file : File = File.new()
 	var data_store : Dictionary = Dictionary()
 	
-	func _init(p,h):
+	func _init(p):
 		non_static["pointers"] = p
-		non_static["http"] = h
 		non_static["miniz"] = load("res://HevLib/scripts/miniz/miniz.gd").new()
 		var urlRegex : RegEx = RegEx.new()
 		urlRegex.compile("^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,63}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$")
 		non_static["urlRegex"] = urlRegex
-		h.timeout = 20
-		p.add_child(h)
 		file.open("res://HevLib/scripts/hardcoded_data.dat",File.READ)
 		data_store = bytes2var(file.get_buffer(file.get_len()).decompress(0x14FDC,1))
 		file.close()
