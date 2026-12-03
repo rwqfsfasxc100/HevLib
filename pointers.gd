@@ -32,8 +32,6 @@
 extends Node
 class_name HevLibPointers
 
-var http : HTTPRequest = HTTPRequest.new()
-
 var equipment_modmain : Node = null
 var webtranslate_modmain : Node = null
 
@@ -96,6 +94,8 @@ var logging_frame_interval : float = 0
 var logging_current_frame_timer : int = 0
 
 var pause_on_unfocus : bool = false
+
+var http : HTTPRequest = HTTPRequest.new()
 
 var dir : Directory = Directory.new()
 var file : File = File.new()
@@ -7560,8 +7560,6 @@ class _NetIO:
 		ERR_BODY_SIZE_LIMIT_EXCEEDED
 	}
 	
-	
-	
 	static func __parse_url(url : String) -> Dictionary:
 		var use_ssl : bool = url.begins_with("https://")
 		url = url.trim_prefix("http://").trim_prefix("https://")
@@ -7583,9 +7581,7 @@ class _NetIO:
 			host_length = path_delimiter if not has_port else port_delimiter
 		
 		var host : String = url.substr(0, host_length)
-		var port : int = (url.substr(port_delimiter,(
-				(path_delimiter - port_delimiter) if (path_delimiter > 0) else (url.length() - port_delimiter)
-			)).to_int()) if has_port else -1
+		var port : int = (url.substr(port_delimiter,((path_delimiter - port_delimiter) if (path_delimiter > 0) else (url.length() - port_delimiter))).to_int()) if has_port else -1
 		
 		return {
 			"host" : host,
@@ -7594,17 +7590,19 @@ class _NetIO:
 			"use_ssl" : use_ssl
 		}
 	
+	func __request_async(url : String, headers : Dictionary = Dictionary(),validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+		var state = find_client()
+		var client : NetClient = yield(state, "completed") if state is GDScriptFunctionState else state
+		active += 1
+		reference()
+		var response : Response = yield(client.__request_async(url, headers, validate_ssl, method, body), "completed")
+		emit_signal("request_completed", response, client)
+		unreference()
+		active -= 1
+		return response
 	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+	func __get_net_client() -> NetClient:
+		return NetClient.new(pointers)
 	
 	
 	
@@ -7613,22 +7611,22 @@ class _NetIO:
 		signal disconnected()
 		signal request_completed(response)
 		signal response_stream(response, chunk)
-
+		
 		# Object references
 		var http : HTTPClient = HTTPClient.new()
 		var pointers : HevLibPointers = null
 		var net_connection : Connection
-
-
+		
+		
 		var https : String = ""
 		var requesting : bool = false
-
+		
 		var idle_timeout : int = 10000  setget set_idle_timeout , get_idle_timeout
 		var max_redirects : int = 8  setget set_max_redirects , get_max_redirects
 		var body_size_limit : int = -1  setget set_body_size_limit , get_body_size_limit
 		var stream : bool = false  setget enable_stream , is_stream_enabled
 		var keep_alive : bool = false
-
+		
 		func _init(pt : HevLibPointers) -> void:
 			pointers = pt
 			net_connection = Connection.new(http)
@@ -7636,11 +7634,11 @@ class _NetIO:
 			net_connection.connect("connected", self, "_on_connected")
 			net_connection.connect("disconnected", self, "_on_disconnected")
 			net_connection.connect("response_stream", self, "_on_response_stream")
-
+		
 		func has_connection() -> bool:
 			return net_connection.has_connection()
-
-		func request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
+		
+		func __request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
 			if not requesting:
 				net_connection.url = pointers.Networking.__parse_url(url)
 				net_connection.set_request({
@@ -7663,36 +7661,36 @@ class _NetIO:
 				net_connection.close()
 			emit_signal("request_completed", response)
 			return response
-
+		
 		func set_idle_timeout(value : int) -> void:
 			if requesting or not net_connection:
 				printerr("Cannot set [idle_timeout] while requesting")
 			else:
 				net_connection.idle_timeout = value
-
+		
 		func set_max_redirects(value : int) -> void:
 			if requesting or not net_connection:
 				printerr("Cannot set [max_redirects] while requesting")
 			else:
 				net_connection.max_redirects = value
-
+		
 		func set_body_size_limit(value : int) -> void:
 			if requesting or not net_connection:
 				printerr("Cannot set [body_size_limit] while requesting")
 			else:
 				net_connection.body_size_limit = value
-
+		
 		func enable_stream(value : bool) -> void:
 			if requesting or not net_connection:
 				printerr("Cannot set [stream] while requesting")
 			else:
 				net_connection.stream = value
-
+		
 		func get_idle_timeout() -> int:
 			if net_connection:
 				return net_connection.idle_timeout
 			return 10000
-
+		
 		func get_max_redirects() -> int:
 			if net_connection:
 				return net_connection.max_redirects
@@ -7731,7 +7729,6 @@ class _NetIO:
 			for header in headers.keys():
 				array.append(header + ": " + headers[header])
 			return array
-
 	
 	class Connection:
 		extends Object
@@ -7743,7 +7740,7 @@ class _NetIO:
 		
 		var thread : Thread = Thread.new()
 		var mutex : Mutex = Mutex.new()
-		var request_data : Dictionary = Dictionary() setget set_request
+		var request_data : Dictionary = Dictionary()  setget set_request
 		var request_sent : bool = false
 		var response_obtained : bool = false
 		var do_reset_response : bool = false
@@ -7754,7 +7751,7 @@ class _NetIO:
 		var next_timeout : int = 0
 		
 		var http : HTTPClient = null
-		var url : Dictionary = Dictionary() setget set_url
+		var url : Dictionary = Dictionary()  setget set_url
 		var connected : bool = false
 		
 		var verify_host : bool = false
@@ -7970,8 +7967,6 @@ class _NetIO:
 			return response.error
 	
 	class Response:
-		const RESPONSE_SUCCESS_MAX = 298
-		
 		var error : int = 0
 		var code : int = 0
 		var headers : Dictionary = Dictionary()
@@ -7984,7 +7979,7 @@ class _NetIO:
 			body = body_array
 		
 		func successful() -> bool:
-			return error == OK and code >= HTTPClient.RESPONSE_OK and code < RESPONSE_SUCCESS_MAX
+			return error == OK and code >= HTTPClient.RESPONSE_OK and code < 298
 		
 		func has_header(item : String) -> bool:
 			return item in headers
@@ -7998,54 +7993,24 @@ class _NetIO:
 	signal request_completed(response, client)
 	
 	var clients : Array = Array()
-	
 	var active : int = 0
-	
-	var max_clients : int = 1
-	var min_clients : int = IP.RESOLVER_MAX_QUERIES
-	
-	var idle_timeout : int = 10000 setget set_idle_timeout
-	
+	var idle_timeout : int = 10000  setget set_idle_timeout
 	var pointers : HevLibPointers = non_static["pointers"]
 	
-	func _init(minClients : int = 1, maxClients : int = IP.RESOLVER_MAX_QUERIES, idleTimeout : int = 10000) -> void:
-		min_clients = minClients
-		max_clients = maxClients
-		idle_timeout = idleTimeout
-		for i in min_clients:
-			create_client()
+	func _init() -> void:
+		create_client()
 	
-	func request_async(url : String, headers : Dictionary = Dictionary(),validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
-		var state = _find_client()
-		var client : NetClient = yield(state, "completed") if state is GDScriptFunctionState else state
-		active += 1
-		reference()
-		state = client.request_async(url, headers, validate_ssl, method, body)
-		var response : Response = yield(state, "completed")
-		emit_signal("request_completed", response, client)
-		unreference()
-		active -= 1
-		return response
-	
-	func set_idle_timeout(value : int) -> void:
-		idle_timeout = int(max(0, value))
-		var total_clients : int = clients.size()
-		if total_clients < min_clients:
-			return
-		
-		for i in total_clients:
-			clients[min_clients + i].idle_timeout = idle_timeout
-	
-	func _find_client() -> NetClient:
+	func find_client() -> NetClient:
 		var client : NetClient = null
 		var total_clients : int = clients.size()
 		
-		if active == max_clients:
+		if active == IP.RESOLVER_MAX_QUERIES:
 			while not client or client.requesting:
 				client = yield(self, "request_completed")[1]
-			if not client and total_clients < max_clients:
-				create_client()
-				client = clients[-1]
+		
+		if not client and active == total_clients and total_clients < IP.RESOLVER_MAX_QUERIES:
+			create_client()
+			client = clients[-1]
 		
 		if not client:
 			for subclient in clients:
@@ -8057,10 +8022,19 @@ class _NetIO:
 	func create_client() -> void:
 		var client : NetClient = NetClient.new(pointers)
 		client.keep_alive = true
-		if clients.size() - 1 > min_clients:
+		if clients:
 			client.idle_timeout = idle_timeout
 			client.connect("disconnected",self,"_on_client_disonnected",[client])
 		clients.append(client)
+	
+	func set_idle_timeout(value : int) -> void:
+		idle_timeout = int(max(0, value))
+		var total_clients : int = clients.size()
+		if total_clients < 1:
+			return
+		
+		for i in total_clients:
+			clients[1 + i].idle_timeout = idle_timeout
 	
 	func _on_request_completed(response : Response, client : NetClient) -> void:
 		emit_signal("request_completed", response, client)
