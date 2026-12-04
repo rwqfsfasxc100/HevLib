@@ -8837,7 +8837,7 @@ class _Scripting:
 var hl_edallowall : bool=false
 func _ready():hl_edallowall=(OS.has_feature("editor")&&ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","unlock_dlc",false))
 func hasDlc(dlc)->bool:return true if (OS.has_feature("editor")&&hl_edallowall) else .hasDlc(dlc)
-""" if (pointers.is_editor) else "extends \"res://Settings.gd\"\n\n")
+""" if (pointers.is_editor and file.file_exists("res://addons/DVTools/dvtools_plugin.gd")) else "extends \"res://Settings.gd\"\n\n")
 		file.close()
 	
 	

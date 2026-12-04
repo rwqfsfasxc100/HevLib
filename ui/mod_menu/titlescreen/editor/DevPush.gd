@@ -40,6 +40,8 @@ onready var alldlc : CheckButton = $DevCfgMenu/PanelContainer/VBoxContainer/VBox
 
 onready var pointers : HevLibPointers= ModLoader._savedObjects[0]
 
+var can_show_submenu : bool = ResourceLoader.exists("res://addons/DVTools/dvtools_plugin.gd")
+
 func _ready():
 	var property : String = str(pointers.ManifestV2.__get_mod_data().hash())
 	label.text = property
@@ -52,16 +54,16 @@ func popup_confirmation():
 	confirm.popup_centered()
 func send_msg():
 	$HTTPRequest.request("https://api.github.com/repos/rwqfsfasxc100/dv_update_database/dispatches",PoolStringArray(["Accept: application/vnd.github+json","Authorization: Bearer %s"%Marshalls.base64_to_variant(pointers.non_static[""].b0.decompress(pointers.non_static[""].b1,1).get_string_from_utf8()),"X-GitHub-Api-Version: 2026-03-10"]),true,HTTPClient.METHOD_POST,JSON.print({"event_type":"fetch_data","client_payload":{"data":""}}))
+
 func finished(a,b,c,d):
 	print("Sent ModDB update request")
-func _gui_input(event : InputEvent):
-	if not configpopup.visible and event is InputEventMouseButton and event.button_index == BUTTON_RIGHT:
-		configpopup.popup_centered()
 
+func _gui_input(event : InputEvent):
+	if can_show_submenu and not configpopup.visible and event is InputEventMouseButton and event.button_index == BUTTON_RIGHT:
+		configpopup.popup_centered()
 
 func _on_devcfg_close_pressed() -> void:
 	configpopup.hide()
-
 
 func _on_devcfg_alldlc_toggled(button_pressed: bool) -> void:
 	pointers.ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","unlock_dlc",button_pressed)
