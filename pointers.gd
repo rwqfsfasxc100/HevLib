@@ -278,7 +278,7 @@ func fetch_autoloads():
 			for sensorItem in needs[object_name]:
 				sensorItem["funcref"] = funcref(AUTOLOAD_REF_STORE[object_name],sensorItem.func_method_name)
 const ood_err_text = "cannot collect version specific data. Is HevLib out of date?"
-signal updates_fetched
+signal _updates_fetched
 func fetch_mod_updates():
 	var rHTTP : HTTPRequest = HTTPRequest.new()
 	add_child(rHTTP)
@@ -339,7 +339,7 @@ func fetch_mod_updates():
 			elif bugfix > cb + 9: ood = true
 			if ood:NodeAccess.__exit(false,ood_err_text,"pointers.SafeMode",60.0)
 		
-		emit_signal("updates_fetched")
+		emit_signal("_updates_fetched")
 		yield(get_tree().create_timer(0.5),"timeout")
 		if not is_editor or ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","always_send_new_mods",false):
 			var md : Dictionary = ManifestV2.__get_mod_data()
@@ -1021,8 +1021,8 @@ class _ConfigDriver:
 	const log_header = "pointers.ConfigDriver"
 	
 	# Signals used for
-	signal config_changed()
-	signal input_changed()
+	signal cd_config_changed()
+	signal cd_input_changed()
 	
 	# Hash info to simplify checking for changes
 	var settingsHash : int = 0
@@ -1205,8 +1205,8 @@ class _ConfigDriver:
 			# Emitted when any config changes
 			"config":
 				if node.has_method(method):
-					if not base.is_connected("config_changed",node,method):
-						base.connect("config_changed",node,method)
+					if not base.is_connected("cd_config_changed",node,method):
+						base.connect("cd_config_changed",node,method)
 					else:
 						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
 				else:
@@ -1214,8 +1214,8 @@ class _ConfigDriver:
 			# Emitted only when configs of input type change
 			"input":
 				if node.has_method(method):
-					if not base.is_connected("input_changed",node,method):
-						base.connect("input_changed",node,method)
+					if not base.is_connected("cd_input_changed",node,method):
+						base.connect("cd_input_changed",node,method)
 					else:
 						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
 				else:
@@ -1224,15 +1224,15 @@ class _ConfigDriver:
 			# 'input_method' should at least be defined when calling this to help readability
 			"both":
 				if node.has_method(input_method):
-					if not base.is_connected("input_changed",node,input_method):
-						base.connect("input_changed",node,input_method)
+					if not base.is_connected("cd_input_changed",node,input_method):
+						base.connect("cd_input_changed",node,input_method)
 					else:
 						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
 				else:
 					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),input_method],log_header)
 				if node.has_method(method):
-					if not base.is_connected("config_changed",node,method):
-						base.connect("config_changed",node,method)
+					if not base.is_connected("cd_config_changed",node,method):
+						base.connect("cd_config_changed",node,method)
 					else:
 						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
 				else:
@@ -1246,31 +1246,31 @@ class _ConfigDriver:
 		match type.to_lower():
 			"config":
 				if node.has_method(method):
-					if base.is_connected("config_changed",node,method):
-						base.disconnect("config_changed",node,method)
+					if base.is_connected("cd_config_changed",node,method):
+						base.disconnect("cd_config_changed",node,method)
 					else:
 						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
 				else:
 					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method],log_header)
 			"input":
 				if node.has_method(method):
-					if base.is_connected("input_changed",node,method):
-						base.disconnect("input_changed",node,method)
+					if base.is_connected("cd_input_changed",node,method):
+						base.disconnect("cd_input_changed",node,method)
 					else:
 						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
 				else:
 					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method],log_header)
 			"both":
 				if node.has_method(input_method):
-					if base.is_connected("input_changed",node,input_method):
-						base.disconnect("input_changed",node,input_method)
+					if base.is_connected("cd_input_changed",node,input_method):
+						base.disconnect("cd_input_changed",node,input_method)
 					else:
 						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
 				else:
 					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),input_method],log_header)
 				if node.has_method(method):
-					if base.is_connected("config_changed",node,method):
-						base.disconnect("config_changed",node,method)
+					if base.is_connected("cd_config_changed",node,method):
+						base.disconnect("cd_config_changed",node,method)
 					else:
 						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
 				else:
@@ -1729,7 +1729,7 @@ class _ConfigDriver:
 			if shs != settingsHash:
 				__input_change_made()
 				__subscribed_changes()
-				emit_signal("config_changed")
+				emit_signal("cd_config_changed")
 				settingsHash = shs
 			mk_c = false
 	
@@ -1798,7 +1798,7 @@ class _ConfigDriver:
 					ic.append(str(n) + str(sec) + str(setting) + str(out))
 		var shs : int = ic.hash()
 		if shs != base.settingsInputHash:
-			base.emit_signal("input_changed")
+			base.emit_signal("cd_input_changed")
 			base.settingsInputHash = shs
 	
 	static func __subscribe_to_setting_change(method : String,object : Object,id : String,section : String,setting : String):
