@@ -35,7 +35,7 @@ var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func _ready():
 	check()
-	pointers.connect("updates_fetched",self,"check")
+	pointers.connect("_updates_fetched",self,"check")
 	visible = false
 
 var visibility : bool = false

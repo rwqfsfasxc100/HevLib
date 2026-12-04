@@ -34,57 +34,57 @@ extends Node
 const ALLOW_KEYBIND_MODIFICATIONS = ! true
 var INPUT_DRIVER_ACTIVE = true
 
-var current_key_inputs = Array()
-var current_joy_strength = Dictionary()
+var current_key_inputs : Array = Array()
+var current_joy_strength : Dictionary = Dictionary()
 
-var is_active_window = true
+var is_active_window : bool = true
 
-onready var vanilla_binds = Settings.cfg.input
-onready var adjustments:Dictionary = load("res://HevLib/scenes/keymapping/data/key_adjustments.gd").ADJUSTMENT
+onready var vanilla_binds : Dictionary = Settings.cfg.input
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+const adjustments = {
+	"MOUSEBUTTONS":10000,
+	"JOYBUTTONS":11000,
+	"JOYAXES":12000,
+}
+
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
+
+var sortedAv : PoolStringArray = pointers.Keymapping.__get_built_in_action_list()
 
 var compiler:Reference = load("res://HevLib/scenes/keymapping/compile_keymap.gd").new(pointers)
 
-var file:File = File.new()
+var file : File = File.new()
 
-var input_handle = null
+var input_handle : Reference = null
 
 func _ready():
-	self.pause_mode = Node.PAUSE_MODE_PROCESS
-	self.process_priority = -INF
+	pause_mode = Node.PAUSE_MODE_PROCESS
+	process_priority = -INF
 	INPUT_DRIVER_ACTIVE = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_KEYMAPPING","input_virtualization",true)
-	self.set_process_input(ALLOW_KEYBIND_MODIFICATIONS and INPUT_DRIVER_ACTIVE)
+	set_process_input(ALLOW_KEYBIND_MODIFICATIONS and INPUT_DRIVER_ACTIVE)
 	if ALLOW_KEYBIND_MODIFICATIONS and INPUT_DRIVER_ACTIVE:
 		compile()
 		pointers.ConfigDriver.__establish_connection("compile",self,"input")
 		
 func compile():
-	var actions = InputMap.get_actions()
-	var sortedAv = pointers.Keymapping.__get_built_in_action_list()
-	var vb = pointers.ConfigDriver.__config_parse("user://cfg/Vanilla_Binds.cfg")
-	var mb:Dictionary = pointers.defined_control_configs
-	var ignore_builtin = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_KEYMAPPING","input_virtualization_ignore_builtin",false)
+	var vb : Dictionary = pointers.ConfigDriver.__config_parse("user://cfg/Vanilla_Binds.cfg")
+	var mb : Dictionary = pointers.defined_control_configs
+	var ignore_builtin : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_KEYMAPPING","input_virtualization_ignore_builtin",false)
 	
-	for action in actions:
+	var vb_keys : PoolStringArray = PoolStringArray(vb.keys())
+	var mb_keys : PoolStringArray = PoolStringArray(mb.keys())
+	
+	for action in InputMap.get_actions():
 		if ignore_builtin and action in sortedAv:
 			continue
-		var act = InputMap.get_action_list(action)
-		for active in act:
+		for active in InputMap.get_action_list(action):
 			InputMap.action_erase_event(action, active)
-		if action in vb:
+		if action in vb_keys:
 			pointers.Keymapping.__create_input_event(action,vb[action]["inputs"],vb[action]["opts"])
-		if action in mb:
+		if action in mb_keys:
 			pointers.Keymapping.__create_input_event(action,mb[action]["controls"],mb[action]["opts"])
 	
-	var active_script = compiler.compile_keymap()
-	input_handle = null
-#	file.open("user://cache/Keybinds/test_input.gd",File.WRITE)
-#	file.store_string(active_script)
-#	file.close()
-#	var gd = load("user://cache/Keybinds/test_input.gd").new()
-	var gd = pointers.DataFormat.__compile_script_object(active_script)
-	input_handle = gd
+	input_handle = pointers.DataFormat.__compile_script_object(compiler.compile_keymap())
 
 func _physics_process(delta):
 	if ALLOW_KEYBIND_MODIFICATIONS and INPUT_DRIVER_ACTIVE:
@@ -98,58 +98,56 @@ func _input(event):
 		Debug.l("Current Index: " + str(current_key_inputs))
 		input_handle.handle_input(current_key_inputs, event)
 
-var bit_index = 0
+var bit_index : int = 0
 
-func handle_raw_inputs(event):
-	var m = false
+func handle_raw_inputs(event : InputEvent):
 	if event is InputEventKey:
-		m = true
-		if !event.echo:
-			var scancode = 0
+		if not event.echo:
+			var scancode : int = 0
 			if event.scancode != 0:
 				scancode = event.scancode
 			elif event.physical_scancode != 0:
 				scancode = event.physical_scancode
 			if event.pressed and not scancode in current_key_inputs:
 				current_key_inputs.append(scancode)
-				bit_index = bit_index | scancode
+				bit_index |= scancode
 			elif scancode in current_key_inputs:
 				current_key_inputs.erase(scancode)
-				bit_index = bit_index ^ scancode
+				bit_index ^= scancode
+		return true
 	
-	if event is InputEventMouseButton:
-		m = true
-		var scancode = event.button_index + adjustments["MOUSEBUTTONS"]
+	elif event is InputEventMouseButton:
+		var scancode : int = event.button_index + adjustments["MOUSEBUTTONS"]
 		if event.pressed and not scancode in current_key_inputs:
 			current_key_inputs.append(scancode)
-			bit_index = bit_index | scancode
+			bit_index |= scancode
 		elif scancode in current_key_inputs:
 			current_key_inputs.erase(scancode)
-			bit_index = bit_index ^ scancode
+			bit_index ^= scancode
+		return true
 	
-	if event is InputEventJoypadMotion:
-		m = true
-		var av = event.axis_value
-		var scancode = event.axis + adjustments["JOYAXES"]
-		var strength = stepify(av,0.05)
+	elif event is InputEventJoypadMotion:
+		var av : int = event.axis_value
+		var scancode : int = event.axis + adjustments["JOYAXES"]
+		var strength : int = stepify(av,0.05)
 		if abs(strength) > 0.095 and (not scancode in current_key_inputs or (scancode in current_joy_strength and current_joy_strength[scancode] != strength)):
 			if not scancode in current_key_inputs:
 				current_key_inputs.append(scancode * sign(strength))
-				bit_index = bit_index | scancode
+				bit_index |= scancode
 			current_joy_strength[scancode] = strength
 		elif scancode in current_key_inputs:
 			current_key_inputs.erase(scancode)
 			current_joy_strength.erase(scancode)
-			bit_index = bit_index ^ scancode
+			bit_index ^= scancode
+		return true
 	
-	if event is InputEventJoypadButton:
-		m = true
-		var scancode = event.button_index + adjustments["JOYBUTTONS"]
+	elif event is InputEventJoypadButton:
+		var scancode : int = event.button_index + adjustments["JOYBUTTONS"]
 		if event.pressed and not scancode in current_key_inputs:
 			current_key_inputs.append(scancode)
-			bit_index = bit_index | scancode
+			bit_index |= scancode
 		elif scancode in current_key_inputs:
 			current_key_inputs.erase(scancode)
-			bit_index = bit_index ^ scancode
-	
-	return m
+			bit_index ^= scancode
+		return true
+	return false

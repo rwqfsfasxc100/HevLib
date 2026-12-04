@@ -39,7 +39,7 @@ var file : File = File.new()
 
 func _ready():
 	check()
-	pointers.connect("updates_fetched",self,"check")
+	pointers.connect("_updates_fetched",self,"check")
 
 func check():
 	var updates : Dictionary = pointers.needs_updates

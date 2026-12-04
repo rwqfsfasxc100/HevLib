@@ -5264,11 +5264,11 @@ class _Keymapping:
 			var bound : Dictionary = Dictionary()
 			var current : Dictionary = Dictionary()
 			var file : File = File.new()
-			var pointers : HevLibPointers._ConfigDriver = non_static["pointers"].ConfigDriver
+			var pointers : HevLibPointers = non_static["pointers"]
 			if file.file_exists(VANILLA_BINDS_PATH):
-				current = pointers.__config_parse(VANILLA_BINDS_PATH)
+				current = pointers.ConfigDriver.__config_parse(VANILLA_BINDS_PATH)
 			if file.file_exists("user://settings.cfg"):
-				bound = pointers.__config_parse("user://settings.cfg").get("input",Dictionary())
+				bound = pointers.ConfigDriver.__config_parse("user://settings.cfg").get("input",Dictionary())
 			var vanilla_binds = __define_vanilla_binds()
 			var vopts : Dictionary = pointers.library_loader.get_key_overrides()
 			var missing = ""
@@ -5292,7 +5292,7 @@ class _Keymapping:
 					formatted_vanilla_binds_store[ie] = sect
 			if missing:
 				printerr(missing)
-			pointers.__config_store(formatted_vanilla_binds_store,VANILLA_BINDS_PATH)
+			pointers.ConfigDriver.__config_store(formatted_vanilla_binds_store,VANILLA_BINDS_PATH)
 		return formatted_vanilla_binds_store.duplicate(true)
 	
 	static func __event_to_string(event):
@@ -9884,7 +9884,6 @@ class _libdll extends Reference:
 		file.open("res://HevLib/scripts/hardcoded_data.dat",File.READ)
 		data_store = bytes2var(file.get_buffer(file.get_len()).decompress(0x14FDC,1))
 		file.close()
-	
 	
 	func get_vanilla_equipment_data() -> Array:
 		return data_store.vanilla_equipment
