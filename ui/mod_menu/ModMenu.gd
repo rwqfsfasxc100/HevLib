@@ -41,6 +41,8 @@ onready var filter_list : VBoxContainer = get_node_or_null(filter_list_path)
 
 var filter_cache : Array = Array()
 
+var is_in_game : bool = false
+
 func _about_to_show():
 	for node in filter_list.get_children():
 		node.button.pressed = true
