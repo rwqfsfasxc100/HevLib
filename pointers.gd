@@ -302,10 +302,8 @@ func fetch_mod_updates():
 				elif newVer[2] > current_version["version_bugfix"]:doUpdate=true
 				elif newVer[2] < current_version["version_bugfix"]:continue
 				if doUpdate:
-					var file_name : String = fetchData.get("file_name","file.zip")
-					var mod_name : String = modData.get("name","")
 					needs_updates[ID] = {
-						"name" : mod_name,
+						"name" : fetchData.name,
 						"id" : ID,
 						"version" : [
 							current_version["version_major"],
@@ -313,11 +311,9 @@ func fetch_mod_updates():
 							current_version["version_bugfix"]
 						],
 						"new_version" : newVer,
-						"github" : "https://github.com/rwqfsfasxc100/dv_update_database/raw/refs/heads/main/zip_store/%s/%d.%d.%d/%s"%[
-							ID,newVer[0],newVer[1],newVer[2],file_name
-						],
-						"file_name" : file_name,
-						"display" : "%s (%s)" % [mod_name,ID]
+						"github" : fetchData.download_url,
+						"file_name" : fetchData.file_name,
+						"display" : fetchData.display
 					}
 		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
 		file.store_string(var2str(p))
