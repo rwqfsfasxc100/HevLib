@@ -68,8 +68,9 @@ func _toggled(button_pressed):
 		triggerVolatile()
 	pointers.ConfigDriver.__store_value(CONFIG_MOD,CONFIG_SECTION,CONFIG_ENTRY,button_pressed)
 	get_tree().call_group("hevlib_settings_tab","recheck_availability")
-	
-	bool_button.icon.load_path = "res://HevLib/ui/themes/icons/on_25.stex" if button_pressed else "res://HevLib/ui/themes/icons/off_25.stex"
+	var tex : StreamTexture = StreamTexture.new()
+	tex.load_path = "res://HevLib/ui/themes/icons/on_25.stex" if button_pressed else "res://HevLib/ui/themes/icons/off_25.stex"
+	bool_button.icon = tex
 
 func recheck_availability():
 	yield(pointers,"process_tick")

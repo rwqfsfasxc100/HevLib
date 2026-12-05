@@ -6706,19 +6706,29 @@ class _ManifestV2:
 		for mod in tags.keys():
 			var keys : Array = tags[mod]
 			if keys:
+				var pointers : HevLibPointers = non_static["pointers"]
+				var pmk : PoolStringArray = PoolStringArray(pointers.mod_upd_registry.keys())
 				var items : PoolStringArray = PoolStringArray()
 				for item in keys:
 					if not __mod_exists(item):
-						items.append(item)
+						if item in pmk:
+							items.append(pointers.mod_upd_registry[item]["display"])
+						else:
+							items.append(item)
 				if items:
 					complimentaries[mod] = items
 		return complimentaries
 	
 	static func __check_mod_dependancies(mod_id):
 		var complimentaries : PoolStringArray = PoolStringArray()
+		var pointers : HevLibPointers = non_static["pointers"]
+		var pmk : PoolStringArray = PoolStringArray(pointers.mod_upd_registry.keys())
 		for mod in __get_manifest_entry("manifest_definitions","dependancy_mod_ids",mod_id):
 			if not __mod_exists(mod):
-				complimentaries.append(mod)
+				if mod in pmk:
+					complimentaries.append(pointers.mod_upd_registry[mod]["display"])
+				else:
+					complimentaries.append(mod)
 		return complimentaries
 	
 	static func __check_conflicts():

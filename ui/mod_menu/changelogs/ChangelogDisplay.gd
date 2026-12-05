@@ -115,7 +115,9 @@ func clear():
 		i.clearing = true
 		i.set_physics_process(false)
 		i.set_process(false)
-		i.get_parent().remove_child(i)
+		var ip : Control = i.get_parent()
+		if ip:
+			ip.remove_child(i)
 		Tool.remove(i)
 	for i in refs:
 		i.visible = false

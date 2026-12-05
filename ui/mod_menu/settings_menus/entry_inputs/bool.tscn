@@ -11,7 +11,6 @@ flags = 4
 load_path = "res://HevLib/ui/themes/icons/reset.stex"
 
 [sub_resource type="StreamTexture" id=2]
-resource_local_to_scene = true
 flags = 4
 load_path = "res://HevLib/ui/themes/icons/off_25.stex"
 
