@@ -1,3 +1,10 @@
+[1.18.14]
+
+1=* Update handler script now uses the mod name & zip url now stored in the UpdateDB cache
+2=* Dev submenu now requires DVTools to be installed to prevent a rare issue with some release build combinations
+3=* Updated missing dependency display to use its proper name if said mod uses UpdateDB
+4=* Fixed infinite redraw loop with mod menu entries
+
 [1.18.13]
 
 1=* Mod menu now uses node path references to nodes to prevent issues with hardcoded values
