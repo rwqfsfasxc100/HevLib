@@ -86,6 +86,7 @@ var needs_restart_from_toggling : bool = false
 var mod_path : String = ""
 
 func _pressed():
+	update_content()
 	information_nodes["mod_list"].make_info_default_state()
 	
 	mod_path = MOD_INFO["file_path"]
@@ -109,20 +110,18 @@ func _pressed():
 	var ver : String = MOD_INFO["version_data"]["full_version_string"]
 	information_nodes["info_version"].text = translateIfCan("HEVLIB_MODMENU_VERSION") % ver
 	information_nodes["info_priority"].text = translateIfCan("HEVLIB_MODMENU_PRIO") % prio
-	var iconTexture : Texture = null
 	if MOD_INFO["mod_icon"]["has_icon_file"]:
 		var icon_filepath : String = MOD_INFO["mod_icon"]["icon_path"]
 		if icon_filepath.get_extension().to_lower() == "stex":
 			var tex : StreamTexture = StreamTexture.new()
 			tex.load_path = icon_filepath
-			iconTexture = tex
+			information_nodes["info_icon"].texture = tex
 		elif icon_filepath.get_extension().to_lower() in pointers.SUPPORTED_IMAGE_EXTENSIONS:
-			iconTexture = pointers.FileAccess.__load_png(icon_filepath)
+			information_nodes["info_icon"].texture = pointers.FileAccess.__load_png(icon_filepath)
 	else:
 		var tex : StreamTexture = StreamTexture.new()
 		tex.load_path = "res://HevLib/ui/themes/icons/missing_icon.png.stex"
-		iconTexture = tex
-	information_nodes["info_icon"].texture = iconTexture
+		information_nodes["info_icon"].texture = tex
 	var id : String = ""
 	if manifestData:
 		id = manifestData["mod_information"]["id"]
@@ -426,7 +425,7 @@ func _ready():
 
 var ID : String = ""
 
-func _draw():
+func update_content():
 	button_lib_icon.visible = false
 	button_children_icon.visible = false
 	icon_complementary.visible = false
@@ -588,7 +587,7 @@ func _refocus():
 	focus_button_neighbours(false)
 	yield(pointers,"process_tick")
 	if is_visible_in_tree():
-		update()
+		update_content()
 
 func focus_button_neighbours(on_press : bool):
 	var mb : NodePath = button.get_path_to(button)
