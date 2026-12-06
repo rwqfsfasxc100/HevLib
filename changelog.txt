@@ -1,3 +1,14 @@
+[1.18.15]
+
+1=* Reworked DLL Remapping code
+1.1=* Phased out all GDScript zip writing
+1.1.1=* Processing of `DLL_MAPPER.gd` entries now use a PCKPacker method of adding files.
+1.1.2=* This lets gdnlib files be reloaded much earlier, and permits MINIZ to be ran for all subsequent zip read/write operations performed by the modmain script.
+1.2=* Library file read/write operations to the `hevlib_dll_store/` directory is now limited to just the library for your operating system (if one exists)
+1.2.1=* This should increase performance by a relatively significant amount, especially for large libraries such as Discord RPC
+1.3=* A hash of loaded library files is stored to a cache so libraries already on disk won't need to be copied on every boot.
+1.4=* This change brings about various other boot performance and memory improvements by the removal of the old GDScript zip writing tool.
+
 [1.18.14]
 
 1=* Update handler script now uses the mod name & zip url now stored in the UpdateDB cache
