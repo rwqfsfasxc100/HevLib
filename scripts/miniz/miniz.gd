@@ -36,7 +36,7 @@ class_name MINIZ
 # SCRIPT USAGE: var miniz : MINIZ = MINIZ.new()
 # See res://HevLib/scripts/miniz/README.md for complete usage instructions
 
-var miniz = load("res://HevLib/scripts/miniz/miniz.gdns").new()
+var miniz : Reference = load("res://HevLib/scripts/miniz/miniz.gdns").new()
 
 var compression_level : int = 6 setget set_compression_level, get_compression_level
 
