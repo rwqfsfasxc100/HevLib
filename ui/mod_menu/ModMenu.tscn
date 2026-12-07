@@ -470,8 +470,8 @@ wait_path = NodePath("WAIT")
 wait_btn_path = NodePath("WAIT/PanelContainer/Button")
 
 [node name="WAIT" type="Popup" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler"]
-margin_right = 40.0
-margin_bottom = 40.0
+margin_right = 300.0
+margin_bottom = 52.0
 popup_exclusive = true
 
 [node name="PanelContainer" type="PanelContainer" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler/WAIT"]

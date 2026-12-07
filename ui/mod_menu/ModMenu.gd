@@ -57,6 +57,8 @@ func _unhandled_input(event):
 			pointers.l("Currently downloading a mod update, not closing wait window.")
 		elif $ModpacksMenu/WAIT.visible or $FetchGithub/WAIT.visible:
 			pointers.l("Currently downloading a mod, not closing wait window.")
+		elif $base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler/WAIT.visible:
+			pointers.l("Currently importing a mod, not closing wait window.")
 		
 		elif $MMRestartDialog.visible:
 			$MMRestartDialog.hide()

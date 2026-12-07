@@ -32,7 +32,7 @@
 extends Reference
 class_name Tokenizer
 
-static func __source_to_tokens(source_code : String) -> Array:
+static func __source_to_tokens(source_code : String, compress_extra_newlines : bool = false) -> Array:
 	var token_store : Array = Array()
 	source_code = source_code.replace("\r","")
 	var length : int = source_code.length()
@@ -41,10 +41,31 @@ static func __source_to_tokens(source_code : String) -> Array:
 	var position_store : Array = [0, 1, length]
 	for i in length:
 		char_store[i] = source_code.ord_at(i)
+	var initial_processed : bool = false
+	var ctr : int = 0
+	var ln_skip : int = 0
 	while true:
 		if not process_next_token(token_store, position_store, char_store):
 			return Array()
-		if token_store[-1][0] == TK_EOF:
+		if compress_extra_newlines:
+			if initial_processed:
+				var token_a : Array = token_store[ctr]
+				var token_b : Array = token_store[ctr + 1]
+				if (token_a[0] == TK_NEWLINE and token_b[0] == TK_NEWLINE):
+					ln_skip += 1
+					token_store.remove(ctr)
+				else:
+					token_a[1] -= ln_skip
+					ctr += 1
+			else:
+				if token_store[0][0] == TK_NEWLINE:
+					ln_skip += 1
+					token_store.remove(0)
+				else:
+					initial_processed = true
+		else:
+			initial_processed = true
+		if initial_processed and token_store[-1][0] == TK_EOF:
 			break
 	return token_store
 
@@ -244,24 +265,27 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 		if i in source_code:
 			needs_recompile = true
 	if not needs_recompile:
+		if compile_bytecode:
+			return __get_compiled_bytecode_from_tokens(__source_to_tokens(source_code,true))
 		return source_code.to_utf8()
 	
 	var tokens_to_compile : Array = Array()
-	var ov_tokens : Array = __source_to_tokens(source_code)
+	var ov_tokens : Array = __source_to_tokens(source_code,true)
 	var ov_size : int = ov_tokens.size()
 	var need_class_name_handling : bool = has_class_name
 	
 	var idx : int = 0
+	var ln_offset : int = 0
 	while idx < ov_size:
 		var token : Array = ov_tokens[idx]
 		var this_type : int = token[0]
-		var this_line : int = token[1]
+		var this_line : int = token[1] - ln_offset
 		var this_arg = token[2]
 		
 		if this_type == TK_PR_VAR:
 			tokens_to_compile.append([this_type, this_line, this_arg])
 			var next_token : Array = ov_tokens[idx + 1]
-			tokens_to_compile.append([next_token[0], next_token[1], next_token[2]])
+			tokens_to_compile.append([next_token[0], next_token[1] - ln_offset, next_token[2]])
 			idx += 2
 			if ov_tokens[idx][0] == TK_COLON:
 				idx += 1
@@ -270,14 +294,14 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 					idx += 1
 					nex_tok = ov_tokens[idx][0]
 				var nx : Array = ov_tokens[idx]
-				tokens_to_compile.append([nx[0], nx[1], nx[2]])
+				tokens_to_compile.append([nx[0], nx[1] - ln_offset, nx[2]])
 				idx += 1
 		elif this_type == TK_PR_FUNCTION:
 			tokens_to_compile.append([this_type, this_line, this_arg])
 			var next_token : Array = ov_tokens[idx + 1]
-			tokens_to_compile.append([next_token[0], next_token[1], next_token[2]])
+			tokens_to_compile.append([next_token[0], next_token[1] - ln_offset, next_token[2]])
 			var next_token2 : Array = ov_tokens[idx + 2]
-			tokens_to_compile.append([next_token2[0], next_token2[1], next_token2[2]])
+			tokens_to_compile.append([next_token2[0], next_token2[1] - ln_offset, next_token2[2]])
 			idx += 3
 			var depth : int = 1
 			while depth > 0:
@@ -297,7 +321,7 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 							nex_type = ov_tokens[idx][0]
 						continue
 				var ixr : Array = ov_tokens[idx]
-				tokens_to_compile.append([ixr[0], ixr[1], ixr[2]])
+				tokens_to_compile.append([ixr[0], ixr[1] - ln_offset, ixr[2]])
 				idx += 1
 		elif this_type == TK_IDENTIFIER and this_arg in class_names_to_clear:
 			tokens_to_compile.append_array([
@@ -310,7 +334,8 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 		elif this_type == TK_FORWARD_ARROW:
 			idx += 2
 		elif need_class_name_handling and this_type == TK_PR_CLASS_NAME:
-			idx += 2
+			idx += 3
+			ln_offset += 1
 			need_class_name_handling = false
 		else:
 			tokens_to_compile.append([this_type, this_line,this_arg])

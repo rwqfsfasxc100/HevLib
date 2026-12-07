@@ -7311,10 +7311,10 @@ class _ManifestV2:
 				else: ed = "res:/" + path.split(mbd,false,1)[0]
 				out.append([path,subdata.get("priority",priority),ed])
 		return out
-	static func sortModLoadOrder(a : Array,b : Array) -> bool:
+	static func sortModLoadOrder(a : Array, b : Array) -> bool:
 		return a[2] < b[2]
 	
-	static func sortModPathOrder(a : Array,b : Array) -> bool:
+	static func sortModPathOrder(a : Array, b : Array) -> bool:
 		var oa : float = a[1]
 		var ob : float = b[1]
 		return oa < ob if (oa != ob) else (a[2].to_ascii() < b[2].to_ascii())
@@ -9881,11 +9881,11 @@ class _Zip:
 					var gdc_path : String = file_path + "c"
 					adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
 					adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
-					files_for_removal.append(file_path)
+#					files_for_removal.append(file_path)
 			if adding_files:
 				zip.add_files_from_bytes(adding_files,true)
-			if files_for_removal:
-				zip.remove_files(files_for_removal)
+#			if files_for_removal:
+#				zip.remove_files(files_for_removal)
 			zip.close()
 		else:
 			success = false

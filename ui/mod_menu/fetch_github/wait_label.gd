@@ -42,8 +42,6 @@ func _get_github_progress(response : String,percent : float,bytes_downloaded : i
 	var txt : String = ""
 	frameCounter = 0.0
 	match response:
-		"HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE","HEVLIB_GITHUB_PROGRESS_ZIP_FOUND_AND_REQUESTING","HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE","HEVLIB_GITHUB_PROGRESS_WRITE","HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE":
-			txt = TranslationServer.translate(response)
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING":
 			var c : float = float(bytes_downloaded)
 			var t : float = float(total_bytes)
@@ -72,6 +70,8 @@ func _get_github_progress(response : String,percent : float,bytes_downloaded : i
 					c /=1024
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
+		_:
+			txt = TranslationServer.translate(response)
 	if txt:
 		download_text = txt
 

@@ -151,9 +151,9 @@ func _request_completed(result, response_code, headers, body):
 	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
 		is_downloading = false
 		list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)
-		var save_path = pointers.FileAccess.__precache_mod_file(this_zip_filename,do_compile)
-		if save_path is GDScriptFunctionState:
-			save_path = yield(save_path,"completed")
+		var state = pointers.FileAccess.__precache_mod_file(this_zip_filename,do_compile)
+		if state is GDScriptFunctionState:
+			yield(state,"completed")
 		http.download_file = ""
 		this_zip_filename = ""
 		this_zip_url = ""

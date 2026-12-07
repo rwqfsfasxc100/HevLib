@@ -97,7 +97,11 @@ func _downloaded_zip(filepath : String):
 	pointers.needs_updates.erase(mod_id)
 	repos()
 	if filepath:
-		pointers.FileAccess.__precache_mod_file(filepath)
+		var do_compile : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
+		_get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)
+		var state = pointers.FileAccess.__precache_mod_file(filepath,do_compile)
+		if state is GDScriptFunctionState:
+			yield(state,"completed")
 	Tool.deferCallInPhysics(manager,"move_to_next_mod")
 	Tool.remove(self)
 
@@ -143,12 +147,6 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 	var txt : String = ""
 	frameCounter = 0
 	match response:
-		"HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE":
-			txt = TranslationServer.translate(response)
-		"HEVLIB_GITHUB_PROGRESS_ZIP_FOUND_AND_REQUESTING":
-			txt = TranslationServer.translate(response)
-		"HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE":
-			txt = TranslationServer.translate(response)
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING":
 			var c : float = float(bytes_downloaded)
 			var t : float = float(total_bytes)
@@ -177,6 +175,8 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 					c /=1024
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
+		_:
+			txt = TranslationServer.translate(response)
 	if txt:
 		download_text = txt
 var prev_dt : String = ""

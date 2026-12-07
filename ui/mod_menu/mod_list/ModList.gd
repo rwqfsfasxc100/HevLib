@@ -407,11 +407,13 @@ var bytes_downloaded : int = 0
 var total_bytes : int = 0
 
 func _downloaded_zip(filepath : String):
+	if filepath:
+		var state = pointers.FileAccess.__precache_mod_file(filepath,pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false))
+		if state is GDScriptFunctionState:
+			yield(state,"completed")
 	get_node("../../../../../../WAIT").hide()
 	pointers.needs_updates.erase(currently_selected_mod_id)
 	subroot.restart_menu.popup_centered()
-	if filepath:
-		pointers.FileAccess.__precache_mod_file(filepath)
 	updates_button.visible = false
 var tween : Tween = Tween.new()
 func _visibility_changed():

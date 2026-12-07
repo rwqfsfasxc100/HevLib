@@ -8,6 +8,22 @@
 1.2.1=* This should increase performance by a relatively significant amount, especially for large libraries such as Discord RPC
 1.3=* A hash of loaded library files is stored to a cache so libraries already on disk won't need to be copied on every boot.
 1.4=* This change brings about various other boot performance and memory improvements by the removal of the old GDScript zip writing tool.
+2=* Added batch file addition methods to the MINIZ implementation:
+2.1=* All methods the following format for their data input, adjusted to each input type: `{<filepath in zip> : <file content>, ...}`
+2.2=* `add_files` -> Adds files from disk to the zip. Use the `res://`, `user://`, or OS file path for the content.
+2.3=* `add_files_from_bytes` -> Adds files in the form of PoolByteArrays.
+2.4=* `add_files_from_strings` -> Adds files in the form of strings.
+3=* Started introducing zip compiling
+3.1=* This is only performed during automatic downloads, so 
+4=* `FileAccess`.`__precache_mod_file` now yields
+4.1=* This is to take into account any zip compiling being performed.
+4.2=* The following code blurb can be used to easily check: `if state is GDScriptFunctionState:  yield(state,"completed")`
+4.3=* It is recommended that anyone looking to use this for adding or updating mods should have this change taken into account if calling ut needs to finish before performing similar operations.
+5=* Updated Tokenizer
+5.1=* Added `compile_bytecode` boolean parameter to `__decast_source`. If set, would instead output bytecode rather than source. Defaults to `false`
+5.2=* `__decast_source` now outputs a UTF-8 formatted PoolByteArray rather than raw source when not compiling to bytecode.
+5.3=* Added `compress_extra_newlines` boolean to `__source_to_tokens`. This strips any sequential newlines, and only keeps those that are needed for indentation. Defaults to false.
+5.3.1=* However, the tokenization used for `__decast_source` always uses this.
 
 [1.18.14]
 
