@@ -235,7 +235,7 @@ static func __tokens_to_source(tokens : Array) -> String:
 		source += "\n"
 	return source
 
-static func __decast_source(source_code : String, class_names_to_clear : PoolStringArray, casting_to_replace : Dictionary) -> String:
+static func __decast_source(source_code : String, class_names_to_clear : PoolStringArray, casting_to_replace : Dictionary, compile_bytecode : bool = false) -> PoolByteArray:
 	source_code = source_code.replace("\r","")
 	var has_class_name : bool = (source_code.begins_with("class_name") or "\nclass_name" in source_code)
 	var needs_recompile : bool = has_class_name
@@ -244,7 +244,7 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 		if i in source_code:
 			needs_recompile = true
 	if not needs_recompile:
-		return source_code
+		return source_code.to_utf8()
 	
 	var tokens_to_compile : Array = Array()
 	var ov_tokens : Array = __source_to_tokens(source_code)
@@ -315,7 +315,9 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 		else:
 			tokens_to_compile.append([this_type, this_line,this_arg])
 			idx += 1
-	return __tokens_to_source(tokens_to_compile)
+	if compile_bytecode:
+		return __get_compiled_bytecode_from_tokens(tokens_to_compile)
+	return __tokens_to_source(tokens_to_compile).to_utf8()
 
 static func __compiled_bytecode_to_tokens(gdc_bytes : PoolByteArray) -> Array:
 	var length : int = gdc_bytes.size()

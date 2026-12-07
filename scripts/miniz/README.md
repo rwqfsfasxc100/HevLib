@@ -158,6 +158,50 @@ int	compression_level [default: 6]
 
 
 
+  • Error  add_files(files : Dictionary, overwrite : bool = false)
+	
+	Batch equivalent of `add_file()`. Stores files within the zip file from files located on disk.
+	
+	Formatted in the dictionary as `{<filepath in zip> : <filepath on disk>, ...}`
+	
+	Modified time is preserved as closely as is supported by the DOS datetime format.
+	
+	Logical file path duplicates (such as `file.txt` and `./file.txt`) would be rejected.
+	
+	If at least one of the files already exists within the zip, fails with ERR_ALREADY_EXISTS unless `overwrite` is true, which the existing file(s) are overwritten instead.
+	
+	Zip must be opened with the ability to perform WRITE operations.
+
+
+
+  • Error  add_files_from_bytes(file_path : String, data : PoolByteArray, overwrite : bool = false)
+	
+	Batch equivalent of `add_file_from_bytes()`. Stores PoolByteArray buffers as files within the zip file.
+	
+	Formatted in the dictionary as `{<filepath in zip> : <PoolByteArray>, ...}`
+	
+	Logical file path duplicates (such as `file.txt` and `./file.txt`) would be rejected.
+	
+	If at least one of the files already exists within the zip, fails with ERR_ALREADY_EXISTS unless `overwrite` is true, which the existing file(s) are overwritten instead.
+	
+	Zip must be opened with the ability to perform WRITE operations.
+
+
+
+  • Error  add_files_from_strings(file_path : String, text : String, overwrite : bool = false)
+	
+	Batch equivalent of `add_file_from_string()`. Stores strings as files within the zip file.
+	
+	Formatted in the dictionary as `{<filepath in zip> : <String>, ...}`
+	
+	Logical file path duplicates (such as `file.txt` and `./file.txt`) would be rejected.
+	
+	If at least one of the files already exists within the zip, fails with ERR_ALREADY_EXISTS unless `overwrite` is true, which the existing file(s) are overwritten instead.
+	
+	Zip must be opened with the ability to perform WRITE operations.
+
+
+
   • Error  add_folder(source_path : String, overwrite : bool = false)
 	
 	Stores a folder found on disk at `source_path` within the zip file, with the zip file having the same file tree as `source_path`.

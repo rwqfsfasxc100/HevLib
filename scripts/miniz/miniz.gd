@@ -151,6 +151,18 @@ func add_file(file_path : String, src_path : String, overwrite : bool = false) -
 	return miniz.add_file(file_path, src_path, overwrite)
 
 
+func add_files(files : Dictionary, overwrite : bool = false) -> int:
+	return miniz.add_files(files, overwrite)
+
+
+func add_files_from_bytes(files : Dictionary, overwrite : bool = false) -> int:
+	return miniz.add_files_from_bytes(files, overwrite)
+
+
+func add_files_from_strings(files : Dictionary, overwrite : bool = false) -> int:
+	return miniz.add_files_from_strings(files, overwrite)
+
+
 func add_directory(file_path : String) -> int:
 	return miniz.add_directory(file_path)
 

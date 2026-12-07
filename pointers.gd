@@ -105,7 +105,10 @@ const non_static = Dictionary()
 
 const DEBUG_SINGLE_THREAD_ONLY = false
 
-func _init(e,v,w):
+const CLASS_DECAST_NAMES = PoolStringArray()
+const CLASS_DECAST_REF = Dictionary()
+
+func _init(e,v,w,cn,cd):
 	if is_editor:
 		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
 		if not file.file_exists("res://VersionLabel.tscn"):
@@ -114,7 +117,9 @@ func _init(e,v,w):
 	version_string = v
 	equipment_modmain = e
 	webtranslate_modmain = w
-	
+	CLASS_DECAST_NAMES.append_array(cn)
+	CLASS_DECAST_REF.merge(cd)
+#	Zip.__recompile_mod_zip("C:\\Users\\ben\\Downloads\\HevLib.zip")
 	l("Initializing pointers")
 	if Threading.require_single_threading:
 		l("2 or fewer logical CPU cores detected, forcing single thread mode.","pointers.Threading")
@@ -4750,7 +4755,7 @@ class _FileAccess:
 	
 	static func __copy_file(file_path : String, folder : String):
 		var prepfile : String = ProjectSettings.localize_path(file_path)
-		return Directory.new().copy(prepfile,folder + "/" + prepfile.split("/")[-1])
+		return Directory.new().copy(prepfile,folder + "/" + prepfile.get_file())
 	
 	
 	
@@ -4792,22 +4797,32 @@ class _FileAccess:
 			imgtex.create_from_image(img)
 			return imgtex
 	
-	static func __precache_mod_file(filepath : String):
+	static func __precache_mod_file(filepath : String, recompile : bool = false) -> String:
 		var file : File = File.new()
 		filepath = ProjectSettings.localize_path(filepath)
 		if file.file_exists(filepath):
 			if filepath.get_base_dir() != MOD_CACHE_PATH:
 				if __copy_file(filepath,MOD_CACHE_PATH):
-					return
+					return ""
 				filepath = MOD_CACHE_PATH + "/" + filepath.get_file()
-			file.open(UPDATE_CACHE_FILE_PATH,File.READ)
-			var cache : Array = bytes2var(file.get_buffer(file.get_len()))
-			file.close()
+			var cache : Array = Array()
+			if file.file_exists(UPDATE_CACHE_FILE_PATH):
+				file.open(UPDATE_CACHE_FILE_PATH,File.READ)
+				cache = bytes2var(file.get_buffer(file.get_len()))
+				file.close()
 			if not filepath in cache: cache.append(filepath)
 			file.open(UPDATE_CACHE_FILE_PATH,File.WRITE)
 			file.store_buffer(var2bytes(cache))
 			file.close()
-			non_static["pointers"].has_updated = true
+			var pointers : HevLibPointers = non_static["pointers"]
+			var out_path : String = MOD_CACHE_PATH + "/" + filepath.get_file()
+			if recompile:
+				var state = pointers.Zip.__recompile_mod_zip_async(out_path)
+				if state is GDScriptFunctionState:
+					yield(state,"completed")
+			pointers.has_updated = true
+			return out_path
+		return ""
 	
 	static func __load_precached_mods() -> bool:
 		var gameInstallDirectory : String = OS.get_executable_path().get_base_dir()
@@ -7238,8 +7253,8 @@ class _ManifestV2:
 		var offset : int = _savedObjects.size()
 		_savedObjects.resize(offset + order_size + no_order_size)
 		var logs : Array = pointers.Threading.__request_multiple_threads([
+			{"object":base,"method":"load_resource_as","args":[no_order,no_order_size,offset,"Non-ordered loading:"]},
 			{"object":base,"method":"load_resource_as","args":[order,order_size,offset + no_order_size,"Ordered loading:"]},
-			{"object":base,"method":"load_resource_as","args":[no_order,no_order_size,offset,"Non-ordered loading:"]}
 		])
 		var ts : String = Debug.timeString()
 		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
@@ -9851,6 +9866,41 @@ class _Zip:
 			return bytes2var(bytes)
 		pointers.l("ZIP ERROR: CANNOT READ HLZ")
 		return null
+	
+	static func __recompile_mod_zip(zip_path : String) -> bool:
+		var zip : MINIZ = __get_miniz_object()
+		var success : bool = true
+		if zip.open_append(zip_path) == OK:
+			var tokenizer : Tokenizer = Tokenizer.new()
+			var remap_str : String = "[remap]\n\npath=\"res://%s\"\n"
+			var file : File = File.new()
+			var files_for_removal : PoolStringArray = PoolStringArray()
+			var adding_files : Dictionary = Dictionary()
+			for file_path in zip.list_files():
+				if file_path.get_extension() == "gd":
+					var gdc_path : String = file_path + "c"
+					adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
+					adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
+					files_for_removal.append(file_path)
+			if adding_files:
+				zip.add_files_from_bytes(adding_files,true)
+			if files_for_removal:
+				zip.remove_files(files_for_removal)
+			zip.close()
+		else:
+			success = false
+		non_static["pointers"].Zip.call_deferred("emit_signal","_async_zip_finished")
+		return success
+	
+	signal _async_zip_finished
+	
+	static func __recompile_mod_zip_async(zip_path : String):
+		var pointers : HevLibPointers = non_static["pointers"]
+		pointers.Threading.__run_single_async_operation({"object":pointers.Zip,"method":"__recompile_mod_zip","args":[zip_path]})
+		yield(pointers.Zip,"_async_zip_finished")
+	
+	
+	
 	
 
 

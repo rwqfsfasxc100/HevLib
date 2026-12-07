@@ -50,11 +50,11 @@ func _init(modLoader = ModLoader):
 		file.close()
 		if file.open_encrypted_with_pass(datdir, File.READ, key) == OK:
 			var gd : GDScript = GDScript.new()
-			gd.source_code = load(tokdir).new().__tokens_to_source(bytes2var(file.get_buffer(file.get_len()).decompress(0x14164,1)))
+			gd.source_code = load(tokdir).new().__tokens_to_source(bytes2var(file.get_buffer(file.get_len()).decompress(0x14104,1)))
 			file.close()
 			gd.reload()
 			gd.new(modLoader, "%d.%d.%d-%s" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX, MOD_VERSION_METADATA] if MOD_VERSION_METADATA else "%d.%d.%d" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX], self)
 			return
-	OS.alert("Core HevLib files were not able to be run and the library cannot boot. Please ensure that you downloaded HevLib correctly from the releases page.\n\nClosing this popup will force the game to close & will open HevLib's latest release page.","HevLib Core Boot")
+	OS.alert("Core HevLib files were not able to be run and the library cannot boot. Please ensure that you downloaded HevLib correctly from the releases page.\n\nClosing this popup will force the game to close & will open HevLib's latest release page.", "HevLib Core Boot")
 	OS.shell_open("https://github.com/rwqfsfasxc100/HevLib/releases/latest")
 	OS.kill(OS.get_process_id())

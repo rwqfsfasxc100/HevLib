@@ -760,7 +760,8 @@ class FileAccess:
 				"__precache_mod_file":{
 					"description":"Prepares a file to be copied to the mod folder. This will mark the game for needing a restart, which Mod Menu 2 will start requesting upon opening it.",
 					"args":[
-						"filepath -> (String) the file path to the mod."
+						"filepath -> (String) the file path to the mod.",
+						"recompile (optional) -> (bool) whether to compile all scripts within the zip file."
 					],
 				},
 				"__load_precached_mods":{

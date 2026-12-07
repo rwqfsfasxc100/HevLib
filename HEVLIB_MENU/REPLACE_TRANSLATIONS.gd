@@ -2094,6 +2094,18 @@ const TRANSLATIONS = {
 		"MODMENU2_MOD_NAME": {
 			"string": "Mod Menu 2",
 			"version_hash": 2463002796
+		},
+		"HEVLIB_GITHUB_PROGRESS_WRITE": {
+			"string": "Writing mod to cache",
+			"version_hash": 1981065568
+		},
+		"HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE": {
+			"string": "Recompiling mod and writing to cache",
+			"version_hash": 1495628012
+		},
+		"HEVLIB_IMPORTING": {
+			"string": "Importing...",
+			"version_hash": 1891097000
 		}
 	},
 	"de": {

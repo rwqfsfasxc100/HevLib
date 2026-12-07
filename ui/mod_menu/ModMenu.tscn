@@ -466,6 +466,24 @@ text = "HEVLIB_DROP_FILES_TO_ADD_MODS"
 align = 1
 valign = 1
 script = ExtResource( 9 )
+wait_path = NodePath("WAIT")
+wait_btn_path = NodePath("WAIT/PanelContainer/Button")
+
+[node name="WAIT" type="Popup" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler"]
+margin_right = 40.0
+margin_bottom = 40.0
+popup_exclusive = true
+
+[node name="PanelContainer" type="PanelContainer" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler/WAIT"]
+margin_right = 300.0
+margin_bottom = 52.0
+
+[node name="Button" type="Button" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo/ModHeader/DroppedFileHandler/WAIT/PanelContainer"]
+margin_left = 5.0
+margin_top = 5.0
+margin_right = 295.0
+margin_bottom = 47.0
+text = "HEVLIB_IMPORTING"
 
 [node name="Header" type="HBoxContainer" parent="base/PanelContainer/VBoxContainer/ModContainer/ModInfo"]
 margin_top = 79.0

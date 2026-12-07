@@ -116,8 +116,13 @@ var mode : int = 0
 
 const base_downloads_list = "https://api.github.com/repos/%s/releases"
 
+var do_display : bool = false
+var do_compile : bool = false
+
 func download_this_mod():
 	if not is_downloading and this_zip_filename and this_zip_url:
+		do_display = list.WAIT_LABEL.has_method("_get_github_progress")
+		do_compile = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
 		http.download_file = this_zip_filename
 		is_downloading = true
 		list.WAIT_LABEL.set_process(true)
@@ -133,27 +138,28 @@ func _physics_process(delta : float):
 		bytes_downloaded = http.get_downloaded_bytes()
 		percent = (float(bytes_downloaded) / total_bytes) * 100.0
 		print("HevLib GitHub Zip Downloader: Updating percent: %s%% | %s of %s" % [str(percent),bytes_downloaded,total_bytes])
-		if bytes_downloaded > 0.0:
-			if list.WAIT_LABEL.has_method("_get_github_progress"):
+		if do_display:
+			
+			if bytes_downloaded > 0.0:
 				if total_bytes > 0:
 					list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADING",percent,bytes_downloaded,total_bytes)
 				else:
 					list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES",percent,bytes_downloaded,total_bytes)
-			
-			
-			pass
 
 
 func _request_completed(result, response_code, headers, body):
 	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
-		pointers.FileAccess.__precache_mod_file(this_zip_filename)
+		is_downloading = false
+		list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)
+		var save_path = pointers.FileAccess.__precache_mod_file(this_zip_filename,do_compile)
+		if save_path is GDScriptFunctionState:
+			save_path = yield(save_path,"completed")
 		http.download_file = ""
 		this_zip_filename = ""
 		this_zip_url = ""
 		list.WAIT.hide()
 		list.WAIT_LABEL.clear()
 		list.btn_to_download.disabled = false
-		is_downloading = false
 		list.btn_to_download.grab_focus()
 		list.subtract_mod_count()
 		list.select_first_mod()

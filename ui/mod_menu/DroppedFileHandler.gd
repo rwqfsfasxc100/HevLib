@@ -37,11 +37,30 @@ var pointers : HevLibPointers = ModLoader._savedObjects[0]
 func _ready():
 	get_tree().connect("files_dropped",self,"_files_dropped")
 
+export (NodePath) var wait_path
+onready var wait : Popup = get_node_or_null(wait_path)
+export (NodePath) var wait_btn_path
+onready var wait_btn : Button = get_node_or_null(wait_btn_path)
+
 func _files_dropped(files : PoolStringArray,screen : int):
 	if is_visible_in_tree() and pointers:
+		var last_focus : Control = get_focus_owner()
+		wait.popup_centered()
+		wait_btn.grab_focus()
+		var modpacks : PoolStringArray = PoolStringArray()
 		for file in files:
 			if file.ends_with(".zip"):
-				pointers.FileAccess.__precache_mod_file(file)
+#				var state = pointers.FileAccess.__recompile_mod_zip_async(file,pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false))
+				var state = pointers.FileAccess.__recompile_mod_zip_async(file,true)
+				if state is GDScriptFunctionState:
+					yield(state,"completed")
 			elif file.ends_with(".dvmodpack"):
-				if modpacks_handle and modpacks_handle.has_method("_on_OpenPack_file_selected"):
-					modpacks_handle._on_OpenPack_file_selected(file)
+				modpacks.append(file)
+		yield(get_tree(),"idle_frame")
+		wait.hide()
+		if last_focus:
+			last_focus.grab_focus()
+		yield(get_tree(),"idle_frame")
+		for file in modpacks:
+			if modpacks_handle and modpacks_handle.has_method("_on_OpenPack_file_selected"):
+				modpacks_handle._on_OpenPack_file_selected(file)
