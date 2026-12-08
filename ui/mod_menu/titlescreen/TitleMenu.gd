@@ -41,7 +41,7 @@ func _ready():
 	add_child(update_timer)
 	update_timer.connect("timeout",self,"update_recheck")
 	update_timer.start(30)
-	if pointers.is_editor:
+	if pointers.is_editor and File.new().file_exists("res://addons/DVTools/dvtools_plugin.gd"):
 		var devMenu : Popup = load("res://HevLib/ui/mod_menu/titlescreen/editor/DevPushMenu.tscn").instance()
 		add_child(devMenu)
 		move_child(devMenu,0)

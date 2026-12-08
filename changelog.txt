@@ -18,7 +18,11 @@
 4.3=* `add_files_from_bytes` -> Adds files in the form of PoolByteArrays.
 4.4=* `add_files_from_strings` -> Adds files in the form of strings.
 5=* Started introducing zip compiling
-5.1=* This is only performed during automatic downloads, so 
+5.1=* When enabled, this is performed during both boot and any instance where a mod zip is precached.
+5.2=* Current limitations:
+5.2.1=* Restricted to text-based scripts for the time being due to the lack of resource tokenizers.
+5.2.2=* Currently does not touch the drivers directory. This is due to a crash with the `REPLACE_TRANSLATIONS.gd` driver I'm yet to even trace.
+5.3=* Is disabled by default for developers, as not all archival programs support ad-hoc deletion of files.
 6=* `FileAccess`.`__precache_mod_file` now yields
 6.1=* This is to take into account any zip compiling being performed.
 6.2=* The following code blurb can be used to easily check: `if state is GDScriptFunctionState:  yield(state,"completed")`
@@ -29,6 +33,7 @@
 7.3=* Added `compress_extra_newlines` boolean to `__source_to_tokens`. This strips any sequential newlines, and only keeps those that are needed for indentation. Defaults to false.
 7.3.1=* However, the tokenization used for `__decast_source` always uses this.
 7.4=* Tokenizer is now a hardcoded class for `DLL_MAPPER.gd` processing.
+7.5=* Fixed issue where a match case variable declaration would have its semicolon removed by `__decast_source`
 
 [1.18.14]
 

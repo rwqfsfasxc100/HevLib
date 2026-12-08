@@ -52,7 +52,7 @@ func _about_to_show():
 	
 	var update_data : Dictionary = pointers.needs_updates
 	var uKeys : Array = update_data.keys()
-	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",Dictionary())
 	for u in currently_ignored.keys():
 		if u in uKeys:
 			if currently_ignored[u] == "%s.%s.%s" % [update_data[u]["new_version"][0],update_data[u]["new_version"][1],update_data[u]["new_version"][2]]:
@@ -198,7 +198,7 @@ onready var notifications_button : Node = get_node_or_null(notifications_button_
 func notifications_pressed():
 	updates = pointers.needs_updates
 	
-	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+	var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",Dictionary())
 	var iKeys : Array = currently_ignored.keys()
 	for u in updates.keys():
 		if u in iKeys:

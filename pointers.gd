@@ -9878,15 +9878,12 @@ class _Zip:
 			var files_for_removal : PoolStringArray = PoolStringArray()
 			var adding_files : Dictionary = Dictionary()
 			for file_path in zip.list_files():
-				if file_path.get_extension() == "gd":
+				if file_path.get_extension() == "gd" and not file_path.get_slice("/",1) + "/" in SUPPORTED_DRIVER_DIRS:
 					var gdc_path : String = file_path + "c"
 					adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
 					adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
-#					files_for_removal.append(file_path)
 			if adding_files:
 				zip.add_files_from_bytes(adding_files,true)
-#			if files_for_removal:
-#				zip.remove_files(files_for_removal)
 			zip.close()
 		else:
 			success = false

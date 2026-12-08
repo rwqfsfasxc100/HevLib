@@ -287,7 +287,7 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 			var next_token : Array = ov_tokens[idx + 1]
 			tokens_to_compile.append([next_token[0], next_token[1] - ln_offset, next_token[2]])
 			idx += 2
-			if ov_tokens[idx][0] == TK_COLON:
+			if ov_tokens[idx][0] == TK_COLON and ov_tokens[idx + 1][0] == TK_IDENTIFIER:
 				idx += 1
 				var nex_tok : int = ov_tokens[idx][0]
 				while not (nex_tok == TK_OP_ASSIGN or nex_tok == TK_NEWLINE or nex_tok == TK_EOF or nex_tok == TK_PR_SETGET):
@@ -570,13 +570,13 @@ static func __get_compiled_bytecode_from_tokens(tokens : Array) -> PoolByteArray
 			out.put_u8(tk)
 	return out.data_array
 
-func __get_token_string_name(token : int) -> String:
+static func __get_token_string_name(token : int) -> String:
 	return token_words.token_lookup.get(token, "")
 
-func __is_static_token(token : int) -> bool:
+static func __is_static_token(token : int) -> bool:
 	return token in token_words.static_token_list
 
-func __get_static_token(token : int) -> String:
+static func __get_static_token(token : int) -> String:
 	return token_words.static_tokens.get(token, "")
 
 func _init() -> void:

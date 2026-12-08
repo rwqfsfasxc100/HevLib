@@ -47,7 +47,7 @@ func check():
 	var updates : Dictionary = pointers.needs_updates
 	var uKeys : Array = updates.keys()
 	if updates:
-		var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",{})
+		var currently_ignored : Dictionary = pointers.ConfigDriver.__get_value("ModMenu2","datastore","ignored_updates",Dictionary())
 		for u in currently_ignored.keys():
 			if u in uKeys:
 				if currently_ignored[u] == "%s.%s.%s" % [updates[u]["new_version"][0],updates[u]["new_version"][1],updates[u]["new_version"][2]]:

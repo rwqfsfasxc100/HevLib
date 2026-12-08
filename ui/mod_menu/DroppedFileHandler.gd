@@ -50,8 +50,7 @@ func _files_dropped(files : PoolStringArray,screen : int):
 		var modpacks : PoolStringArray = PoolStringArray()
 		for file in files:
 			if file.ends_with(".zip"):
-#				var state = pointers.FileAccess.__precache_mod_file(file, pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false))
-				var state = pointers.FileAccess.__precache_mod_file(file, true)
+				var state = pointers.FileAccess.__precache_mod_file(file, pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false))
 				if state is GDScriptFunctionState:
 					yield(state,"completed")
 			elif file.ends_with(".dvmodpack"):
