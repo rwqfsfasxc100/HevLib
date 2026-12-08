@@ -2106,6 +2106,14 @@ const TRANSLATIONS = {
 		"HEVLIB_IMPORTING": {
 			"string": "Importing...",
 			"version_hash": 1891097000
+		},
+		"HEVLIB_CONFIG_DOUBLE_TAP_WEAPONS": {
+			"string": "Double-tap weapons",
+			"version_hash": 2025274351
+		},
+		"HEVLIB_CONFIG_DOUBLE_TAP_WEAPONS_DESC": {
+			"string": "Whether to enable double-tapping for weapons similar to the excavator.",
+			"version_hash": 3383035413
 		}
 	},
 	"de": {

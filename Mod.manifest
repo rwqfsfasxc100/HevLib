@@ -70,6 +70,13 @@ HEVLIB_CONFIG_SECTION_EQUIPMENT={
 "name": "HEVLIB_CONFIG_SORT_SLOT_BY_TYPE",
 "type": "bool"
 },
+"double_tap_weapons": {
+"default": false,
+"description": "HEVLIB_CONFIG_DOUBLE_TAP_WEAPONS_DESC",
+"display_order_position": 7,
+"name": "HEVLIB_CONFIG_DOUBLE_TAP_WEAPONS",
+"type": "bool"
+},
 "extend_divided_storage_multiplier": {
 "default": false,
 "description": "HEVLIB_CONFIG_EXTEND_DIVIDED_STORAGE_MULTIPLIER_TOOLTIP",

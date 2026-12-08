@@ -162,13 +162,16 @@ func _init(e,v,w,cn,cd):
 	complementary = ManifestV2.__check_complementary()
 	dependancies = ManifestV2.__check_dependancies()
 	conflicts = ManifestV2.__check_conflicts()
+	
 	complementary_keys = PoolStringArray(complementary.keys())
 	dependancies_keys = PoolStringArray(dependancies.keys())
 	conflicts_keys = PoolStringArray(conflicts.keys())
 	
 	if FileAccess.__load_precached_mods():
 		return
+	
 	ConfigDriver.__load_configs()
+	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons",self,"HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","double_tap_weapons")
 	ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
 	
 	ManifestV2.__load_modlets()
@@ -198,21 +201,40 @@ func _init(e,v,w,cn,cd):
 	
 	var verstr : String = "%d.%d.%d" % Array(VANILLA_VERSION)
 	
-	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_major"] = VANILLA_VERSION[0]
-	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_minor"] = VANILLA_VERSION[1]
-	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_bugfix"] = VANILLA_VERSION[2]
-	VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]["version_string"] = verstr
+	var VMVD : Dictionary = VANILLA_MOD_ENTRY_DATA["manifest"]["manifest_data"]["version"]
+	VMVD["version_major"] = VANILLA_VERSION[0]
+	VMVD["version_minor"] = VANILLA_VERSION[1]
+	VMVD["version_bugfix"] = VANILLA_VERSION[2]
+	VMVD["version_string"] = verstr
 	
-	VANILLA_MOD_ENTRY_DATA["version_data"]["version_major"] = VANILLA_VERSION[0]
-	VANILLA_MOD_ENTRY_DATA["version_data"]["version_minor"] = VANILLA_VERSION[1]
-	VANILLA_MOD_ENTRY_DATA["version_data"]["version_bugfix"] = VANILLA_VERSION[2]
-	VANILLA_MOD_ENTRY_DATA["version_data"]["full_version_array"] = VANILLA_VERSION
-	VANILLA_MOD_ENTRY_DATA["version_data"]["full_version_string"] = verstr
-	VANILLA_MOD_ENTRY_DATA["version_data"]["legacy_mod_version"] = verstr
+	var VVD : Dictionary = VANILLA_MOD_ENTRY_DATA["version_data"]
+	VVD["version_major"] = VANILLA_VERSION[0]
+	VVD["version_minor"] = VANILLA_VERSION[1]
+	VVD["version_bugfix"] = VANILLA_VERSION[2]
+	VVD["full_version_array"] = VANILLA_VERSION
+	VVD["full_version_string"] = verstr
+	VVD["legacy_mod_version"] = verstr
 	
 	VANILLA_MOD_ENTRY_DATA["master_locale"] = TranslationServer.get_locale()
 	
 	yield(CRoot,"ready")
+	
+#	var netty = SimpleHTTPClient.new()
+##	var netty = NetIO.__get_net_client()
+#	netty.stream = true
+#	netty.request_async("https://github.com/rwqfsfasxc100/IndustriesOfEnceladusRewrite/releases/download/2.11.4/IndustriesOfEnceladusRewrite.zip",{"User-Agent":"Pirulo/1.0 (Godot)"})
+#	var buffer : PoolByteArray = PoolByteArray()
+#	var packets : int = 0
+#	while netty.requesting:
+#		var stream : Array = yield(netty, "response_stream")
+#		var chunk : PoolByteArray = stream[1]
+#		buffer.append_array(chunk)
+#		packets += 1
+#	file.open("user://dump.zip",File.WRITE)
+#	file.store_buffer(buffer)
+#	file.close()
+#	breakpoint
+	
 	CRoot.add_child(self)
 	# Set the logging interval
 	logging_frame_interval = ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","pointer_logging_frame_interval",2)
@@ -7746,6 +7768,8 @@ class _NetIO:
 		signal request_completed(response)
 		signal response_stream(response, chunk)
 		
+		var verbose : bool = true
+		
 		var thread : Thread = Thread.new()
 		var mutex : Mutex = Mutex.new()
 		var request_data : Dictionary = Dictionary()  setget set_request
@@ -7806,7 +7830,8 @@ class _NetIO:
 				establish_connection(url)
 		
 		func start() -> void:
-			thread.start(self, "run_net_thread")
+#			thread.start(self, "run_net_thread", verbose)
+			run_net_thread(verbose)
 		
 		func close() -> void:
 			url.clear()
@@ -7843,14 +7868,16 @@ class _NetIO:
 						break
 			call_deferred("emit_signal", "request_completed", response)
 		
-		func run_net_thread(data = null) -> void:
+		func run_net_thread(is_verbose : bool = false) -> void:
 			var response : Response = Response.new()
 			var error : int = establish_connection(url)
 			if error != OK:
 				response.error = error
+				if is_verbose:
+					printerr("Could not establish connection, exiting thread")
 				handle_response(response)
 				return
-			thread_connection_loop(response)
+			thread_connection_loop(response, is_verbose)
 			
 			if has_connection():
 				call_deferred("close")
@@ -7858,29 +7885,41 @@ class _NetIO:
 		func establish_connection(url : Dictionary) -> int:
 			return http.connect_to_host(url.host, url.port, url.use_ssl, verify_host)
 		
-		func thread_connection_loop(response : Response) -> void:
-			while thread_handle_status(http.get_status(), response):
+		func thread_connection_loop(response : Response, is_verbose : bool) -> void:
+			if is_verbose:
+				print("Running connection loop")
+			while thread_handle_status(http.get_status(), response, is_verbose):
 				if do_reset_response:
 					response = Response.new()
 					do_reset_response = false
 				OS.delay_msec(1)
 		
-		func thread_handle_status(status : int, response : Response) -> bool:
+		func thread_handle_status(status : int, response : Response, is_verbose : bool) -> bool:
 			var resume : bool = true
 			match status:
-				HTTPClient.STATUS_DISCONNECTED,HTTPClient.STATUS_CANT_CONNECT:
+				HTTPClient.STATUS_DISCONNECTED, HTTPClient.STATUS_CANT_CONNECT:
+					if is_verbose:
+						printerr("Connection closed")
 					response.error = ERR_CANT_CONNECT
 					resume = false
 				HTTPClient.STATUS_CANT_RESOLVE:
+					if is_verbose:
+						printerr("Could not resolve")
 					response.error = ERR_CANT_RESOLVE
 					resume = false
 				HTTPClient.STATUS_CONNECTION_ERROR:
+					if is_verbose:
+						printerr("Connection error")
 					response.error = ERR_CONNECTION_ERROR
 					resume = false
 				HTTPClient.STATUS_SSL_HANDSHAKE_ERROR:
+					if is_verbose:
+						printerr("SSL Error")
 					response.error = ERR_SSL_HANDSHAKE_ERROR
 					resume = false
-				HTTPClient.STATUS_CONNECTING,HTTPClient.STATUS_RESOLVING,HTTPClient.STATUS_CONNECTED,HTTPClient.STATUS_REQUESTING,HTTPClient.STATUS_BODY:
+				HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTED, HTTPClient.STATUS_REQUESTING, HTTPClient.STATUS_BODY:
+					if is_verbose:
+						print("Polling connection")
 					http.poll()
 					continue
 				HTTPClient.STATUS_CONNECTED:
@@ -7891,6 +7930,8 @@ class _NetIO:
 					if not next_timeout:
 						next_timeout = OS.get_ticks_msec() + idle_timeout
 					if request_sent:
+						if is_verbose:
+							print("Waiting on response")
 						next_timeout = 0
 						if not response_obtained:
 							response.error = thread_handle_response(response)
@@ -7900,12 +7941,16 @@ class _NetIO:
 							response.error = ERR_CHUNKED_BODY_SIZE_MISMATCH
 							handle_response(response)
 					elif request_data:
+						if is_verbose:
+							print("Performing request")
 						next_timeout = 0
 						http.request_raw(request_data.method,url.path,request_data.headers,request_data.body)
 						request_sent = true
 						has_responded = false
 					resume = not (idle_timeout * next_timeout > 0 and next_timeout <= OS.get_ticks_msec())
 				HTTPClient.STATUS_BODY:
+					if is_verbose:
+						print("Response received")
 					if not response_obtained:
 						response.error = thread_handle_response(response)
 					response.error = handle_response_body(response)
@@ -7931,16 +7976,14 @@ class _NetIO:
 					return ERR_REDIRECT_LIMIT_REACHED
 				
 				var redirect_url : String = response.get_header("Location")
-				if not redirect_url:
-					return OK
-				
-				url = pointers.NetIO.__parse_url(redirect_url)
-				request_data.path = url.path
-				
-				
-				skip_body = true
-				request_sent = false
-				current_redirections += 1
+				if redirect_url:
+					url = pointers.NetIO.__parse_url(redirect_url)
+					request_data.path = url.path
+					
+					
+					skip_body = true
+					request_sent = false
+					current_redirections += 1
 				return OK
 			return response.error
 		
@@ -8853,13 +8896,35 @@ class _Scripting:
 		file.store_string(content)
 		file.close()
 		
+		var double_tap_toggle : String = """
+onready var dbtPointers = ModLoader._savedObjects[0].ConfigDriver
+
+func _ready() -> void:
+	dbtPointers.__subscribe_to_setting_change("dbt_update_double_tap",self,"HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","double_tap_weapons")
+	dbt_update_double_tap(dbtPointers.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","double_tap_weapons",false))
+
+func dbt_update_double_tap(how : bool):
+	var this_cf : Array = cfg.gameplay.doubleTapCommand
+	if how:
+		if not "w" in this_cf:
+			this_cf.append("w")
+	else:
+		this_cf.erase("w")
+	saveToFile()
+"""
+		
 		# Builds the blank Settings extension
 		file.open("user://cache/Variable_Fetch/st.gd",File.WRITE)
-		file.store_string("""extends "res://Settings.gd"
+		file.store_string(("""extends "res://Settings.gd"
+
 var hl_edallowall : bool=false
-func _ready():hl_edallowall=(OS.has_feature("editor")&&ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","unlock_dlc",false))
-func hasDlc(dlc)->bool:return true if (OS.has_feature("editor")&&hl_edallowall) else .hasDlc(dlc)
-""" if (pointers.is_editor and file.file_exists("res://addons/DVTools/dvtools_plugin.gd")) else "extends \"res://Settings.gd\"\n\n")
+
+func _enter_tree() -> void:
+	hl_edallowall = (OS.has_feature("editor") and ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","unlock_dlc",false))
+
+func hasDlc(dlc) -> bool:
+	return true if (OS.has_feature("editor") and hl_edallowall) else .hasDlc(dlc)
+""" + double_tap_toggle) if (pointers.is_editor and file.file_exists("res://addons/DVTools/dvtools_plugin.gd")) else ("extends \"res://Settings.gd\"\n" + double_tap_toggle))
 		file.close()
 	
 	
