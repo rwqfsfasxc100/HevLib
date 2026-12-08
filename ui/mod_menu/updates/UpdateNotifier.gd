@@ -32,7 +32,9 @@
 extends Popup
 
 export (NodePath) var update_menu_path = NodePath("")
-onready var update_menu : Node = get_node(update_menu_path)
+onready var update_menu : Control = get_node(update_menu_path)
+
+var mod_menu : Popup = null
 
 var pointers : HevLibPointers = ModLoader._savedObjects[0]
 var file : File = File.new()
@@ -54,7 +56,8 @@ func check():
 				else:
 					currently_ignored.erase(u)
 		pointers.ConfigDriver.__store_value("ModMenu2","datastore","ignored_updates",currently_ignored)
-		show_menu()
+		if not (is_visible_in_tree() or update_menu.is_visible_in_tree() or (mod_menu and mod_menu.is_visible_in_tree())):
+			show_menu()
 
 func show_menu():
 	yield(pointers,"process_tick")

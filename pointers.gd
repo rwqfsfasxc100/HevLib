@@ -119,7 +119,7 @@ func _init(e,v,w,cn,cd):
 	webtranslate_modmain = w
 	CLASS_DECAST_NAMES.append_array(cn)
 	CLASS_DECAST_REF.merge(cd)
-#	Zip.__recompile_mod_zip("C:\\Users\\ben\\Downloads\\HevLib.zip")
+	
 	l("Initializing pointers")
 	if Threading.require_single_threading:
 		l("2 or fewer logical CPU cores detected, forcing single thread mode.","pointers.Threading")
@@ -298,14 +298,14 @@ func fetch_mod_updates():
 				var modData : Dictionary = ManifestV2.__get_mod_by_id(ID)
 				var current_version : Dictionary = modData["version_data"]
 				var doUpdate : bool = false
-				var newVer : PoolIntArray = PoolIntArray([fetchData["major"],fetchData["minor"],fetchData["bugfix"]])
+				var newVer : PoolIntArray = PoolIntArray([fetchData["major"], fetchData["minor"], fetchData["bugfix"]])
 				var ctr : int = 0
-				if newVer[0] > current_version["version_major"]:doUpdate=true
-				elif newVer[0] < current_version["version_major"]:continue
-				elif newVer[1] > current_version["version_minor"]:doUpdate=true
-				elif newVer[1] < current_version["version_minor"]:continue
-				elif newVer[2] > current_version["version_bugfix"]:doUpdate=true
-				elif newVer[2] < current_version["version_bugfix"]:continue
+				if newVer[0] > current_version["version_major"]: doUpdate = true
+				elif newVer[0] < current_version["version_major"]: continue
+				elif newVer[1] > current_version["version_minor"]: doUpdate = true
+				elif newVer[1] < current_version["version_minor"]: continue
+				elif newVer[2] > current_version["version_bugfix"]: doUpdate = true
+				elif newVer[2] < current_version["version_bugfix"]: continue
 				if doUpdate:
 					needs_updates[ID] = {
 						"name" : fetchData.name,
@@ -323,6 +323,7 @@ func fetch_mod_updates():
 		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
 		file.store_string(var2str(p))
 		file.close()
+		mod_upd_registry = p
 		if libid in pk:
 			var dont : bool = false
 			var curr : Dictionary = ManifestV2.__get_mod_by_id(libid)["version_data"]
@@ -6727,7 +6728,7 @@ class _ManifestV2:
 				for item in keys:
 					if not __mod_exists(item):
 						if item in pmk:
-							items.append(pointers.mod_upd_registry[item]["display"])
+							items.append(pointers.mod_upd_registry[item].get("display",item))
 						else:
 							items.append(item)
 				if items:

@@ -42,18 +42,31 @@ var file : File = File.new()
 var http : HTTPRequest = HTTPRequest.new()
 onready var manager = get_parent().get_parent().get_parent().get_parent().get_parent()
 
+onready var changelog_popup : Popup = $Popups/ChangelogPopup
+onready var ignore_popup : ConfirmationDialog = $Popups/IgnorePopup
+onready var update_popup : ConfirmationDialog = $Popups/UpdatePopup
+onready var wait_popup : Popup = $Popups/WAIT
+
 func _ready():
 	add_child(http)
 	http.connect("request_completed",self,"update_return")
-	$Popups/IgnorePopup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_IGNORE_MOD_UPDATE") % [TranslationServer.translate(mod_name),new_version]
-	$Popups/UpdatePopup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_UPDATE_MOD") % [TranslationServer.translate(mod_name),current_version,new_version]
+	ignore_popup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_IGNORE_MOD_UPDATE") % [TranslationServer.translate(mod_name),new_version]
+	update_popup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_UPDATE_MOD") % [TranslationServer.translate(mod_name),current_version,new_version]
+	var changelog_btn : Button = $Buttons/Changelogs
+	changelog_btn.visible = false
+	var upd_registry : Dictionary = pointers.mod_upd_registry
+	if mod_id in upd_registry.keys():
+		var url : String = upd_registry[mod_id].get("changelog_url","")
+		if url:
+			changelog_popup.changelog_url = url
+			changelog_btn.visible = true
 
 func _Ignore_pressed():
-	$Popups/IgnorePopup.popup_centered()
+	ignore_popup.popup_centered()
 
 
 func _Update_pressed():
-	$Popups/UpdatePopup.popup_centered()
+	update_popup.popup_centered()
 
 var display_wait_popup : bool = true
 
@@ -83,7 +96,7 @@ func _update_confirmed():
 		nod.current_mod = self
 		nod.call_deferred("popup_centered")
 	if display_wait_popup:
-		$Popups/WAIT.popup_centered()
+		wait_popup.popup_centered()
 
 func update_return(result : int, response_code : int,headers : PoolStringArray,body : PoolByteArray):
 	_get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE",0,0,0)
@@ -93,7 +106,7 @@ func update_return(result : int, response_code : int,headers : PoolStringArray,b
 	_downloaded_zip(fp)
 
 func _downloaded_zip(filepath : String):
-	$Popups/WAIT.hide()
+	wait_popup.hide()
 	pointers.needs_updates.erase(mod_id)
 	repos()
 	if filepath:
@@ -107,11 +120,10 @@ func _downloaded_zip(filepath : String):
 
 
 func repos():
-	var mods = get_parent().get_child_count()
-	var pos = get_position_in_parent()
+	var mods : int = get_parent().get_child_count()
 	if mods > 1:
 		get_parent().get_parent().get_parent().get_node("ButtonContainer/UpdateAll/Button").grab_focus()
-	elif mods > 0:
+	elif mods == 1:
 		get_node("Buttons/Update").grab_focus()
 	else:
 		get_parent().get_parent().get_parent().get_parent().get_parent().no_mods_available()
@@ -152,27 +164,27 @@ func _get_github_progress(response:String,percent:float,bytes_downloaded:int,tot
 			var t : float = float(total_bytes)
 			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
 			var t_label : String = "HEVLIB_SIZE_LABEL_BYTES"
-			if c > 1000:
-				c /= 1024
+			if c > 1000.0:
+				c /= 1024.0
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
-				if c > 1000:
-					c /=1024
+				if c > 1000.0:
+					c /= 1024.0
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
-			if t > 1000:
-				t /= 1024
+			if t > 1000.0:
+				t /= 1024.0
 				t_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
-				if t > 1000:
-					t /=1024
+				if t > 1000.0:
+					t /= 1024.0
 					t_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [percent,c,TranslationServer.translate(c_label),t,TranslationServer.translate(t_label)]
 		"HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES":
 			var c : float = float(bytes_downloaded)
 			var c_label : String = "HEVLIB_SIZE_LABEL_BYTES"
-			if c > 1000:
-				c /= 1024
+			if c > 1000.0:
+				c /= 1024.0
 				c_label = "HEVLIB_SIZE_LABEL_KILOBYTES"
-				if c > 1000:
-					c /=1024
+				if c > 1000.0:
+					c /= 1024.0
 					c_label = "HEVLIB_SIZE_LABEL_MEGABYTES"
 			txt = TranslationServer.translate(response) % [c,TranslationServer.translate(c_label)]
 		_:
@@ -188,3 +200,15 @@ func _process(delta):
 			manager.download_status = download_text
 			prev_dt = download_text
 		frameCounter += delta
+
+func _input(event : InputEvent) -> void:
+	if event.is_action("ui_cancel"):
+		if wait_popup.is_visible_in_tree():
+			get_tree().set_input_as_handled()
+		elif changelog_popup.is_visible_in_tree():
+			if not changelog_popup.awaiting_download:
+				changelog_popup.cancel()
+			get_tree().set_input_as_handled()
+
+func _on_Changelogs_pressed() -> void:
+	changelog_popup.show_menu()

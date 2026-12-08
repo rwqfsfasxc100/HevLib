@@ -89,6 +89,7 @@ func _ready():
 		
 		var updNotifier : Popup = load("res://HevLib/ui/mod_menu/updates/UpdateNotifier.tscn").instance()
 		updNotifier.update_menu_path = NodePath("../../UpdatesMenu")
+		updNotifier.mod_menu = mm2
 		popups.add_child(updNotifier)
 	else:
 		var popups : CenterContainer = $NoMargins/Popups
