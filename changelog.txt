@@ -30,7 +30,7 @@
 6=* `FileAccess`.`__precache_mod_file` now yields
 6.1=* This is to take into account any zip compiling being performed.
 6.2=* The following code blurb can be used to easily check: `if state is GDScriptFunctionState:  yield(state,"completed")`
-6.3=* It is recommended that anyone looking to use this for adding or updating mods should have this change taken into account if calling ut needs to finish before performing similar operations.
+6.3=* It is recommended that anyone looking to use this for adding or updating mods should have this change taken into account if calling it needs to finish before performing similar operations.
 7=* Updated Tokenizer
 7.1=* Added `compile_bytecode` boolean parameter to `__decast_source`. If set, would instead output bytecode rather than source. Defaults to `false`
 7.2=* `__decast_source` now outputs a UTF-8 formatted PoolByteArray rather than raw source when not compiling to bytecode.
