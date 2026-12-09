@@ -219,22 +219,6 @@ func _init(e,v,w,cn,cd):
 	
 	yield(CRoot,"ready")
 	
-#	var netty = SimpleHTTPClient.new()
-##	var netty = NetIO.__get_net_client()
-#	netty.stream = true
-#	netty.request_async("https://github.com/rwqfsfasxc100/IndustriesOfEnceladusRewrite/releases/download/2.11.4/IndustriesOfEnceladusRewrite.zip",{"User-Agent":"Pirulo/1.0 (Godot)"})
-#	var buffer : PoolByteArray = PoolByteArray()
-#	var packets : int = 0
-#	while netty.requesting:
-#		var stream : Array = yield(netty, "response_stream")
-#		var chunk : PoolByteArray = stream[1]
-#		buffer.append_array(chunk)
-#		packets += 1
-#	file.open("user://dump.zip",File.WRITE)
-#	file.store_buffer(buffer)
-#	file.close()
-#	breakpoint
-	
 	CRoot.add_child(self)
 	# Set the logging interval
 	logging_frame_interval = ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","pointer_logging_frame_interval",2)
@@ -7622,6 +7606,24 @@ class _NetIO:
 			"use_ssl" : use_ssl
 		}
 	
+	static func __resolve_url(base : Dictionary, location : String) -> Dictionary:
+		location = location.get_slice("#",0)
+		if location.begins_with("http://") or location.begins_with("https://"):
+			return __parse_url(location)
+		if location.begins_with("//"):
+			return __parse_url(("https:" if base.use_ssl else "http:") + location)
+		
+		var result : Dictionary = base.duplicate()
+		var base_path : String = base.path.get_slice("?",0)
+		
+		if location.begins_with("/"):
+			result.path = location
+		elif location.begins_with("?"):
+			result.path = base_path + location
+		elif not location.empty():
+			result.path = base_path.substr(0, base_path.rfind("/") + 1) + location
+		return result
+	
 	func __request_async(url : String, headers : Dictionary = Dictionary(), validate_ssl : bool = true, method : int = HTTPClient.METHOD_GET, body : PoolByteArray = PoolByteArray()) -> Response:
 		var state = find_client()
 		var client : NetClient = yield(state, "completed") if state is GDScriptFunctionState else state
@@ -7768,8 +7770,6 @@ class _NetIO:
 		signal request_completed(response)
 		signal response_stream(response, chunk)
 		
-		var verbose : bool = true
-		
 		var thread : Thread = Thread.new()
 		var mutex : Mutex = Mutex.new()
 		var request_data : Dictionary = Dictionary()  setget set_request
@@ -7826,12 +7826,11 @@ class _NetIO:
 			url = new_url
 			mutex.unlock()
 			
-			if connected and reconnect:
+			if has_connection() and reconnect:
 				establish_connection(url)
 		
 		func start() -> void:
-#			thread.start(self, "run_net_thread", verbose)
-			run_net_thread(verbose)
+			thread.start(self, "run_net_thread")
 		
 		func close() -> void:
 			url.clear()
@@ -7868,16 +7867,14 @@ class _NetIO:
 						break
 			call_deferred("emit_signal", "request_completed", response)
 		
-		func run_net_thread(is_verbose : bool = false) -> void:
+		func run_net_thread(data = null) -> void:
 			var response : Response = Response.new()
 			var error : int = establish_connection(url)
 			if error != OK:
 				response.error = error
-				if is_verbose:
-					printerr("Could not establish connection, exiting thread")
 				handle_response(response)
 				return
-			thread_connection_loop(response, is_verbose)
+			thread_connection_loop(response)
 			
 			if has_connection():
 				call_deferred("close")
@@ -7885,41 +7882,29 @@ class _NetIO:
 		func establish_connection(url : Dictionary) -> int:
 			return http.connect_to_host(url.host, url.port, url.use_ssl, verify_host)
 		
-		func thread_connection_loop(response : Response, is_verbose : bool) -> void:
-			if is_verbose:
-				print("Running connection loop")
-			while thread_handle_status(http.get_status(), response, is_verbose):
+		func thread_connection_loop(response : Response) -> void:
+			while thread_handle_status(http.get_status(), response):
 				if do_reset_response:
 					response = Response.new()
 					do_reset_response = false
 				OS.delay_msec(1)
 		
-		func thread_handle_status(status : int, response : Response, is_verbose : bool) -> bool:
+		func thread_handle_status(status : int, response : Response) -> bool:
 			var resume : bool = true
 			match status:
 				HTTPClient.STATUS_DISCONNECTED, HTTPClient.STATUS_CANT_CONNECT:
-					if is_verbose:
-						printerr("Connection closed")
 					response.error = ERR_CANT_CONNECT
 					resume = false
 				HTTPClient.STATUS_CANT_RESOLVE:
-					if is_verbose:
-						printerr("Could not resolve")
 					response.error = ERR_CANT_RESOLVE
 					resume = false
 				HTTPClient.STATUS_CONNECTION_ERROR:
-					if is_verbose:
-						printerr("Connection error")
 					response.error = ERR_CONNECTION_ERROR
 					resume = false
 				HTTPClient.STATUS_SSL_HANDSHAKE_ERROR:
-					if is_verbose:
-						printerr("SSL Error")
 					response.error = ERR_SSL_HANDSHAKE_ERROR
 					resume = false
 				HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTED, HTTPClient.STATUS_REQUESTING, HTTPClient.STATUS_BODY:
-					if is_verbose:
-						print("Polling connection")
 					http.poll()
 					continue
 				HTTPClient.STATUS_CONNECTED:
@@ -7930,27 +7915,24 @@ class _NetIO:
 					if not next_timeout:
 						next_timeout = OS.get_ticks_msec() + idle_timeout
 					if request_sent:
-						if is_verbose:
-							print("Waiting on response")
 						next_timeout = 0
 						if not response_obtained:
 							response.error = thread_handle_response(response)
-						if http.get_response_body_length() < 0:
-							handle_response(response)
-						else:
-							response.error = ERR_CHUNKED_BODY_SIZE_MISMATCH
-							handle_response(response)
+						
+						if request_sent:
+							if http.get_response_body_length() < 0:
+								handle_response(response)
+							else:
+								response.error = ERR_CHUNKED_BODY_SIZE_MISMATCH
+								handle_response(response)
+					
 					elif request_data:
-						if is_verbose:
-							print("Performing request")
 						next_timeout = 0
 						http.request_raw(request_data.method,url.path,request_data.headers,request_data.body)
 						request_sent = true
 						has_responded = false
 					resume = not (idle_timeout * next_timeout > 0 and next_timeout <= OS.get_ticks_msec())
 				HTTPClient.STATUS_BODY:
-					if is_verbose:
-						print("Response received")
 					if not response_obtained:
 						response.error = thread_handle_response(response)
 					response.error = handle_response_body(response)
@@ -7969,22 +7951,45 @@ class _NetIO:
 			response.headers = http.get_response_headers_as_dictionary()
 			
 			var rc : int = response.code
-			if rc == HTTPClient.RESPONSE_MOVED_PERMANENTLY or rc == HTTPClient.RESPONSE_FOUND:
+			if rc in PoolIntArray([HTTPClient.RESPONSE_MOVED_PERMANENTLY, HTTPClient.RESPONSE_FOUND, HTTPClient.RESPONSE_SEE_OTHER, HTTPClient.RESPONSE_TEMPORARY_REDIRECT, HTTPClient.RESPONSE_PERMANENT_REDIRECT]):
 				if max_redirects > -1 and current_redirections >= max_redirects:
 					skip_body = true
 					handle_response(response)
 					return ERR_REDIRECT_LIMIT_REACHED
 				
 				var redirect_url : String = response.get_header("Location")
+				var error : int = OK 
 				if redirect_url:
-					url = pointers.NetIO.__parse_url(redirect_url)
+					if response.code == HTTPClient.RESPONSE_SEE_OTHER and request_data.method != HTTPClient.METHOD_HEAD:
+						request_data.method = HTTPClient.METHOD_GET
+						request_data.body = PoolByteArray()
+						
+						var body_headers : Array = [
+							"content-type", "content-length", "content-encoding",
+							"content-language", "content-location", "transfer-encoding",
+							"expect",
+						]
+						var kept : PoolStringArray = PoolStringArray()
+						for header in request_data.headers:
+							var header_name: String = header.get_slice(":",0).strip_edges().to_lower()
+							if not header_name in body_headers:
+								kept.append(header)
+						request_data.headers = kept
+					url = pointers.NetIO.__resolve_url(url, redirect_url)
 					request_data.path = url.path
 					
+					http.close()
+					error = establish_connection(url)
 					
 					skip_body = true
 					request_sent = false
-					current_redirections += 1
-				return OK
+					response_obtained = false
+					
+					if error == OK:
+						current_redirections += 1
+					else:
+						handle_response(response)
+				return error
 			return response.error
 		
 		func handle_response_body(response : Response) -> int:
@@ -8033,10 +8038,18 @@ class _NetIO:
 			return error == OK and code >= HTTPClient.RESPONSE_OK and code < 298
 		
 		func has_header(item : String) -> bool:
-			return item in headers
+			item = item.to_lower()
+			for header in headers:
+				if item == header.to_lower():
+					return true
+			return false
 		
 		func get_header(item : String) -> String:
-			return headers.get(item, "")
+			item = item.to_lower()
+			for header in headers:
+				if item == header.to_lower():
+					return headers[header]
+			return ""
 		
 		func append_chunk(chunk : PoolByteArray) -> void:
 			body.append_array(chunk)

@@ -1,3 +1,12 @@
+[1.18.16]
+
+1=* Added `Double-tap weapons` to the Equipment tab of HevLib's config
+1.1=* Directly toggles the Vanilla hack to use the `"w"` entry in `gameplay/doubleTapCommand` in the game's config file.
+1.2=* Due to limitations, this will remove it if it already existed within the config.
+2=* Fixed NetIO redirect code.
+3=* Added `NetIO`.`__resolve_url`
+3.1=* This normalizes a url dictionary for handling redirects.
+
 [1.18.15]
 
 1=* Added changelog button to the updates menu.
