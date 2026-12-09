@@ -923,7 +923,7 @@ class _Achievements:
 		if not stat:
 			if achievementID in ANNOYING_AS_FUCK_ACHIEVEMENTS.keys():
 				limit = float(ANNOYING_AS_FUCK_ACHIEVEMENTS[achievementID])
-				match achievementID.split("_")[0]:
+				match achievementID.get_slice("_",0):
 					"DIVER":
 						stat = "maxDepth"
 					"LEAF":
@@ -1575,7 +1575,7 @@ class _ConfigDriver:
 			if zip:
 				return zip.get_file()
 			else:
-				return MDM.split("/",false)[1]
+				return MDM.get_slice("/",2)
 		return ""
 	
 	static func __load_inputs_from_string_array(key : String, strings : Array):
@@ -1583,7 +1583,7 @@ class _ConfigDriver:
 		for i in strings:
 			if i.begins_with("Mouse "):
 				var event : InputEventMouseButton = InputEventMouseButton.new()
-				event.button_index = int(i.split("Mouse ")[1])
+				event.button_index = int(i.get_slice("Mouse ",1))
 				if not InputMap.action_has_event(key,event):
 					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
 					InputMap.action_add_event(key, event)
@@ -1591,7 +1591,7 @@ class _ConfigDriver:
 					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 			if i.begins_with("JoyButton "):
 				var event : InputEventJoypadButton = InputEventJoypadButton.new()
-				event.button_index = int(i.split("JoyButton ")[1])
+				event.button_index = int(i.get_slice("JoyButton ",1))
 				if not InputMap.action_has_event(key,event):
 					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
 					InputMap.action_add_event(key, event)
@@ -1599,8 +1599,9 @@ class _ConfigDriver:
 					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 			if i.begins_with("JoyAxis "):
 				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
-				event.axis = abs(int(i.split("JoyAxis ")[1]))
-				if i.split("JoyAxis ")[1].begins_with("-"):
+				var axis_str : String = i.get_slice("JoyAxis ",1)
+				event.axis = abs(int(axis_str))
+				if axis_str.begins_with("-"):
 					event.axis_value = -1.0
 				else:
 					event.axis_value = 1.0
@@ -8131,7 +8132,7 @@ class _NodeAccess:
 	static func strip_node(in_node, arr):
 		var paths : PoolStringArray = PoolStringArray()
 		for m in arr:
-			if m.get_path().split(in_node.get_path())[1]:
+			if m.get_path().get_slice(in_node.get_path(),1):
 				paths.append(m)
 		return paths
 	
@@ -8142,7 +8143,7 @@ class _NodeAccess:
 			paths.append(m.get_path())
 		if relative:
 			for i in paths.size():
-				paths[i] = paths[i].split(parentPath)[1].lstrip("/")
+				paths[i] = paths[i].get_slice(parentPath,1).lstrip("/")
 		return paths
 	
 	static func __claim_child_ownership(node : Node):
@@ -8744,7 +8745,7 @@ class _SafeMode:
 				offendingFileCount += 1
 				if crash:
 					safeCheckTriggered = true
-			elif not safeCheckTriggered and file_path.get_extension() == "gd" and not pointers.DriverManagement.__is_driver_file(file_path) and file_path.split("/",false)[1] != pointers.resource_path.split("/",false)[1]:
+			elif not safeCheckTriggered and file_path.get_extension() == "gd" and not pointers.DriverManagement.__is_driver_file(file_path) and file_path.get_slice("/",2) != "HevLib":
 				var file : File = File.new()
 				file.open(file_path,File.READ)
 				var st : String = file.get_as_text(true)
@@ -9435,7 +9436,7 @@ class _Translations:
 		var pointers : HevLibPointers = non_static["pointers"]
 		var file : File = File.new()
 		var fileName : String = path.get_file()
-		pointers.l("Adding translations from [%s] in [%s]" % [fileName, path.split(fileName)[0]],log_header)
+		pointers.l("Adding translations from [%s] in [%s]" % [fileName, path.get_slice(fileName,0)],log_header)
 		file.open(path, File.READ)
 		var translations : Array = Array()
 		var translationCount : int = 0
