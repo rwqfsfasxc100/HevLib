@@ -171,8 +171,8 @@ func _init(e,v,w,cn,cd):
 		return
 	
 	ConfigDriver.__load_configs()
-	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons",self,"HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","double_tap_weapons")
-	ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
+	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons", self, "HevLib", "HEVLIB_CONFIG_SECTION_EQUIPMENT", "double_tap_weapons")
+	ConfigDriver.__store_value("HevLib", "HEVLIB_CONFIG_SECTION_EVENTS", "disabled_events", Array())
 	
 	ManifestV2.__load_modlets()
 	
