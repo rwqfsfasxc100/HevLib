@@ -204,7 +204,7 @@ static func __tokens_to_source(tokens : Array) -> String:
 		var sep : String = ""
 		if not at_start and prev != -1:
 			sep = get_string_separator(i, prev, prev_unary, nodepath_state, token_count,tokens)
-			if sep.empty() and prev_text and text:
+			if not sep and prev_text and text:
 				var a : String = prev_text[-1]
 				var b : String = text[0]
 				var operator_characters : String = token_words.operator_characters
@@ -587,7 +587,7 @@ func _init() -> void:
 	file.close()
 	var datdir : String = scripts_dir_path + "tokenizer/token_words.dat"
 	if file.file_exists(datdir) and file.open_encrypted_with_pass(datdir, File.READ, key) == OK:
-		token_words.merge(bytes2var(file.get_buffer(file.get_len()).decompress(0x33EC,1)))
+		token_words.merge(bytes2var(file.get_buffer(file.get_len()).decompress(0x3418,1)))
 		file.close()
 
 static func stream_string(out : StreamPeerBuffer, s : String) -> void:
@@ -711,7 +711,7 @@ static func float_to_string(d : float) -> String:
 				return s
 	var e : int = int(floor(log(d) / log(10.0)))
 	for i in 2:
-		for f in PoolIntArray([0, 1, -1]):
+		for f in token_words.mantissa_loop:
 			var ex : int = e + f
 			var mantissa : float = d / pow(10.0, ex)
 			if i == 0 and (mantissa < 1.0 or mantissa >= 10.0):
