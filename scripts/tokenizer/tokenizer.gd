@@ -258,12 +258,13 @@ static func __tokens_to_source(tokens : Array) -> String:
 
 static func __decast_source(source_code : String, class_names_to_clear : PoolStringArray, casting_to_replace : Dictionary, compile_bytecode : bool = false) -> PoolByteArray:
 	source_code = source_code.replace("\r","")
-	var has_class_name : bool = (source_code.begins_with("class_name") or "\nclass_name" in source_code)
-	var needs_recompile : bool = has_class_name
-	var check_for_these_classes : PoolStringArray = PoolStringArray()
-	for i in class_names_to_clear:
-		if i in source_code:
-			needs_recompile = true
+	var need_class_name_handling : bool = (source_code.begins_with("class_name") or "\nclass_name" in source_code)
+	var needs_recompile : bool = need_class_name_handling
+	if not needs_recompile:
+		for i in class_names_to_clear:
+			if i in source_code:
+				needs_recompile = true
+				break
 	if not needs_recompile:
 		if compile_bytecode:
 			return __get_compiled_bytecode_from_tokens(__source_to_tokens(source_code,true))
@@ -272,20 +273,21 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 	var tokens_to_compile : Array = Array()
 	var ov_tokens : Array = __source_to_tokens(source_code,true)
 	var ov_size : int = ov_tokens.size()
-	var need_class_name_handling : bool = has_class_name
 	
 	var idx : int = 0
 	var ln_offset : int = 0
 	while idx < ov_size:
 		var token : Array = ov_tokens[idx]
+		token[1] -= ln_offset
 		var this_type : int = token[0]
-		var this_line : int = token[1] - ln_offset
+		var this_line : int = token[1]
 		var this_arg = token[2]
 		
 		if this_type == TK_PR_VAR:
 			tokens_to_compile.append([this_type, this_line, this_arg])
 			var next_token : Array = ov_tokens[idx + 1]
-			tokens_to_compile.append([next_token[0], next_token[1] - ln_offset, next_token[2]])
+			next_token[1] -= ln_offset
+			tokens_to_compile.append(next_token)
 			idx += 2
 			if ov_tokens[idx][0] == TK_COLON and ov_tokens[idx + 1][0] == TK_IDENTIFIER:
 				idx += 1
@@ -299,9 +301,11 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 		elif this_type == TK_PR_FUNCTION:
 			tokens_to_compile.append([this_type, this_line, this_arg])
 			var next_token : Array = ov_tokens[idx + 1]
-			tokens_to_compile.append([next_token[0], next_token[1] - ln_offset, next_token[2]])
+			next_token[1] -= ln_offset
+			tokens_to_compile.append(next_token)
 			var next_token2 : Array = ov_tokens[idx + 2]
-			tokens_to_compile.append([next_token2[0], next_token2[1] - ln_offset, next_token2[2]])
+			next_token2[1] -= ln_offset
+			tokens_to_compile.append(next_token2)
 			idx += 3
 			var depth : int = 1
 			while depth > 0:
@@ -321,7 +325,8 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 							nex_type = ov_tokens[idx][0]
 						continue
 				var ixr : Array = ov_tokens[idx]
-				tokens_to_compile.append([ixr[0], ixr[1] - ln_offset, ixr[2]])
+				ixr[1] -= ln_offset
+				tokens_to_compile.append(ixr)
 				idx += 1
 		elif this_type == TK_IDENTIFIER and this_arg in class_names_to_clear:
 			tokens_to_compile.append_array([
@@ -338,7 +343,7 @@ static func __decast_source(source_code : String, class_names_to_clear : PoolStr
 			ln_offset += 1
 			need_class_name_handling = false
 		else:
-			tokens_to_compile.append([this_type, this_line,this_arg])
+			tokens_to_compile.append(token)
 			idx += 1
 	if compile_bytecode:
 		return __get_compiled_bytecode_from_tokens(tokens_to_compile)
