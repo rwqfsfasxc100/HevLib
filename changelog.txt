@@ -6,6 +6,9 @@
 2=* Fixed NetIO redirect code.
 3=* Added `NetIO`.`__resolve_url`
 3.1=* This normalizes a url dictionary for handling redirects.
+4=* `power` property of `MODIFY_INTERNALS.gd`'s `display_system` dictionary is now only handled as a float.
+4.1=* This completely removes the integer-based percentage handling, which was non-functional to begin with and now no longer checks for it.
+5=* Heavily improved processing of nodes being added to the ship
 
 [1.18.15]
 

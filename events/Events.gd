@@ -56,7 +56,10 @@ func _on_SpawnNow_pressed():
 	if ev == "none" or ev == "":
 		ev = justEvents[randi() % justEvents.size()]
 		Debug.l("EventDriver: random event, selecting %s" % ev)
-	var params:Dictionary = Dictionary()
+	var params:Dictionary = {
+#		"oddity_spawn_radius_min":6000,
+#		"oddity_spawn_radius_max":12000,
+	}
 	if use_legacy:
 		params["legacy"] = true
 	if use_inject:

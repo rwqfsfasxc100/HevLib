@@ -1978,7 +1978,7 @@ class _DataFormat:
 		var compare_bugfix : int = compare[2]
 		return __compare_versions(primary_major,primary_minor,primary_bugfix, compare_major, compare_minor, compare_bugfix,invert)
 	
-	static func __sift_ship_config(dictionary : Dictionary,search_keys : Array,cfgs_to_ignore : Array,return_only_system_names : bool = false,parent : String = "") -> Array:
+	static func __sift_ship_config(dictionary : Dictionary,search_keys : PoolStringArray,cfgs_to_ignore : PoolStringArray,return_only_system_names : bool = false,parent : String = "") -> Array:
 		for i in cfgs_to_ignore:
 			dictionary.erase(i)
 		var arr : Array = Array()
@@ -1995,7 +1995,7 @@ class _DataFormat:
 					else:
 						arr.append(prefab + key + splitter + kdata)
 			elif kdata is Dictionary:
-				arr.append_array(__sift_ship_config(kdata,search_keys,Array(),return_only_system_names,prefab + key))
+				arr.append_array(__sift_ship_config(kdata,search_keys,PoolStringArray(),return_only_system_names,prefab + key))
 		return arr
 	
 	static func __get_script_constant_map_without_load(script_path : String) -> Dictionary:
@@ -2882,7 +2882,7 @@ class _Equipment:
 	var ship_thruster_colors : Dictionary = Dictionary()
 	var modify_ship_numerics : Dictionary = Dictionary()
 	var namer_store : Dictionary = {"crew" : Array(),"ships" : Array(),"remove_crew" : Array(),"remove_ships" : Array()}
-	var processed_storage_systems : Array = Array()
+	var processed_storage_systems : PoolStringArray = PoolStringArray()
 	var drone_delivery_speed : Dictionary = Dictionary()
 	var event_driver_event_entries : Array = Array()
 	var rpc_second_state_store : Dictionary = {"ring" : Array(),"enceladus_prime" : Array(),"title_screen" : Array()}
@@ -3180,11 +3180,11 @@ class _Equipment:
 										"display_system":
 											var val : Dictionary = item["display_system"]
 											ls["display_system"] = {
-												"name":val.get("name",""),
-												"can_display_multiple":val.get("can_display_multiple",false),
-												"power":val.get("power",0.0),
-												"status":val.get("status",100.0),
-												"affect_inspection":val.get("affect_inspection",false)
+												"name": val.get("name",""),
+												"can_display_multiple": val.get("can_display_multiple",false),
+												"power": val.get("power",0.0),
+												"status": val.get("status",100.0),
+												"affect_inspection": val.get("affect_inspection",false)
 											}
 								if "storage_multi_upper" in item or "storage_multi_lower" in item:
 									ls["storage_multi"] = float(item.get("storage_multi_upper", 1.0)) / float(item.get("storage_multi_lower", 1.0))
@@ -3707,17 +3707,15 @@ class _Equipment:
 		
 		var concat : String = """[gd_scene load_steps=6 format=2]
 
-[ext_resource path=\"res://enceladus/Upgrades.tscn\" type=\"PackedScene\" id=1]
-[ext_resource path=\"res://HevLib/scenes/equipment/hardpoints/WeaponSlotUpgradeTemplate.tscn\" type=\"PackedScene\" id=2]
-[ext_resource path=\"res://enceladus/SystemShipUpgradeUI.tscn\" type=\"PackedScene\" id=3]
-[ext_resource path=\"res://HevLib/scenes/equipment/Upgrades.gd\" type=\"Script\" id=4]
-[ext_resource path=\"res://HevLib/scenes/equipment/EquipmentManager.gd\" type=\"Script\" id=5]
+[ext_resource path="res://enceladus/Upgrades.tscn" type="PackedScene" id=1]
+[ext_resource path="res://HevLib/scenes/equipment/hardpoints/WeaponSlotUpgradeTemplate.tscn" type="PackedScene" id=2]
+[ext_resource path="res://enceladus/SystemShipUpgradeUI.tscn" type="PackedScene" id=3]
+[ext_resource path="res://HevLib/scenes/equipment/EquipmentManager.gd" type="Script" id=4]
 
-[node name=\"Upgrades\" instance=ExtResource( 1 )]
-script = ExtResource( 4 )
+[node name="Upgrades" instance=ExtResource( 1 )]
 
-[node name=\"Items\" parent=\"VB/MarginContainer/ScrollContainer/MarginContainer\" index=\"0\"]
-script = ExtResource( 5 )"""
+[node name="Items" parent="VB/MarginContainer/ScrollContainer/MarginContainer\" index="0"]
+script = ExtResource( 4 )"""
 		
 		for ref in slots_format:
 			concat += "\n\n" + ref

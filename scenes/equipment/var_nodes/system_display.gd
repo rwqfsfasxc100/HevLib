@@ -31,26 +31,21 @@
 
 extends Node2D
 
-export  var systemName = "SYSTEM_HEVLIB_INTERNALS_NODE"
-export  var slot = ""
-export  var slotName = ""
+export (String) var systemName = "SYSTEM_HEVLIB_INTERNALS_NODE"
+export (String) var slot = ""
+export (String) var slotName = ""
 export (int) var mass = 0
 
-export var power = 0.0
-export var status = 100.0
+export (float) var power = 0.0
+export (float) var status = 100.0
 
-export var affect_inspection = false
-export var inspection = false
+export (bool) var affect_inspection = false
+export (bool) var inspection = false
 
 func getStatus():
 	return clamp(status,0.0,100.0)
 func getPower():
-	var value:float = 0.0
-	if power is int:
-		value = power / 100.0
-	elif power is float:
-		value = power
-	return value
+	return power
 func _ready():
 	inspection = affect_inspection
 

@@ -35,7 +35,7 @@ export (String) var config_id = ""
 export (String) var config_section = ""
 export (String) var config_setting = ""
 export (bool) var invert_config = false
-onready var ssuuPointers:HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
+onready var ssuuPointers : HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
 var hl_eqdrssui_uinit : bool = false
 func _ready():
 	if hl_eqdrssui_uinit:

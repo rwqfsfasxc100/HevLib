@@ -49,7 +49,7 @@ export (String) var storyFlag = ""
 export (int) var storyFlagMin = - 1
 export (int) var storyFlagMax = - 1
 
-onready var pointers:HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
+onready var pointers : HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
 var cv = null
 var hl_eqdrupggrp_uinit : bool = false
 func _ready():
@@ -64,16 +64,16 @@ func hl_ug_recheck_this_visibility():
 
 func reexamine():
 	.reexamine()
-	if storyFlag and storyFlag != "":
-		var story:int = CurrentGame.getStory(storyFlag)
+	if storyFlag:
+		var story : int = CurrentGame.getStory(storyFlag)
 		if storyFlagMax != - 1 and story > storyFlagMax:
 			visible = false
 			return
 		if storyFlagMin != - 1 and story < storyFlagMin:
 			visible = false
 			return
-	var ship:Node = CurrentGame.getPlayerShip()
-	var shipname:String = ship.shipName
+	var ship : RigidBody2D = CurrentGame.getPlayerShip()
+	var shipname : String = ship.shipName
 	if limit_ships and not (shipname in limit_ships):
 		visible = false
 		return

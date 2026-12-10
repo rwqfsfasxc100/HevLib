@@ -31,66 +31,67 @@
 
 extends Popup
 
-var first_time:bool = true
+var first_time : bool = true
 
-var save_slot_file:String = "user://savegame.dv"
+var save_slot_file : String = "user://savegame.dv"
 
-var delete_color:Color = Color(1,1,1,1)
+var delete_color : Color = Color.white
 
-var slot_available:bool = true
+var slot_available : bool = true
 
 var sender
 
-var display_text:String = "TEMPLATE"
+var display_text : String = "TEMPLATE"
 
-var index:int = 0
+var index : int = 0
 
-var registered_text:String = "TEMPLATE"
+var registered_text : String = "TEMPLATE"
 
 onready var popup_container = get_parent().get_parent()
 
-func _process(delta):
-	var screen:Vector2 = get_viewport().size
-	var size:Vector2 = $NoMargins.rect_size
-	var pos:Vector2 = Vector2((screen.x - size.x)/2,(screen.y - size.y)/2)
+func _draw() -> void:
+	var screen : Vector2 = get_viewport().size
+	var size : Vector2 = $NoMargins.rect_size
+	var pos : Vector2 = Vector2((screen.x - size.x) / 2,(screen.y - size.y) / 2)
 	$NoMargins.rect_position = pos - self.rect_position
-	
 
 func cancel():
 	hide()
 
-var enable_on_save_buttons:Array = []
+var enable_on_save_buttons : Array = Array()
 
-var connections:Dictionary = {
-	"POPUP_ROOT":[],
-	"SAVE_BUTTON":[],
-	"ADDITIONAL":[],
-	"GENERIC":[]
+var connections : Dictionary = {
+	"POPUP_ROOT":Array(),
+	"SAVE_BUTTON":Array(),
+	"ADDITIONAL":Array(),
+	"GENERIC":Array()
 }
 
-var tt_label:PackedScene = load("res://menu/sfx/PlaySoundsOnTheseButtons.tscn")
+var tt_label : PackedScene = load("res://menu/sfx/PlaySoundsOnTheseButtons.tscn")
+
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func create():
-	var buttons:Array = [{
+	var buttons : Array = [{
 		"display_name":"CONFIRM_OVERRIDE_GAME",
 		"popup_path":null,
 		"popup_override":"POPUP_ROOT", # "POPUP_ROOT" for menu root node, "SAVE_BUTTON" for obv save button
 		"connect_method":"_on_DELETE_SAVE_pressed",
 		"enable_on_save":true,
 	}]
-	var pointers:HevLibPointers = ModLoader._savedObjects[0]
+	
 	buttons.append_array(pointers.Equipment.save_button_cache)
 	for button in buttons:
-		var popup_path = button.get("popup_path","")
-		var BUTTON:Button = Button.new()
-		var displayname:String = button.get("display_name","MISSING_BUTTON_NAME")
-		var tooltip:String = button.get("tooltip","")
+		var popup_path : String = button.get("popup_path","")
+		var BUTTON : Button = Button.new()
+		var displayname : String = button.get("display_name","MISSING_BUTTON_NAME")
+		var tooltip : String = button.get("tooltip","")
 		BUTTON.name = displayname
 		BUTTON.text = displayname
 		if tooltip:
 			BUTTON.hint_tooltip = tooltip
 			BUTTON.add_child(tt_label.instance())
-		var method:String = button.get("connect_method","_on_save_option_button_pressed")
+		var method : String = button.get("connect_method","_on_save_option_button_pressed")
 		if not popup_path:
 			match button.get("popup_override"):
 				"POPUP_ROOT":
@@ -116,14 +117,15 @@ func create():
 		BUTTON.connect("pressed",self,"cancel")
 		get_node("NoMargins/CenterContainer/TabHintContainer/TabsWithGamepadControl/HEVLIB_SAVE_OPTIONS/MarginContainer/MarginContainer/ScrollContainer/VBoxContainer").add_child(BUTTON)
 
+const alphabet = PoolStringArray(["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","1","2","3","4","5","6","7","8","9","10"])
+
 func _about_to_show():
 	if first_time:
 		create()
 		first_time = false
 	else:
 		reconnect()
-	var alphabet = PoolStringArray(["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","1","2","3","4","5","6","7","8","9","10"])
-	registered_text = TranslationServer.translate(display_text) + " - " + TranslationServer.translate("HEVLIB_SLOT") + " " + alphabet[float(index)/2]
+	registered_text = TranslationServer.translate(display_text) + " - " + TranslationServer.translate("HEVLIB_SLOT") + " " + alphabet[float(index) / 2]
 	$NoMargins/CenterContainer/TabHintContainer/TabsWithGamepadControl.get_child(0).name = registered_text
 	var button_container = get_node("NoMargins/CenterContainer/TabHintContainer/TabsWithGamepadControl/" + registered_text + "/MarginContainer/MarginContainer/ScrollContainer/VBoxContainer")
 	for button in enable_on_save_buttons:

@@ -32,8 +32,8 @@
 extends "res://menu/CurrentlyPlaying.gd"
 
 var hl_currhider_uinit : bool = false
-var is_ready:bool = false
-var pointers:HevLibPointers
+var is_ready : bool = false
+var pointers : HevLibPointers
 func _enter_tree() -> void:
 	pointers = ModLoader._savedObjects[0]
 
@@ -42,10 +42,10 @@ func _ready():
 		pointers.log_double_load_error(get_script().resource_path)
 	hl_currhider_uinit = true
 	is_ready = true
-func _process(delta:float):
+func _process(delta : float):
 	if is_ready:
-		var groups:Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
-		var mod_menu:Node
+		var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
+		var mod_menu : Node
 		if groups:
 			mod_menu = groups[0]
 		if not mod_menu:
@@ -55,8 +55,8 @@ func _process(delta:float):
 		set_process(false)
 
 func display():
-	var groups:Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
-	var mod_menu:Node
+	var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
+	var mod_menu : Node
 	if groups:
 		mod_menu = groups[0]
 	if not mod_menu:

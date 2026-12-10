@@ -31,27 +31,27 @@
 
 extends "res://SaveSlotButton.gd"
 
-onready var popup_path:MarginContainer = get_node_or_null(NodePath("../../../../../NoMargins"))
+onready var popup_path : MarginContainer = get_node_or_null(NodePath("../../../../../NoMargins"))
 
-onready var menu_path:Popup = load("res://HevLib/scenes/better_title_screen/SaveSettings.tscn").instance()
+onready var menu_path : Popup = load("res://HevLib/scenes/better_title_screen/SaveSettings.tscn").instance()
 
-onready var delete_path:ConfirmationDialog = popup_path.get_node("Popups/Override")
+onready var delete_path : ConfirmationDialog = popup_path.get_node("Popups/Override")
 
 const password = "FTWOMG"
 
-onready var foolish:TextureRect = load("res://menu/Foolish.tscn").instance()
+onready var foolish : TextureRect = load("res://menu/Foolish.tscn").instance()
 
-var val:float = 0.0
+var val : float = 0.0
 
-var first_time:bool = true
+var first_time : bool = true
 
-var delete_color:Color = Color(1,1,1,1)
+var delete_color : Color = Color.white
 
-var slot_available:bool = true
+var slot_available : bool = true
 
-var display_text:String = ""
+var display_text : String = ""
 
-var index:int = 0
+var index : int = 0
 
 var hl_btrssbtn_uinit : bool = false
 func _ready():
@@ -61,12 +61,12 @@ func _ready():
 	popup_path.get_node("Popups").add_child(menu_path)
 	foolish.name = "Foolish"
 	add_child(foolish)
-	var box:HBoxContainer = HBoxContainer.new()
+	var box : HBoxContainer = HBoxContainer.new()
 	box.alignment = BoxContainer.ALIGN_CENTER
 	box.rect_size = Vector2(64,41)
 	box.name = "HBoxContainer"
-	var texture:TextureRect = TextureRect.new()
-	var stream:StreamTexture = StreamTexture.new()
+	var texture : TextureRect = TextureRect.new()
+	var stream : StreamTexture = StreamTexture.new()
 	stream.load_path = "res://HevLib/ui/themes/icons/config_icon.stex"
 	stream.flags = 4
 	texture.texture = stream
@@ -90,7 +90,7 @@ func _ready():
 	index = get_index()
 	init_check = true
 
-var init_check:bool = false
+var init_check : bool = false
 func _physics_process(delta):
 	if init_check:
 		init_check = false
@@ -105,18 +105,20 @@ func _physics_process(delta):
 			val = 0.0
 			checkSave()
 
-var standHash:int = 0
+var standHash : int = 0
 
-var has_save:bool = false
+var has_save : bool = false
 
-var file:File = File.new()
-var force:bool = false
+const disabled_color = Color(1, 1, 1, 0.25)
+
+var file : File = File.new()
+var force : bool = false
 func checkSave():
-	var does:bool = false
+	var does : bool = false
 	if file.file_exists(saveSlotFile):
 		has_save = true
 		file.open_encrypted_with_pass(saveSlotFile,File.READ,password)
-		var _hash:int = hash(file.get_as_text(true))
+		var _hash : int = hash(file.get_as_text(true))
 		file.close()
 		if _hash != standHash:
 			does = true
@@ -128,17 +130,17 @@ func checkSave():
 		if has_save:
 			meta = getMetaFromSave(saveSlotFile)
 			if meta != null:
-				var demoLimit:int = CurrentGame.getGameStartTime() + 24 * 3600 * 30 * 256
+				var demoLimit : int = CurrentGame.getGameStartTime() + 24 * 3600 * 30 * 256
 				text = "%s %s" % [meta.transponder, meta.name]
 				if false and (CurrentGame.isDemo() and meta.gameTime > demoLimit):
 					disabled = true
 					slot_available = false
-					delete_color = Color(1, 1, 1, 0.25)
+					delete_color = disabled_color
 					hint_tooltip = "DEMO_UNLOCK"
 					newNode.hint_tooltip = "DEMO_UNLOCK"
 				else:
 					slot_available = true
-					delete_color = Color(1, 1, 1, 1)
+					delete_color = Color.white
 				if meta.model in Shipyard.ships:
 					foolish.visible = false
 					hint_tooltip = ""
@@ -149,11 +151,11 @@ func checkSave():
 					disabled = true
 		else:
 			slot_available = false
-			delete_color = Color(1, 1, 1, 0.25)
+			delete_color = disabled_color
 			text = newText
 	if not has_save:
 		slot_available = false
-		delete_color = Color(1, 1, 1, 0.25)
+		delete_color = disabled_color
 		text = newText
 	if first_time:
 		do_focus_check = true
@@ -163,8 +165,8 @@ func checkSave():
 	if not display_text:
 		display_text = newText
 
-var focuscheck_ctr:int = 0
-var do_focus_check:bool = false
+var focuscheck_ctr : int = 0
+var do_focus_check : bool = false
 func check_focus():
 	do_focus_check = false
 	if is_inside_tree():
@@ -209,21 +211,19 @@ func _new():
 func getMetaFromSave(file_name):
 	if file.file_exists(file_name):
 		file.open_encrypted_with_pass(file_name, File.READ, password)
-		var sg:String = file.get_line()
-		var savedState:Dictionary = parse_json(sg)
+		var sg : String = file.get_line()
+		var savedState : Dictionary = parse_json(sg)
 		file.close()
-		var transponder:String = savedState.ship.transponder
 		if "shipNames" in savedState:
-			var shipName:String = savedState.shipNames[transponder]
 			if not "model" in savedState.ship:
 				savedState["ship"] = CurrentGame.initialShip.duplicate(true)
-			var model:String = savedState.ship.model
+			var transponder : String = savedState.ship.transponder
 			return {
-				"transponder": transponder, 
-				"name": shipName, 
-				"gameTime": savedState.time, 
+				"transponder": transponder,
+				"name": savedState.shipNames[transponder],
+				"gameTime": savedState.time,
 				"time": file.get_modified_time(file_name),
-				"model": model
+				"model": savedState.ship.model
 			}
 		else:
 			return null
@@ -233,8 +233,7 @@ func getMetaFromSave(file_name):
 func getDataFromSave(file_name):
 	if file.file_exists(file_name):
 		file.open_encrypted_with_pass(file_name, File.READ, password)
-		var sg:String = file.get_line()
-		var savedState:Dictionary = parse_json(sg)
+		var savedState : Dictionary = parse_json(file.get_line())
 		file.close()
 		return savedState
-	return {}
+	return Dictionary()

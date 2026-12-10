@@ -33,11 +33,11 @@ extends Node
 
 const password = "FTWOMG"
 
-var f:File = File.new()
+var f : File = File.new()
 func _pressed(a,b):
 	if f.file_exists(a):
 		f.open_encrypted_with_pass(a, File.READ, password)
-		var savedState:Dictionary = parse_json(f.get_line())
+		var savedState : Dictionary = parse_json(f.get_line())
 		f.close()
 		if "soldShips" in savedState.keys():
 			savedState.soldShips.clear()

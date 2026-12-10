@@ -43,8 +43,7 @@ onready var pointers : HevLibPointers= ModLoader._savedObjects[0]
 var can_show_submenu : bool = ResourceLoader.exists("res://addons/DVTools/dvtools_plugin.gd")
 
 func _ready():
-	var property : String = str(pointers.ManifestV2.__get_mod_data().hash())
-	label.text = property
+	label.text = str(pointers.ManifestV2.__get_mod_data().hash())
 	button.connect("pressed",self,"popup_confirmation")
 	confirm.connect("confirmed",self,"send_msg")
 	$HTTPRequest.connect("request_completed",self,"finished")

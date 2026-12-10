@@ -31,46 +31,48 @@
 
 extends "res://ships/ship-ctrl.gd"
 
-var base_proc_storage:float = 0.0
-var base_ammo_storage:float = 0.0
-var base_nano_storage:float = 0.0
-var base_storage_type:String = processedCargoStorageType
-var base_propellant:float = 0.0
-var base_crew_count:int = 0
-var base_crew_morale:float = 0.0
-var base_mass:float = 0.0
-var base_emp_shielding:float = 0.0
+var base_proc_storage : float = 0.0
+var base_ammo_storage : float = 0.0
+var base_nano_storage : float = 0.0
+var base_storage_type : String = processedCargoStorageType
+var base_propellant : float = 0.0
+var base_crew_count : int = 0
+var base_crew_morale : float = 0.0
+var base_mass : float = 0.0
+var base_emp_shielding : float = 0.0
 
-var storage_add:float = 0.0
-var ammo_add:float = 0.0
-var nano_add:float = 0.0
-var storage_multi:float = 1.0
-var ammo_multi:float = 1.0
-var nano_multi:float = 1.0
-var propellant_multi:float = 1.0
-var mass_multi:float = 1.0
-var propellant_add:float = 0.0
-var mass_add:float = 0.0
-var mass_per_crew:float = 0.0
-var mass_per_processed_tonne:float = 0.0
-var mass_per_tonne_total_storage_added:float = 0.0
-var ammo_speed_add:float = 0.0
-var nano_speed_add:float = 0.0
-var ammo_speed_multi:float = 1.0
-var nano_speed_multi:float = 1.0
-var emp_shielding:float = 0.0
-var emp_scale_multi:float = 1.0
+var storage_add : float = 0.0
+var ammo_add : float = 0.0
+var nano_add : float = 0.0
+var storage_multi : float = 1.0
+var ammo_multi : float = 1.0
+var nano_multi : float = 1.0
+var propellant_multi : float = 1.0
+var mass_multi : float = 1.0
+var propellant_add : float = 0.0
+var mass_add : float = 0.0
+var mass_per_crew : float = 0.0
+var mass_per_processed_tonne : float = 0.0
+var mass_per_tonne_total_storage_added : float = 0.0
+var ammo_speed_add : float = 0.0
+var nano_speed_add : float = 0.0
+var ammo_speed_multi : float = 1.0
+var nano_speed_multi : float = 1.0
+var emp_shielding : float = 0.0
+var emp_scale_multi : float = 1.0
 
-var nanodroneMagazine:float = 0.0
-var listings:Dictionary = Dictionary()
+var nanodroneMagazine : float = 0.0
+var listings : Dictionary = Dictionary()
 
-var hl_ism_system_name_registers:Array = Array()
-var hl_ism_add_systems:Array = Array()
+var hl_ism_system_name_registers : PoolStringArray = PoolStringArray()
+var hl_ism_add_systems : Array = Array()
 
-var currentInstalledEquipmentWithChanges:Array = Array()
-var hl_ism_installedequipment:Array = Array()
+var currentInstalledEquipmentWithChanges : PoolStringArray = PoolStringArray()
+var hl_ism_installedequipment : PoolStringArray = PoolStringArray()
 
-var hl_ism_mineral_trace_length:int = 6
+var hl_ism_mineral_trace_length : int = 6
+
+const HL_VOLATILE_CONFIG_KEYS = PoolStringArray(["currentCargo","currentCargoBy","currentCargoComposition","damage","juryRig","preferredCrew","processedCargo","remoteCargo","tuning"])
 
 func _enter_tree():
 	ismPointers = ModLoader._savedObjects[0]
@@ -79,14 +81,14 @@ func _enter_tree():
 	ismPointers.ConfigDriver.__establish_connection("hl_ism_UV",self)
 	listings = ismPointers.Equipment.processed_storage_mods
 	
-	var sysNames:Array = ismPointers.Equipment.processed_storage_systems
+	var sysNames : PoolStringArray = ismPointers.Equipment.processed_storage_systems
 	configMutex.lock()
-	currentInstalledEquipmentWithChanges = ismPointers.DataFormat.__sift_ship_config(shipConfig.duplicate(true),sysNames,["currentCargo","currentCargoBy","currentCargoComposition","damage","juryRig","preferredCrew","processedCargo","remoteCargo","tuning"])
+	currentInstalledEquipmentWithChanges = ismPointers.DataFormat.__sift_ship_config(shipConfig.duplicate(true),sysNames,HL_VOLATILE_CONFIG_KEYS)
 	configMutex.unlock()
 	if "ALL" in sysNames:
 		currentInstalledEquipmentWithChanges.append("ALL")
 	for i in currentInstalledEquipmentWithChanges:
-		hl_ism_installedequipment.append(i.split(".")[i.split(".").size() - 1])
+		hl_ism_installedequipment.append(i.split(".")[-1])
 	
 	
 	
@@ -102,46 +104,40 @@ func _enter_tree():
 	
 	
 	
-	var modifyable_type:String = base_storage_type
-	var modifyable_capacity:float = base_proc_storage
-	var modifyable_crew_count:int = base_crew_count
-	var modifyable_crew_morale:float = base_crew_morale
+	var modifyable_type : String = base_storage_type
+	var modifyable_capacity : float = base_proc_storage
+	var modifyable_crew_count : int = base_crew_count
+	var modifyable_crew_morale : float = base_crew_morale
 	
-	var total_added_capacity:float = 0.0
+	var total_added_capacity : float = 0.0
 	
-	var individual_capacity_changes:Array = Array()
+	var individual_capacity_changes : Array = Array()
 	
 	for item in hl_ism_installedequipment:
-		var list:Array = listings[item]
+		var list : Array = listings[item]
 		for iddata in list:
 			if not ismPointers.ConfigDriver.__validate_dictionary(iddata):
 				continue
-			var limit_to_ship:String = iddata.get("specific_ship","")
-			if limit_to_ship:
-				var leave:bool = false
-				if (limit_to_ship != shipName) and (limit_to_ship != baseShipName):
-					leave = true
-				if leave and iddata.get("recurse_to_variants",false) and limit_to_ship == baseShipName:
-					leave = false
-				if leave:
-					continue
-			var minimum_ammo_utilization_for_reduction:float = iddata.get("minimum_ammo_utilization_for_reduction",0.0)
-			var minimum_nano_utilization_for_reduction:float = iddata.get("minimum_nano_utilization_for_reduction",0.0)
-			var minimum_propellant_utilization_for_reduction:float = iddata.get("minimum_propellant_utilization_for_reduction",0.0)
+			var limit_to_ship : String = iddata.get("specific_ship","")
+			if limit_to_ship and (limit_to_ship != shipName and (limit_to_ship == baseShipName and not iddata.get("recurse_to_variants",false))):
+				continue
+			var minimum_ammo_utilization_for_reduction : float = iddata.get("minimum_ammo_utilization_for_reduction",0.0)
+			var minimum_nano_utilization_for_reduction : float = iddata.get("minimum_nano_utilization_for_reduction",0.0)
+			var minimum_propellant_utilization_for_reduction : float = iddata.get("minimum_propellant_utilization_for_reduction",0.0)
 			
-			var current_ammo_amt:float = base_ammo_storage
-			var current_nano_amt:float = base_nano_storage
-			var current_propellant_amt:float = base_propellant
-			var ammo_limit:float = upgradeLimits["ammo.capacity"][1]
-			var nano_limit:float = upgradeLimits["drones.capacity"][1]
-			var propellant_limit:float = upgradeLimits["fuel.capacity"][1]
+			var current_ammo_amt : float = base_ammo_storage
+			var current_nano_amt : float = base_nano_storage
+			var current_propellant_amt : float = base_propellant
+			var ammo_limit : float = upgradeLimits["ammo.capacity"][1]
+			var nano_limit : float = upgradeLimits["drones.capacity"][1]
+			var propellant_limit : float = upgradeLimits["fuel.capacity"][1]
 			
-			var this_added_capacity:float = 0.0
-			var this_storage_multi:float = 1.0
-			var this_ammo_multi:float = 1.0
-			var this_nano_multi:float = 1.0
-			var this_propellant_multi:float = 1.0
-			var mass_per_tonne_storage_added:float = 0.0
+			var this_added_capacity : float = 0.0
+			var this_storage_multi : float = 1.0
+			var this_ammo_multi : float = 1.0
+			var this_nano_multi : float = 1.0
+			var this_propellant_multi : float = 1.0
+			var mass_per_tonne_storage_added : float = 0.0
 			
 			for key in iddata:
 				var val = iddata[key]
@@ -159,13 +155,13 @@ func _enter_tree():
 						propellant_add += val
 						this_added_capacity += val
 					"display_system":
-						var dname:String = val.get("name","")
-						var mv:bool = val.get("can_display_multiple",false)
-						if (dname and dname != "") and ((not dname in hl_ism_system_name_registers) or mv):
-							var status:float = val.get("status",100.0)
-							var power:float = val.get("power",0.0)
-							var inspect:bool = val.get("affect_inspection",false)
-							var o:Dictionary = {
+						var dname : String = val.get("name","")
+						var mv : bool = val.get("can_display_multiple",false)
+						if dname and ((not dname in hl_ism_system_name_registers) or mv):
+							var status : float = val.get("status",100.0)
+							var power : float = val.get("power",0.0)
+							var inspect : bool = val.get("affect_inspection",false)
+							var o : Dictionary = {
 								"name":dname,
 								"can_display_multiple":mv,
 								"power":power,
@@ -175,39 +171,39 @@ func _enter_tree():
 							hl_ism_system_name_registers.append(dname)
 							hl_ism_add_systems.append(o)
 					"storage_multi":
-						val = max(val,0.001)
+						val = max(val, 0.001)
 						storage_multi *= val
 						this_storage_multi *= val
 					"ammo_multi":
 						if val < 1.0 and minimum_ammo_utilization_for_reduction > 0.0:
-							var diff:float = 1.0 - val
-							var curr:float = ((minimum_ammo_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
-							if curr >= 0:
-								val += diff
-							else:
+							var diff : float = 1.0 - val
+							var curr : float = ((minimum_ammo_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
+							if curr < 0.0:
 								val = clamp(val + (diff + curr),val,1.0)
+							else:
+								val += diff
 						val = max(val,0.001)
 						ammo_multi *= val
 						this_ammo_multi *= val
 					"nano_multi":
 						if val < 1.0 and minimum_nano_utilization_for_reduction > 0.0:
-							var diff = 1.0 - val
-							var curr = ((minimum_nano_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
-							if curr >= 0:
-								val += diff
-							else:
+							var diff : float = 1.0 - val
+							var curr : float = ((minimum_nano_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
+							if curr < 0.0:
 								val = clamp(val + (diff + curr),val,1.0)
+							else:
+								val += diff
 						val = max(val,0.001)
 						nano_multi *= val
 						this_nano_multi *= val
 					"propellant_multi":
 						if val < 1.0 and minimum_propellant_utilization_for_reduction > 0.0:
-							var diff = 1.0 - val
-							var curr = ((minimum_propellant_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
-							if curr >= 0:
-								val += diff
-							else:
+							var diff : float = 1.0 - val
+							var curr : float = ((minimum_propellant_utilization_for_reduction * nano_limit) - current_nano_amt) / nano_limit
+							if curr < 0.0:
 								val = clamp(val + (diff + curr),val,1.0)
+							else:
+								val += diff
 						val = max(val,0.001)
 						propellant_multi *= val
 						this_propellant_multi *= val
@@ -297,28 +293,26 @@ func _enter_tree():
 		mass_add += (processedCargoCapacity/1000.0) * mass_per_processed_tonne
 	
 	if mass_multi != 1.0:
-		var factor:float = (mass + mass_add)
+		var factor : float = (mass + mass_add)
 		mass_add += (factor * mass_multi) - factor
-	
-	
-	
 	
 	if mass_per_tonne_total_storage_added != 0:
 		l("Changing mass by %s kg for every tonne of total storage changed by" % total_added_capacity)
 		mass_add += ((total_added_capacity /1000.0) * mass_per_tonne_total_storage_added)
+	
 	for c in individual_capacity_changes:
-		var massChangePerTonne:float = c[0]
-		var capacity:float = c[1]
-		capacity += (base_ammo_storage * c[2]) - base_ammo_storage
-		capacity += (base_nano_storage * c[3]) - base_nano_storage
-		capacity += (base_propellant * c[4]) - base_propellant
-		capacity += (c[5] * modifyable_capacity) - modifyable_capacity
-		mass_add += (capacity / 1000.0) * massChangePerTonne
+		mass_add += ((c[1] \
+			+ ((base_ammo_storage * c[2]) - base_ammo_storage) \
+			+ ((base_nano_storage * c[3]) - base_nano_storage) \
+			+ ((base_propellant * c[4]) - base_propellant) \
+			+ ((c[5] * modifyable_capacity) - modifyable_capacity)) \
+			/ 1000.0) \
+			* c[0]
 	
 	l("Making modificatins to crew. Crew count changed from %s to %s / crew morale changed from %s to %s" % [base_crew_count,modifyable_crew_count,base_crew_morale,modifyable_crew_morale])
 	
-	crew = max(0,modifyable_crew_count)
-	crewMoraleBonus = clamp(modifyable_crew_morale,-0.5,0.5)
+	crew = int(max(0, modifyable_crew_count))
+	crewMoraleBonus = clamp(modifyable_crew_morale, -0.5, 0.5)
 	
 	
 	
@@ -326,14 +320,16 @@ func _enter_tree():
 	
 	empShield += emp_shielding
 	
+	var sys_display : Script = load("res://HevLib/scenes/equipment/var_nodes/system_display.gd")
+	
 	for a in hl_ism_add_systems.size():
-		var i:Dictionary = hl_ism_add_systems[a]
-		var dname:String = i.get("name","")
-		var power:float = i.get("power",0.0)
-		var status:float = i.get("status",100.0)
-		var inspect:bool = i.get("affect_inspection",false)
+		var i : Dictionary = hl_ism_add_systems[a]
+		var dname : String = i.get("name","")
+		var power : float = i.get("power",0.0)
+		var status : float = i.get("status",100.0)
+		var inspect : bool = i.get("affect_inspection",false)
 		
-		var sys:Node2D = load("res://HevLib/scenes/equipment/var_nodes/system_display.gd").new()
+		var sys : Node2D = sys_display.new()
 		sys.systemName = dname
 		sys.power = power
 		sys.status = status
@@ -342,7 +338,7 @@ func _enter_tree():
 		call_deferred("move_child",sys,get_child_count())
 	
 	
-	var droneData:Dictionary = ismPointers.Equipment.drone_delivery_speed
+	var droneData : Dictionary = ismPointers.Equipment.drone_delivery_speed
 	for amnt in droneData:
 		nanoDeliveryPerSecond[float(amnt)] = droneData[amnt]
 var hl_smdism_uinit : bool = false
@@ -372,57 +368,55 @@ func _ready():
 	clampConsumables()
 	if isPlayerControlled():
 		var cfg:Dictionary = shipConfig
-		var state:Dictionary = CurrentGame.state.ship.config
+		var state : Dictionary = CurrentGame.state.ship.config
 		l("Ensuring crew correctness")
-		var chash:int = cfg.hash()
+		var chash:int = shipConfig.hash()
 		var shash:int = state.hash()
 		if chash == shash:
-			if "preferredCrew" in CurrentGame.state.ship.config:
-				if CurrentGame.state.ship.config["preferredCrew"].size() > crew:
-					CurrentGame.state.ship.config["preferredCrew"].resize(crew)
+			if "preferredCrew" in state:
+				if state["preferredCrew"].size() > crew:
+					state["preferredCrew"].resize(crew)
 		
 		
-			var active:Array = CurrentGame.getCurrentlyActiveCrewNames()
+			var active : Array = CurrentGame.getCurrentlyActiveCrewNames()
 			if active.size() > crew:
 				hl_ism_deactivateCrew(crew)
 func temporaryCargoMass() -> float:
 	return .temporaryCargoMass() + mass_add
 
-var nanoDeliveryPerSecond:Dictionary = {
-	0.0: 20, 
-	1000.0: 20, 
-	5000.0: 100, 
-	10000.0: 100, 
-	20000.0: 100, 
+var nanoDeliveryPerSecond : Dictionary = {
+	0.0: 20,
+	1000.0: 20,
+	5000.0: 100,
+	10000.0: 100,
+	20000.0: 100,
 	50000.0: 100
 }
 
-var availableNanoToDrawNow:float = 0.0
-func hl_ism_handleNanoDelivery(delta):
-	var ps:float = nanoDeliveryPerSecond.get(nanodroneMagazine, nanoDeliveryPerSecond[0.0])
-	var current:float = availableNanoToDrawNow
+var availableNanoToDrawNow : float = 0.0
+func hl_ism_handleNanoDelivery(delta : float):
+	var ps : float = nanoDeliveryPerSecond.get(nanodroneMagazine, nanoDeliveryPerSecond[0.0])
+	var current : float = availableNanoToDrawNow
 	availableNanoToDrawNow = clamp(availableNanoToDrawNow + delta * ps, 0, ps)
-	var diff:float = availableNanoToDrawNow - current
 	if nano_speed_multi != 1.0:
-		availableNanoToDrawNow += diff * (nano_speed_multi - 1.0)
+		availableNanoToDrawNow += (availableNanoToDrawNow - current) * (nano_speed_multi - 1.0)
 	availableNanoToDrawNow += nano_speed_add
 
 func handleAmmoDelivery(delta):
 	if unrestrictedAmmoOutput:
 		availableAmmoToDrawNow = 90000000000
 	else:
-		var currentDraw:float = availableAmmoToDrawNow
+		var currentDraw : float = availableAmmoToDrawNow
 		.handleAmmoDelivery(delta)
-		var diff:float = availableAmmoToDrawNow - currentDraw
 		if ammo_speed_multi != 1.0:
-			availableAmmoToDrawNow += diff * (ammo_speed_multi - 1.0)
+			availableAmmoToDrawNow += (availableAmmoToDrawNow - currentDraw) * (ammo_speed_multi - 1.0)
 		availableAmmoToDrawNow += ammo_speed_add
 	
-var ismPointers:HevLibPointers
+var ismPointers : HevLibPointers
 
 
-var limitDroneOutput:bool = true
-var unrestrictedAmmoOutput:bool = false
+var limitDroneOutput : bool = true
+var unrestrictedAmmoOutput : bool = false
 func drawDrones(kg, really = true):
 	if limitDroneOutput:
 		if availableNanoToDrawNow < kg:
@@ -433,7 +427,7 @@ func drawDrones(kg, really = true):
 	return .drawDrones(kg, really)
 
 func hl_ism_deactivateCrew(maximum):
-	var count:int = 0
+	var count : int = 0
 	for m in CurrentGame.getCurrentlyActiveCrewNames():
 		if count < maximum:
 			if CurrentGame.state.crew[m].get("active", true):
@@ -442,27 +436,27 @@ func hl_ism_deactivateCrew(maximum):
 			if CurrentGame.state.crew[m].get("active", true):
 				CurrentGame.state.crew[m]["active"] = false
 	CurrentGame.emit_signal("employmentChanged")
-func addAmmoCapacity(kg: float):
-	var change:float = massDriverAmmoMax + kg
+func addAmmoCapacity(kg : float):
+	var change : float = massDriverAmmoMax + kg
 	if change < 0:
 		kg += change
 	.addAmmoCapacity(kg)
 
-func addDronesCapacity(kg: float):
-	var change:float = dronePartsMax + kg
+func addDronesCapacity(kg : float):
+	var change : float = dronePartsMax + kg
 	if change < 0:
 		kg += change
 	.addDronesCapacity(kg)
 
-func addPropellantCapacity(kg: float):
-	var change:float = reactiveMassMax + kg
+func addPropellantCapacity(kg : float):
+	var change : float = reactiveMassMax + kg
 	if change < 0:
 		kg += change
 	reactiveMassMax += kg
 	if reactiveMass == 0:
 		reactiveMass += kg
 
-func _physics_process(delta):
+func _physics_process(delta : float):
 	if not dead and limitDroneOutput:
 		hl_ism_handleNanoDelivery(delta)
 	
@@ -471,11 +465,11 @@ func hl_ism_UV():
 		limitDroneOutput = ismPointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","limit_nanodrone_output",true)
 		unrestrictedAmmoOutput = ismPointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","unrestricted_ammo_output",false)
 
+const log_header = "HevLib Ship Modification"
 
-
-func l(text):
+func l(text : String):
 	if isPlayerControlled():
-		ismPointers.l(text,"HevLib Ship Modification")
+		ismPointers.l(text,log_header)
 
 func hl_ism_init_vars():
 	base_storage_type = processedCargoStorageType

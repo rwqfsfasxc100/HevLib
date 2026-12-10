@@ -32,6 +32,6 @@
 extends CenterContainer
 
 func _on_CenterContainer_visibility_changed():
-	var windowRes:Vector2 = Settings.getViewportSize()
-	margin_left = (windowRes.x-716)/2
-	margin_top = (windowRes.y-600)/2
+	var windowRes : Vector2 = Settings.getViewportSize()
+	margin_left = (windowRes.x - 716) / 2
+	margin_top = (windowRes.y - 600) / 2

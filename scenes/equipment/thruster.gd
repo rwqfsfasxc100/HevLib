@@ -31,14 +31,14 @@
 
 extends "res://sfx/thruster.gd"
 
-var hl_exhaust_color_modification:Color = Color.white
+var hl_exhaust_color_modification : Color = Color.white
 
 func setup():
 	.setup()
 	if hl_exhaust_color_modification != Color.white:
 		flare.color = hl_exhaust_color_modification
 
-func setupExhaust(ei: RigidBody2D, impulse: Vector2, delta: float):
-	.setupExhaust(ei,impulse,delta)
+func setupExhaust(ei : RigidBody2D, impulse : Vector2, delta : float):
+	.setupExhaust(ei, impulse, delta)
 	if ei.modulate == Color.white:
 		ei.modulate = hl_exhaust_color_modification

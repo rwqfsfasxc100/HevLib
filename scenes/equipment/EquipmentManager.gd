@@ -31,111 +31,102 @@
 
 extends VBoxContainer
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var file:File = File.new()
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func _ready():
-	var sTime:int = OS.get_system_time_msecs()
+	var sTime : int = OS.get_system_time_msecs()
 	if pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","do_sort_equipment_by_price",true):
 		for slot in get_children():
 			sort_slot(slot)
 	if pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","do_sort_slots_by_type",true):
 		reorganize_slots()
-	var spl:PoolStringArray = str((OS.get_system_time_msecs() - sTime)/1000.0).split(".")
-	var msecs:String = spl[1]
-	pointers.l("Finished adding equipment. Process took a total time of %s seconds, %s milliseconds" % [spl[0],msecs])
+	var diff : int = OS.get_system_time_msecs() - sTime
+	var sec : int = int(floor(diff / 1000.0))
+	var msec : int = diff % 1000
+	pointers.l("Finished adding equipment. Process took a total time of %s seconds, %s milliseconds" % [sec, msec])
 
-func sort_slot(slot):
+func sort_slot(slot : Control):
 	pointers.l("Sorting equipment for slot %s" % slot.name)
-	var items:Array = slot.get_node("VBoxContainer").get_children()
-	var noFail:bool = true
-	var maxIndex:int = items.size()
+	var items : Array = slot.get_node("VBoxContainer").get_children()
+	var noFail : bool = true
+	var maxIndex : int = items.size()
 	while noFail:
-		var doesFailThisLoop = false
+		var doesFailThisLoop : bool = false
 		for item in slot.get_child(0).get_children():
 			if item.get_index() > 1:
-				var A:Node = item
-				var B:Node = A.get_parent().get_child(A.get_index() - 1)
+				var A : Control = item
+				var AP : Control = A.get_parent()
+				var B : Control = AP.get_child(A.get_index() - 1)
 				if A.price < B.price:
 					doesFailThisLoop = true
-					A.get_parent().move_child(A, B.get_index())
+					AP.move_child(A, B.get_index())
 		if not doesFailThisLoop:
 			noFail = false
 
 func reorganize_slots():
-	var slot_types:Dictionary = Dictionary()
-	var slot_types_i:Dictionary = Dictionary()
-	var order:PoolStringArray = pointers.Equipment.equipment_slot_order
-	var order2:Dictionary = pointers.Equipment.relative_equipment_slot_order
-	var slotnames:PoolStringArray = PoolStringArray()
+	var slot_types : Dictionary = Dictionary()
+	var slot_types_i : Dictionary = Dictionary()
+	var order : PoolStringArray = pointers.Equipment.equipment_slot_order
+	var order2 : Dictionary = pointers.Equipment.relative_equipment_slot_order
+	var slotnames : PoolStringArray = PoolStringArray()
 	for slot in get_children():
 		slotnames.append(slot.name)
-		var children:Array = slot.get_node("VBoxContainer").get_children()
-		if children.size() < 2:
+		var VB : VBoxContainer = slot.get_node("VBoxContainer")
+		if VB.get_child_count() < 2:
 			continue
-		var sys_slot:String = slot.slot
-		var index:int = 1
+		var sys_slot : String = slot.slot
+		var index : int = 1
+		var children : Array = VB.get_children()
 		if sys_slot.empty():
 			while not sys_slot:
 				sys_slot = children[index].slot
 				index += 1
-		slot_types.merge({slot.name:sys_slot})
-		slot_types_i.merge({sys_slot:slot.name})
-	var sys_dict:Dictionary = Dictionary()
+		slot_types[slot.name] = sys_slot
+		slot_types_i[sys_slot] = slot.name
+	var sys_dict : Dictionary = Dictionary()
 	for slot in slot_types:
-		var sys:PoolStringArray = slot_types[slot].split(".")
-		var sys_main:String = sys[0]
+		var sys_main : String = slot_types[slot].get_slice(".",0)
 		if not sys_main in sys_dict:
-			sys_dict[sys_main] = Array()
-		sys_dict[sys_main].append(slot)
-	var index:int = 0
-	for sys in sys_dict:
-		var arr:Array = sys_dict.get(sys,Array())
-		var ordering:Array = Array()
+			sys_dict[sys_main] = [slot]
+		else:
+			sys_dict[sys_main].append(slot)
+	var index : int = 0
+	for sys in sys_dict.keys():
+		var arr : Array = sys_dict[sys]
+		var ordering : PoolStringArray = PoolStringArray()
 		for item in order:
 			if item in arr:
 				ordering.append(item)
 		for item in arr:
 			if item in slotnames:
-				move_child(get_node(item),index)
+				move_child(get_node(item), index)
 				index += 1
 		for item in ordering:
-			move_child(get_node(item),index - 1)
+			move_child(get_node(item), index - 1)
 	for slot in order2:
-		if slot in slot_types:
-			var data:Dictionary = order2[slot]
-			var against:String = data.get("relative_to","")
+		if slot in slot_types.keys():
+			var data : Dictionary = order2[slot]
+			var against : String = data.get("relative_to","")
 			if against:
-				var nd:Node = get_node(slot)
-				var name_or_config:bool = data.get("use_node_name",true)
-				var targetNode:Node = null
-				if name_or_config:
-					targetNode = get_node_or_null(against)
-				else:
-					targetNode = get_node_or_null(slot_types_i.get(against,""))
+				var nd : Node = get_node(slot)
+				var name_or_config : bool = data.get("use_node_name",true)
+				var targetNode : Node = get_node_or_null(against) if name_or_config else get_node_or_null(slot_types_i.get(against,""))
 				if targetNode:
-					var targetPos:int = targetNode.get_position_in_parent()
-					var entire_group:bool = data.get("entire_group",true)
+					var targetPos : int = targetNode.get_position_in_parent()
+					var entire_group : bool = data.get("entire_group",true)
 					if data.get("order_below",true):
 						if entire_group:
-							var cf:String = against
-							if name_or_config:
-								cf = slot_types.get(against,"")
+							var cf : String = slot_types.get(against,"") if name_or_config else against
 							if cf:
-								targetPos += sys_dict.get(cf.split(".")[0]).size()
+								targetPos += sys_dict[cf.get_slice(".",0)].size()
 							else:
 								targetPos += 1
 						else:
 							targetPos += 1
 					else:
 						if entire_group:
-							var cf:String = against
-							var cn:String = against
-							if name_or_config:
-								cf = slot_types.get(against,"")
-							else:
-								cn = slot_types_i.get(against,"")
+							var cf : String = slot_types.get(against,"") if name_or_config else against
+							var cn : String = against if name_or_config else slot_types_i.get(against,"")
 							if cf and cn:
-								var av:String = sys_dict.get(cf.split(".")[0])[0]
-								targetPos = get_node(av).get_position_in_parent()
+								targetPos = get_node(sys_dict.get(cf.get_slice(".",0))[0]).get_position_in_parent()
 					move_child(nd,targetPos)

@@ -31,9 +31,9 @@
 
 extends "res://enceladus/SystemBuyUI.gd"
 
-onready var dealer = get_parent()
+onready var dealer : Control = get_parent()
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 var hl_eqdrbuyui_uinit : bool = false
 func _ready():

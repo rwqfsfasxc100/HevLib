@@ -31,22 +31,22 @@
 
 extends Node
 
-var file:File = File.new()
+var file : File = File.new()
 const password = "FTWOMG"
 
 func _pressed(p,n):
 	if file.file_exists(p):
-		var has_changed:bool = false
+		var has_changed : bool = false
 		file.open_encrypted_with_pass(p, File.READ, password)
-		var data:Dictionary = JSON.parse(file.get_as_text(true)).result
+		var data : Dictionary = JSON.parse(file.get_as_text(true)).result
 		file.close()
 		if "ship" in data.keys():
 			if "config" in data["ship"]:
-				var f:Dictionary = data["ship"]["config"]
-				var fk:Array = f.keys()
+				var f : Dictionary = data["ship"]["config"]
+				var fk : Array = f.keys()
 				if "currentCargo" in fk and "currentCargoComposition" in fk:
-					var cargo:Array = f["currentCargo"]
-					var comp:Array = f["currentCargoComposition"]
+					var cargo : Array = f["currentCargo"]
+					var comp : Array = f["currentCargoComposition"]
 					for i in cargo.size():
 						if not cargo[i]:
 							cargo.remove(i)

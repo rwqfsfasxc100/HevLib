@@ -31,37 +31,37 @@
 
 extends "res://ships/modules/ThrusterSlot.gd"
 
-var exhaust_cache_path:String = "user://cache/AuxAndThrusterDriver/"
-var flare
-var mpdg:String = "res://ships/modules/AuxMpd.tscn"
-var smes:String = "res://ships/modules/AuxSmes.tscn"
-var aux_hybrid:String = "res://HevLib/scenes/equipment/custom_equipment/AuxHybrid.tscn"
-var thruster:String = "res://sfx/thruster.tscn"
+const exhaust_cache_path = "user://cache/AuxAndThrusterDriver/"
+const mpdg = "res://ships/modules/AuxMpd.tscn"
+const smes = "res://ships/modules/AuxSmes.tscn"
+const aux_hybrid = "res://HevLib/scenes/equipment/custom_equipment/AuxHybrid.tscn"
+const thruster = "res://sfx/thruster.tscn"
 
-var fco:Color = Color.white
-var change_color:bool = false
+var fco : Color = Color.white
+var change_color : bool = false
 
-var shipName:String = ""
-var baseShipName:String = ""
+var shipName : String = ""
+var baseShipName : String = ""
 
-onready var itsPointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var itsPointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var aux_type : String = "MPDG"
+
 func loadPlaceholder():
 	hl_thrusterslot_modify()
 	.loadPlaceholder()
-var thruster_item:Node = null
+
+var thruster_item : Node = null
 
 func hl_thrusterslot_modify():
-	var datastore:Dictionary = itsPointers.Equipment.auxslot_data
+	var datastore : Dictionary = itsPointers.Equipment.auxslot_data
 	shipName = ship.shipName
 	baseShipName = ship.baseShipName
-	var slotType:String = type.split(".")[0]
-	var currentInstall:String = ship.getConfig(type,default)
+	var slotType : String = type.get_slice(".",0)
+	var currentInstall : String = ship.getConfig(type,default)
 	if slotType in datastore:
 		for data in datastore[slotType]:
-			var aux_path:String = data.get("path","")
-			aux_type = data.get("type","MPDG").to_upper()
+			var aux_path : String = data.get("path","")
+			var aux_type : String = data.get("type","MPDG").to_upper()
 			match aux_type:
 				"THRUSTER":
 					aux_type = "RCS"
@@ -73,7 +73,7 @@ func hl_thrusterslot_modify():
 				if itsPointers:
 					if not itsPointers.ConfigDriver.__validate_dictionary(data):
 						return
-				var valid_scene:bool = false
+				var valid_scene : bool = false
 				if aux_path:
 					if itsPointers.DataFormat.__load_if_can(aux_path):
 						valid_scene = true
@@ -88,8 +88,8 @@ func hl_thrusterslot_modify():
 							thruster_item = load(smes).instance()
 						"AUX_HYBRID":
 							thruster_item = load(aux_hybrid).instance()
-						"RCS","TORCH":
-							var thrusterScene:String = exhaust_cache_path + aux_type + "/" + currentInstall + "_thruster.tscn"
+						"RCS", "TORCH":
+							var thrusterScene : String = exhaust_cache_path + aux_type + "/" + currentInstall + "_thruster.tscn"
 							if itsPointers.DataFormat.__load_if_can(thrusterScene):
 								thruster_item = itsPointers.DataFormat.__get_load().instance()
 							else:
@@ -98,50 +98,50 @@ func hl_thrusterslot_modify():
 				
 				thruster_item.name = currentInstall
 				if not valid_scene:
-					thruster_item.command = data.get("command","m" if aux_type == "TORCH" else "")
+					thruster_item.command = data.get("command", "m" if aux_type == "TORCH" else "")
 					thruster_item.systemName = currentInstall
-					thruster_item.mass = data.get("mass",0)
+					thruster_item.mass = data.get("mass", 0.0)
 					
 					match aux_type:
 						"MPDG":
-							thruster_item.repairReplacementPrice = data.get("price",30000)
-							thruster_item.repairReplacementTime = data.get("repair_time",1)
-							thruster_item.repairFixPrice = data.get("fix_price",5000)
-							thruster_item.repairFixTime = data.get("fix_time",4)
-							thruster_item.thermal = data.get("thermal",500000.0)
-							thruster_item.windupTime = data.get("windup_time",2)
+							thruster_item.repairReplacementPrice = data.get("price", 30000)
+							thruster_item.repairReplacementTime = data.get("repair_time", 1)
+							thruster_item.repairFixPrice = data.get("fix_price", 5000)
+							thruster_item.repairFixTime = data.get("fix_time", 4)
+							thruster_item.thermal = data.get("thermal", 500000.0)
+							thruster_item.windupTime = data.get("windup_time", 2)
 							
-							thruster_item.powerSupply = data.get("power_supply",350000.0)
-							thruster_item.powerDraw = data.get("power_draw",50000.0)
+							thruster_item.powerSupply = data.get("power_supply", 350000.0)
+							thruster_item.powerDraw = data.get("power_draw", 50000.0)
 						"SMES":
 							
-							thruster_item.capacitorRatio = data.get("capacitor_ratio",0.9)
-							thruster_item.capacity = data.get("capacity",600000.0)
-							thruster_item.switchTime = data.get("switch_time",2)
+							thruster_item.capacitorRatio = data.get("capacitor_ratio", 0.9)
+							thruster_item.capacity = data.get("capacity", 600000.0)
+							thruster_item.switchTime = data.get("switch_time", 2)
 							
-							thruster_item.powerSupply = data.get("power_supply",200000.0)
-							thruster_item.powerDraw = data.get("power_draw",50000.0)
-							thruster_item.repairReplacementPrice = data.get("price",40000)
-							thruster_item.repairReplacementTime = data.get("repair_time",1)
-							thruster_item.repairFixPrice = data.get("fix_price",25000)
-							thruster_item.repairFixTime = data.get("fix_time",4)
+							thruster_item.powerSupply = data.get("power_supply", 200000.0)
+							thruster_item.powerDraw = data.get("power_draw", 50000.0)
+							thruster_item.repairReplacementPrice = data.get("price", 40000)
+							thruster_item.repairReplacementTime = data.get("repair_time", 1)
+							thruster_item.repairFixPrice = data.get("fix_price", 25000)
+							thruster_item.repairFixTime = data.get("fix_time", 4)
 							
 						"AUX_HYBRID":
-							thruster_item.repairReplacementPrice = data.get("price",30000)
-							thruster_item.repairReplacementTime = data.get("repair_time",1)
-							thruster_item.repairFixPrice = data.get("fix_price",5000)
-							thruster_item.repairFixTime = data.get("fix_time",4)
+							thruster_item.repairReplacementPrice = data.get("price", 30000)
+							thruster_item.repairReplacementTime = data.get("repair_time", 1)
+							thruster_item.repairFixPrice = data.get("fix_price", 5000)
+							thruster_item.repairFixTime = data.get("fix_time", 4)
 							
-							thruster_item.smesPowerSupply = data.get("smes_power_supply",200000.0)
-							thruster_item.smesPowerDraw = data.get("smes_power_draw",50000.0)
-							thruster_item.smesCapacitorRatio = data.get("smes_capacitor_ratio",0.9)
-							thruster_item.smesCapacity = data.get("smes_capacity",600000.0)
-							thruster_item.smesSwitchTime = data.get("smes_switch_time",0.1)
+							thruster_item.smesPowerSupply = data.get("smes_power_supply", 200000.0)
+							thruster_item.smesPowerDraw = data.get("smes_power_draw", 50000.0)
+							thruster_item.smesCapacitorRatio = data.get("smes_capacitor_ratio", 0.9)
+							thruster_item.smesCapacity = data.get("smes_capacity", 600000.0)
+							thruster_item.smesSwitchTime = data.get("smes_switch_time", 0.1)
 							
-							thruster_item.mpdgThermal = data.get("mpdg_thermal",500000.0)
-							thruster_item.mpdgWindupTime = data.get("mpdg_windup_time",2)
-							thruster_item.mpdgPowerSupply = data.get("mpdg_power_supply",350000.0)
-							thruster_item.mpdgPowerDraw = data.get("mpdg_power_draw",50000.0)
+							thruster_item.mpdgThermal = data.get("mpdg_thermal", 500000.0)
+							thruster_item.mpdgWindupTime = data.get("mpdg_windup_time", 2)
+							thruster_item.mpdgPowerSupply = data.get("mpdg_power_supply", 350000.0)
+							thruster_item.mpdgPowerDraw = data.get("mpdg_power_draw", 50000.0)
 						
 
 				match aux_type:
@@ -166,9 +166,9 @@ func hl_thrusterslot_modify():
 	
 
 func hl_thrusterslot_get_colors():
-	var color_data:Dictionary = itsPointers.Equipment.ship_thruster_colors
+	var color_data : Dictionary = itsPointers.Equipment.ship_thruster_colors
 	for i in color_data:
-		var d:Dictionary = color_data[i]
+		var d : Dictionary = color_data[i]
 		if not itsPointers.ConfigDriver.__validate_dictionary(d):
 			continue
 		
@@ -179,17 +179,16 @@ func hl_thrusterslot_get_colors():
 	if change_color:
 		thruster_item.hl_exhaust_color_modification = fco
 
-func hl_thrusterslot_modify_colors(data):
-	if "type" in data:
-		var c = data["type"]
+func hl_thrusterslot_modify_colors(data : Dictionary):
+	var dk : Array = data.keys()
+	if "type" in dk:
+		var c : Dictionary = data["type"]
 		if type in c:
-			var color = c[type]
-			fco = color
+			fco = Color(c[type])
 			change_color = true
-	if "node" in data:
-		var c = data["node"]
+	if "node" in dk:
+		var c : Dictionary = data["node"]
 		if name in c:
-			var color = c[name]
-			fco = color
+			fco = Color(c[name])
 			change_color = true
 	
