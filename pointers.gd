@@ -3717,13 +3717,6 @@ class _Equipment:
 [node name="Items" parent="VB/MarginContainer/ScrollContainer/MarginContainer\" index="0"]
 script = ExtResource( 4 )"""
 		
-#		for ref in slots_format:
-#			concat += "\n\n" + ref
-#		for equip in equipment_format:
-#			concat += "\n\n" + equip
-#		for path in editable_paths:
-#			concat += "\n\n" + path
-		
 		if slots_format:
 			concat += "\n\n" + slots_format.join("\n\n")
 		if equipment_format:
