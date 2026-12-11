@@ -109,6 +109,12 @@ func hl_add_nodes_make_node_mods():
 		if shipName in node_data["ships_to_ignore"]:
 			continue
 		
+		var needs_config : Dictionary = node_data["needs_config"]
+		if needs_config:
+			var nk : Array = needs_config.keys()
+			if "slot" in nk and "system" in nk and not getConfig(needs_config.slot,"") == needs_config.system:
+				continue
+		
 		var childNames : PoolStringArray = PoolStringArray()
 		for c in get_children():
 			childNames.append(c.name)
@@ -144,8 +150,6 @@ func hl_add_nodes_make_node_mods():
 		
 		var node : Node = node_data["node"].instance()
 		node.name = object
-		
-		
 		
 		if "position" in node:
 			var npos = position_data.get("position")
@@ -210,6 +214,9 @@ func hl_add_nodes_make_node_mods():
 		p.add_child(node)
 	hl_add_nodes_node_modify()
 
+func hl_is_config_list_valid(dict : Dictionary) -> bool:
+	
+	return true
 
 func hl_add_nodes_node_modify():
 	var modify_data : Dictionary = pointers_hl_addnodes.Equipment.ship_node_modify
@@ -360,7 +367,7 @@ func hl_add_nodes_process_ship_register(processed_node_definitions : Dictionary)
 						pd[obj_ship_name]["node_definitions"][definition] = obj_node_definitions[definition]
 			else:
 				var dictionary : Dictionary = Dictionary()
-				for definition in obj_node_definitions:
+				for definition in obj_node_definitions.keys():
 					if definition in processed_node_definitions:
 						dictionary[definition] = obj_node_definitions[definition]
 				
@@ -388,12 +395,14 @@ func hl_add_nodes_process_node_definitons():
 				var pos_basic : Dictionary = {"position":pos,"scale":scl,"rotation":rot}
 				var ignore : Array = Array(md.get("ships_to_ignore",Array()))
 				var recursive : bool = md.get("recurse_to_variants",true)
+				var needs_config : Dictionary = md.get("needs_config",Dictionary())
 				pd[module] = {
 					"node":node,
 					"properties":properties,
 					"position_data":pos_basic,
 					"ships_to_ignore":ignore,
-					"recurse_to_variants":recursive
+					"recurse_to_variants":recursive,
+					"needs_config":needs_config
 				}
 			else:
 				pointers_hl_addnodes.l("ERROR: Failed to load node register located at [%s], skipping" % filepath,"NodeDefinitions")
