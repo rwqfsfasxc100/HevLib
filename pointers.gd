@@ -572,6 +572,8 @@ const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_DRIVERS/",
 ])
 
+const COMPILED_DRIVER_DIRECTORY = ".HEVLIB_DRIVER_AUTOCONVERT"
+
 const SUPPORTED_DRIVER_FILES = PoolStringArray()
 
 const VANILLA_SLOT_TYPES = {
@@ -2712,55 +2714,40 @@ class _DataFormat:
 		return buffer
 
 class _DriverManagement:
-	const driver_store = Array()
+	const driver_get_cache = Dictionary()
+	const dgck = PoolStringArray()
+	const driver_type_cache = Dictionary()
+	const dtck = PoolStringArray()
 	
 	static func __get_drivers(get_ids : Array = Array()) -> Array:
-		if not driver_store:
-			var pointers : HevLibPointers = non_static["pointers"]
-			var base : _DriverManagement = pointers.DriverManagement
-			for manifest_path in pointers.ManifestV2.__get_manifest_files():
-				var modFolder : String = manifest_path.get_base_dir() + "/"
-				var modFile : String = manifest_path.get_file().to_lower()
-				var this_mod_data : Dictionary = Dictionary()
-				var manifest : Dictionary = pointers.ManifestV2.__parse_file_as_manifest(manifest_path)
-				var mrv : Dictionary = manifest.get("manifest_definitions",Dictionary())
-				var manifest_ver : float = mrv.get("manifest_version",1.0)
-				if manifest_ver < 2.2:
-					continue
-				var id : String = manifest.get("mod_information",Dictionary()).get("id","")
-				if not id:
-					continue
-				this_mod_data["id"] = id
-				this_mod_data["priority"] = mrv.get("modlet_priority",0)
-				this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path,manifest_ver >= 2.4)
-				this_mod_data["mod_directory"] = modFolder
-				if this_mod_data["drivers"] and ((not get_ids) or (get_ids and id in get_ids)):
-					driver_store.append(this_mod_data)
-			driver_store.sort_custom(base,"compare_driver_dictionaries")
-		return driver_store.duplicate(true)
-	
-	static func __get_specific_driver_type(desired_driver : String) -> Array:
+		var driver_store : Array = Array()
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : _DriverManagement = pointers.DriverManagement
-		var out : Array = Array()
 		for manifest_path in pointers.ManifestV2.__get_manifest_files():
 			var modFolder : String = manifest_path.get_base_dir() + "/"
+			var modFile : String = manifest_path.get_file().to_lower()
 			var this_mod_data : Dictionary = Dictionary()
 			var manifest : Dictionary = pointers.ManifestV2.__parse_file_as_manifest(manifest_path)
 			var mrv : Dictionary = manifest.get("manifest_definitions",Dictionary())
-			if mrv.get("manifest_version",1.0) < 2.2:
+			var manifest_ver : float = mrv.get("manifest_version",1.0)
+			if manifest_ver < 2.2:
 				continue
-			if not manifest.get("mod_information",Dictionary()).get("id",""):
+			var id : String = manifest.get("mod_information",Dictionary()).get("id","")
+			if not id:
 				continue
-			var folderCheck : Array = pointers.FolderAccess.__fetch_folder_files(modFolder,true)
-			for driverDir in SUPPORTED_DRIVER_DIRS:
-				if driverDir in folderCheck:
-					var driverFolder : String = modFolder + driverDir
-					for driver in pointers.FolderAccess.__fetch_folder_files(driverFolder):
-						var driver_filepath : String = driverFolder + driver
-						if __is_driver_file(driver_filepath) and desired_driver == driver:
-							out.append(pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath))
-		return out
+			this_mod_data["id"] = id
+			this_mod_data["priority"] = mrv.get("modlet_priority",0)
+			this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path,manifest_ver >= 2.4)
+			this_mod_data["mod_directory"] = modFolder
+			if this_mod_data["drivers"] and ((not get_ids) or (get_ids and id in get_ids)):
+				driver_store.append(this_mod_data)
+		driver_store.sort_custom(base,"compare_driver_dictionaries")
+		return driver_store
+	
+	static func __get_specific_driver_type(desired_driver : String) -> Array:
+		if desired_driver in dtck:
+			return driver_type_cache[desired_driver].duplicate(true)
+		return Array()
 	
 	static func compare_driver_dictionaries(a, b):
 		var aPrio : int = a.get("priority",0)
@@ -2773,10 +2760,6 @@ class _DriverManagement:
 			return aPath < bPath
 		return false
 	
-	const driver_get_cache = Dictionary()
-	const driver_type_cache = Dictionary()
-	const dgck = Array()
-	
 	static func __get_drivers_from_modmain_path(file_path : String, require_uid_check : bool = false):
 		if not file_path in dgck:
 			var this_mod_data : Dictionary = Dictionary()
@@ -2787,23 +2770,59 @@ class _DriverManagement:
 			var uid_path : String = "res://%s/.uid/.%%s.uid" % file_path.split("/",false)[1]
 			var folder_path : String = file_path.get_base_dir() + "/"
 			var folderCheck : Array = pointers.FolderAccess.__fetch_folder_files(folder_path,true)
-			for driverDir in SUPPORTED_DRIVER_DIRS:
-				if driverDir in folderCheck:
-					var driverFolder : String = folder_path + driverDir
-					for driver in pointers.FolderAccess.__fetch_folder_files(driverFolder):
-						var driver_filepath : String = driverFolder + driver
-						if __is_driver_file(driver_filepath):
-							if require_uid_check:
-								var druid : String = uid_path % driver_filepath.sha256_text()
-								if not file.file_exists(druid) or pointers.FileAccess.__get_file_content(druid) != pointers.FileAccess.__get_uid_of_file(driver_filepath):
-									continue
-							this_mod_data[driver] = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
+			if COMPILED_DRIVER_DIRECTORY in folderCheck:
+				
+				
+				breakpoint
+			else:
+				for driverDir in SUPPORTED_DRIVER_DIRS:
+					if driverDir in folderCheck:
+						var driverFolder : String = folder_path + driverDir
+						for driver in pointers.FolderAccess.__fetch_folder_files(driverFolder):
+							var driver_filepath : String = driverFolder + driver
+							if __is_driver_file(driver_filepath):
+								if require_uid_check:
+									var druid : String = uid_path % driver_filepath.sha256_text()
+									if not file.file_exists(druid) or pointers.FileAccess.__get_file_content(druid) != pointers.FileAccess.__get_uid_of_file(driver_filepath):
+										continue
+								var driver_data : Dictionary = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
+								this_mod_data[driver] = driver_data
+								if driver in driver_type_cache:
+									driver_type_cache[driver].append(driver_data)
+								else:
+									driver_type_cache[driver] = [driver_data]
+									dtck.append(driver)
 			driver_get_cache[file_path] = this_mod_data
 			dgck.append(file_path)
 		return driver_get_cache[file_path].duplicate(true)
 	
 	static func __is_driver_file(file_path : String) -> bool:
 		return (file_path.get_extension() == "gd" and file_path.get_base_dir().split("/")[-1] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
+	
+	static func __compile_driver(file_path : String) -> PoolByteArray:
+		var pointers : HevLibPointers = non_static["pointers"]
+		var salt : PoolByteArray = file_path.get_file().to_utf8()
+		var ss : int = salt.size()
+		salt.resize(67)
+		if ss < 67:
+			for i in (67 - ss):
+				salt[ss + i] = 0
+		var file : File = File.new()
+		file.open(file_path,File.READ)
+		var buffer : PoolByteArray = file.get_buffer(file.get_len())
+		file.close()
+		return pointers.Zip.__write_hlz(buffer,salt)
+	
+	static func __decompile_driver(file_path : String):
+		
+		
+		
+		
+		
+		
+		breakpoint
+	
+	
 
 class _Equipment:
 	var pointers : HevLibPointers = non_static["pointers"]
@@ -9877,7 +9896,7 @@ class _Zip:
 		if miniz.open_read(zip_path) == OK:
 			miniz.extract_all(dir_path)
 	
-	static func __write_hlz(data,salt : PoolByteArray = PoolByteArray()) -> PoolByteArray:
+	static func __write_hlz(data, salt : PoolByteArray = PoolByteArray()) -> PoolByteArray:
 		var pointers : HevLibPointers = non_static["pointers"]
 		if salt and salt.size() != 67:
 			pointers.l("ZIP ERROR: HLZ SALT IS WRONG")

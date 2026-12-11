@@ -9,6 +9,14 @@
 4=* `power` property of `MODIFY_INTERNALS.gd`'s `display_system` dictionary is now only handled as a float.
 4.1=* This completely removes the integer-based percentage handling, which was non-functional to begin with and now no longer checks for it.
 5=* Heavily improved processing of nodes being added to the ship
+6=* Removed option to rebuild driver cache when using `__get_drivers_from_modmain_path`
+7=* Added option to hide the keybind hints from the HUD's OMS list.
+8=* Reworked most `DriverManagement` functionality:
+8.1=* `__get_drivers` now no longer caches its return data. The ability to select IDs would break the output if it changes between calls.
+8.2=* All driver processing is now better at caching data.
+8.2.1=* Drivers for all mods are always fetched first on boot before any more specific processing.
+8.2.2=* This lets type-specific driver fetching be cached.
+8.2.3=* 
 
 [1.18.15]
 
