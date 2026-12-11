@@ -2336,12 +2336,10 @@ class _DataFormat:
 			var root : String = scn.name
 			if Tool.validex:
 				Tool.remove(scn)
-			else:
-				if is_instance_valid(scn) and not scn.is_queued_for_deletion():
-					scn.queue_free()
-			var p : String = "[gd_scene load_steps=2 format=2]\n\n[ext_resource path=\"%s\" type=\"PackedScene\" id=1]\n\n[node name=\"%s\" instance=ExtResource( 1 )]" % [scene_path,root]
+			elif is_instance_valid(scn) and not scn.is_queued_for_deletion():
+				scn.queue_free()
 			pointers.l("Successfully found data for reloading scene with root [%s], passing to scene replacer" % root,log_header)
-			__replace_scene(p,scene_path,"",true,pointers)
+			__replace_scene("[gd_scene load_steps=2 format=2]\n\n[ext_resource path=\"%s\" type=\"PackedScene\" id=1]\n\n[node name=\"%s\" instance=ExtResource( 1 )]" % [scene_path,root],scene_path,"",true,pointers)
 	
 	static func __replace_resource(resource_path : String, original_path : String,pointers : HevLibPointers = non_static["pointers"]):
 		if not (ResourceLoader.exists(resource_path) or File.new().file_exists(original_path)):
