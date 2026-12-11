@@ -31,10 +31,10 @@
 
 extends MarginContainer
 
-export  var limit = 2
-export  var action = "ship_main_engine" setget _setAction
-export  var keyHint = "HINT_KEY_PRESS"
-export  var actionArray = PoolStringArray()
+export (int) var limit = 2
+export (String) var action = "ship_main_engine" setget _setAction
+export (String) var keyHint = "HINT_KEY_PRESS"
+export (PoolStringArray) var actionArray = PoolStringArray()
 
 enum control{
 	gamepad, 
@@ -92,30 +92,29 @@ func redisplay():
 	for c in keys.get_children():
 		if c is Control:
 			c.queue_free()
-	var any = false
-	var scheme = forceScheme
+	var any : bool = false
+	var scheme : int = forceScheme
 	if scheme == Settings.control.auto:
 		scheme = Settings.controlScheme
 		
-	var haveKey = false
-	var count = 0
-	var add = []
+	var haveKey : bool = false
+	var count : int = 0
+	var add : Array = Array()
 	for a in actionArray:
-		var binds = InputMap.get_action_list(a)
-		for bind in binds:
-			if count >= limit:
+		for bind in InputMap.get_action_list(a):
+			if count > limit - 1:
 				break
 			
 			match scheme:
 				Settings.control.keyMouse:
 					if bind is InputEventMouseButton:
-						var key = mouseButtonDisplay.instance()
+						var key : Control = mouseButtonDisplay.instance()
 						key.key = bind.button_index
 						if key.rect_size.x > 0:
 							add.append(key)
 							count += 1
 					if bind is InputEventKey and bind.scancode:
-						var key = keybindDisplay.instance()
+						var key : Control = keybindDisplay.instance()
 						key.text = bind.as_text()
 						key.showExceptions = exceptions
 						haveKey = true
@@ -124,7 +123,7 @@ func redisplay():
 							count += 1
 				control.key:
 					if bind is InputEventKey:
-						var key = keybindDisplay.instance()
+						var key : Control = keybindDisplay.instance()
 						key.text = bind.as_text()
 						key.showExceptions = exceptions
 						haveKey = true
@@ -133,19 +132,19 @@ func redisplay():
 							count += 1
 				Settings.control.gamepad:
 					if bind is InputEventJoypadButton:
-						var key = gamepadKeyDisplay.instance()
+						var key : Control = gamepadKeyDisplay.instance()
 						key.key = bind.button_index
 						if key.rect_size.x > 0:
 							add.append(key)
 							count += 1
 					if bind is InputEventJoypadMotion:
-						var key = analogAxisDisplay.instance()
+						var key : Control = analogAxisDisplay.instance()
 						key.key = bind.axis
 						if key.rect_size.x > 0:
 							add.append(key)
 							count += 1
 			
-	var first = true
+	var first : bool = true
 	for i in add:
 		if tutorial and not first:
 			var sep = separator.instance()
@@ -154,8 +153,8 @@ func redisplay():
 		keys.add_child(i)
 		first = false
 	
-	var player = $Player
-	var bob = $CenterContainer / C / Bobb
+	var player : AnimationPlayer = $Player
+	var bob : Sprite = $CenterContainer / C / Bobb
 	if tutorial and haveKey:
 		player.play("Plomp")
 		player.seek(randf() * 3)
@@ -169,8 +168,8 @@ func redisplay():
 
 func _visibility_changed():
 	action = get_parent().get_parent().action
-	var cfg_dta = get_parent().get_parent().get_parent().get_parent().CONFIG_DATA
-	if "hint" in cfg_dta:
+	var cfg_dta : Dictionary = get_parent().get_parent().get_parent().get_parent().CONFIG_DATA
+	if "hint" in cfg_dta.keys():
 		keyHint = cfg_dta["hint"]
 
 func recheck_availability():
@@ -179,48 +178,48 @@ func recheck_availability():
 	for key in keys.get_children():
 		key.visible = false
 		Tool.remove(key)
-	var pv = get_parent().get_parent()
-	var m = pv.mod
-	var s = pv.section
-	var a = pv.action
-	var info = pointers.ConfigDriver.__get_value(m,s,a,[])
-	var infosize = info.size()
+	var pv : Control = get_parent().get_parent()
+	var m : String = pv.mod
+	var s : String = pv.section
+	var a : String = pv.action
+	var info : Array = pointers.ConfigDriver.__get_value(m, s, a, Array())
+	var infosize : int = info.size()
 	for rfs in infosize:
 		if rfs:
-			var sep = separator.instance()
+			var sep : Control = separator.instance()
 			keys.add_child(sep)
 		var ref = info[rfs]
 		if typeof(ref) == TYPE_STRING:
 			ref = [ref]
 		for iv in ref.size():
 			
-			var i = ref[iv]
-			var type = OS.find_scancode_from_string(i)
+			var i : String = ref[iv]
+			var type : int = OS.find_scancode_from_string(i)
 			if i.begins_with("Mouse "):
-				var d = mouseButtonDisplay.instance()
-				d.key = int(i.split("Mouse ")[1])
+				var d : Control = mouseButtonDisplay.instance()
+				d.key = int(i.get_slice("Mouse ",1))
 				d.name = i
 				keys.add_child(d)
 			elif i.begins_with("JoyButton "):
-				var d = gamepadKeyDisplay.instance()
-				d.key = int(i.split("JoyButton ")[1])
+				var d : Control = gamepadKeyDisplay.instance()
+				d.key = int(i.get_slice("JoyButton ",1))
 				d.name = i
 				keys.add_child(d)
 			elif i.begins_with("JoyAxis "):
-				var d:Node = analogAxisDisplay.instance()
-				var raw:String = i.split("JoyAxis ")[1]
+				var d : Node = analogAxisDisplay.instance()
+				var raw : String = i.get_slice("JoyAxis ",1)
 				d.key = float(raw)
 				d.raw = raw
 				d.display_direction = true
 				d.name = i
 				keys.add_child(d)
 			else:
-				var d = keybindDisplay.instance()
+				var d : Control = keybindDisplay.instance()
 				d.text = i
 				d.name = i
 				keys.add_child(d)
 			if iv != ref.size() - 1:
-				var splitLabel = Label.new()
+				var splitLabel : Label = Label.new()
 				splitLabel.set_theme(load("res://hud/TNTRL-theme.tres"))
 				splitLabel.size_flags_horizontal = SIZE_EXPAND_FILL
 				splitLabel.size_flags_vertical = SIZE_EXPAND_FILL

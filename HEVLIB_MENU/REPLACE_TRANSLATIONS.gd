@@ -2114,6 +2114,14 @@ const TRANSLATIONS = {
 		"HEVLIB_CONFIG_DOUBLE_TAP_WEAPONS_DESC": {
 			"string": "Whether to enable double-tapping for weapons similar to the excavator.",
 			"version_hash": 3383035413
+		},
+		"HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS": {
+			"string": "Hide OMS list keybinds",
+			"version_hash": 2282548355
+		},
+		"HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS_DESC": {
+			"string": "Hides the keybind hints for equipment activations in the OMS system list.",
+			"version_hash": 881040825
 		}
 	},
 	"de": {

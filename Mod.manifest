@@ -169,6 +169,13 @@ HEVLIB_CONFIG_SECTION_POINTERS={
 "name": "HEVLIB_CONFIG_FULL_LOGGING",
 "type": "bool"
 },
+"hide_oms_list_controls": {
+"default": false,
+"description": "HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS_DESC",
+"display_order_position": 10,
+"name": "HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS",
+"type": "bool"
+},
 "max_thread_queue": {
 "default": 1024.0,
 "description": "HEVLIB_CONFIG_MAX_THREAD_QUEUE_DESC",

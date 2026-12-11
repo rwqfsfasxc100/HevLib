@@ -103,14 +103,14 @@ signal physics_process_tick(delta)
 
 const non_static = Dictionary()
 
-const DEBUG_SINGLE_THREAD_ONLY = false
+const DEBUG_SINGLE_THREAD_ONLY = true
 
 const CLASS_DECAST_NAMES = PoolStringArray()
 const CLASS_DECAST_REF = Dictionary()
 
 func _init(e,v,w,cn,cd):
 	if is_editor:
-		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
+		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",w._modZipFiles.empty())
 		if not file.file_exists("res://VersionLabel.tscn"):
 			return
 	name = "HevLib~Pointers"
@@ -119,6 +119,10 @@ func _init(e,v,w,cn,cd):
 	webtranslate_modmain = w
 	CLASS_DECAST_NAMES.append_array(cn)
 	CLASS_DECAST_REF.merge(cd)
+	
+	file.open("res://HevLib/scripts/driver_files.txt",File.READ)
+	SUPPORTED_DRIVER_FILES.append_array(str2var(file.get_as_text()))
+	file.close()
 	
 	l("Initializing pointers")
 	if Threading.require_single_threading:
@@ -568,46 +572,7 @@ const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_DRIVERS/",
 ])
 
-const SUPPORTED_DRIVER_EXTENSIONS = PoolStringArray([
-	"gd",
-	"gdc",
-])
-
-const SUPPORTED_DRIVER_FILES = PoolStringArray([
-	"ADD_EQUIPMENT_ITEMS",
-	"ADD_EQUIPMENT_SLOTS",
-	"ADD_MINERALS",
-	"ADD_SHIPS",
-	"AUX_POWER_AND_THRUSTERS",
-	"AUX_POWER_SLOT",
-	"DEFINED_CLASS_NAMES",
-	"DLL_MAPPER",
-	"EQUIPMENT_TAGS",
-	"EVENT_DRIVER",
-	"LOAD_RESOURCES",
-	"MODIFY_INTERNALS",
-	"MODIFY_SHIP_BUILDS",
-	"MODIFY_SHIP_NUMERICS",
-	"NAMER",
-	"NODE_DEFINITIONS",
-	"REGISTER_SHIP_NUMERICS",
-	"REPLACE_TRANSLATIONS",
-	"RESEARCH",
-	"RPC_EXTRA_STATES",
-	"SAVE_BUTTONS",
-	"SERVICES",
-	"SHIP_NODE_MODIFY",
-	"SHIP_NODE_REGISTER",
-	"SHIP_THRUSTER_COLORS",
-	"SLOT_ORDER",
-	"SLOT_TAGS",
-	"THRUSTERS",
-	"WEAPONSLOT_ADD",
-	"WEAPONSLOT_MODIFY_TEMPLATES",
-	"WEAPONSLOT_MODIFY",
-	"WEAPONSLOT_SHIP_TEMPLATES",
-	"WEAPONSLOT_SHIP_MODIFY",
-])
+const SUPPORTED_DRIVER_FILES = PoolStringArray()
 
 const VANILLA_SLOT_TYPES = {
 	"MainWeaponSlot" : "weaponSlot.main.type",
@@ -2767,7 +2732,7 @@ class _DriverManagement:
 					continue
 				this_mod_data["id"] = id
 				this_mod_data["priority"] = mrv.get("modlet_priority",0)
-				this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path,false,manifest_ver >= 2.4)
+				this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path,manifest_ver >= 2.4)
 				this_mod_data["mod_directory"] = modFolder
 				if this_mod_data["drivers"] and ((not get_ids) or (get_ids and id in get_ids)):
 					driver_store.append(this_mod_data)
@@ -2809,10 +2774,11 @@ class _DriverManagement:
 		return false
 	
 	const driver_get_cache = Dictionary()
+	const driver_type_cache = Dictionary()
 	const dgck = Array()
 	
-	static func __get_drivers_from_modmain_path(file_path : String, get_fresh_drivers : bool = false, require_uid_check : bool = false):
-		if get_fresh_drivers or not file_path in dgck:
+	static func __get_drivers_from_modmain_path(file_path : String, require_uid_check : bool = false):
+		if not file_path in dgck:
 			var this_mod_data : Dictionary = Dictionary()
 			var file : File = File.new()
 			if not file.file_exists(file_path):
@@ -2837,7 +2803,7 @@ class _DriverManagement:
 		return driver_get_cache[file_path].duplicate(true)
 	
 	static func __is_driver_file(file_path : String) -> bool:
-		return (file_path.get_extension() in SUPPORTED_DRIVER_EXTENSIONS and file_path.get_base_dir().split("/")[-1] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
+		return (file_path.get_extension() == "gd" and file_path.get_base_dir().split("/")[-1] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
 
 class _Equipment:
 	var pointers : HevLibPointers = non_static["pointers"]
@@ -6953,6 +6919,8 @@ class _ManifestV2:
 		return keys
 	
 	static func __get_manifest_cache() -> Dictionary:
+		if not cached_manifests:
+			__get_mod_files()
 		return cached_manifests
 	
 	var need_modmain_file_cache : bool = true
@@ -7088,6 +7056,7 @@ class _ManifestV2:
 				var i : String = r.get_file().to_lower()
 				var ext : String = i.get_extension()
 				if ext == "manifest" and i.begins_with("mod"):
+					__parse_file_as_manifest(r)
 					cached_manifest_files.append(r)
 				elif ext == "gd" and i.begins_with("modmain"):
 					modmain_file_list.append(r)
@@ -7228,6 +7197,7 @@ class _ManifestV2:
 			["res://HevLib/scenes/minerals/multiminerals/MineralProcessingUnit.gd", -INF, "res://ships/modules/MineralProcessingUnit.gd"],
 			["res://HevLib/scenes/minerals/multiminerals/AsteroidSpawner.gd", -INF, "res://AsteroidSpawner.gd"],
 			["res://HevLib/scenes/service_driver/Services.gd", -INF, "res://enceladus/Services.gd"],
+			["res://HevLib/scenes/keymapping/SystemList.gd", -INF, "res://hud/SystemList.gd"],
 		]
 		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
 			cvr.append_array(r)
@@ -9953,7 +9923,8 @@ class _Zip:
 			var files_for_removal : PoolStringArray = PoolStringArray()
 			var adding_files : Dictionary = Dictionary()
 			for file_path in zip.list_files():
-				if file_path.get_extension() == "gd" and not file_path.get_slice("/",1) + "/" in SUPPORTED_DRIVER_DIRS:
+#				if file_path.get_extension() == "gd" and not file_path.get_slice("/",1) + "/" in SUPPORTED_DRIVER_DIRS:
+				if file_path.get_extension() == "gd":
 					var gdc_path : String = file_path + "c"
 					adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
 					adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)

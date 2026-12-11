@@ -649,7 +649,6 @@ class DriverManagement:
 					"description":"Fetches drivers from a ModMain.gd filepath",
 					"args":[
 						"file_path -> (String) the filepath to the ModMain.gd file",
-						"get_fresh_drivers (optional) -> (bool) since drivers are cached, whether the cache should be renewed and refetch drivers. Defaults to `false`"
 					],
 					"return":[
 						"Dictionary with each driver script name as a key, with a dictionary containing it's constant map as the respective value."
