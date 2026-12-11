@@ -38,10 +38,9 @@ const MOD_VERSION_BUGFIX = 15
 const MOD_VERSION_METADATA = ""
 const MOD_IS_LIBRARY = true
 const LIBRARY_HIDDEN_BY_DEFAULT = false
+const OFFSER = 0x23088
 const driver_dirs = PoolStringArray(["HEVLIB_EQUIPMENT_DRIVER_TAGS/", "HEVLIB_MENU/", "HEVLIB_MINERAL_DRIVER_TAGS/", "HEVLIB_DRIVERS/"])
 func _init(modLoader = ModLoader):
-#	load("res://Test/compiled/boot.gd").new(modLoader, "%d.%d.%d-%s" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX, MOD_VERSION_METADATA] if MOD_VERSION_METADATA else "%d.%d.%d" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX], self)
-#	breakpoint
 	var mod_path : String = get_script().resource_path.get_base_dir() + "/"
 	var datdir : String = mod_path + "scripts/boot.dat"
 	var tokdir : String = mod_path + "scripts/tokenizer/tokenizer.gd"
@@ -52,7 +51,7 @@ func _init(modLoader = ModLoader):
 		file.close()
 		if file.open_encrypted_with_pass(datdir, File.READ, key) == OK:
 			var gd : GDScript = GDScript.new()
-			gd.source_code = load(tokdir).new().__tokens_to_source(bytes2var(file.get_buffer(file.get_len()).decompress(0x1CC68,1)))
+			gd.source_code = load(tokdir).new().__tokens_to_source(bytes2var(file.get_buffer(file.get_len()).decompress(OFFSER,1)))
 			file.close()
 			gd.reload()
 			gd.new(modLoader, "%d.%d.%d-%s" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX, MOD_VERSION_METADATA] if MOD_VERSION_METADATA else "%d.%d.%d" % [MOD_VERSION_MAJOR, MOD_VERSION_MINOR, MOD_VERSION_BUGFIX], self)

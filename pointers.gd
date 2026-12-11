@@ -103,7 +103,7 @@ signal physics_process_tick(delta)
 
 const non_static = Dictionary()
 
-const DEBUG_SINGLE_THREAD_ONLY = true
+const DEBUG_SINGLE_THREAD_ONLY = false
 
 const CLASS_DECAST_NAMES = PoolStringArray()
 const CLASS_DECAST_REF = Dictionary()
@@ -565,6 +565,8 @@ const ALL_SCRIPT_PREFIXES = PoolStringArray(["func ","static func ","remote func
 
 const ARRAY_TYPES = PoolIntArray([TYPE_ARRAY,TYPE_COLOR_ARRAY,TYPE_INT_ARRAY,TYPE_RAW_ARRAY,TYPE_REAL_ARRAY,TYPE_STRING_ARRAY,TYPE_VECTOR2_ARRAY,TYPE_VECTOR3_ARRAY])
 
+const identifier_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+
 const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_EQUIPMENT_DRIVER_TAGS/",
 	"HEVLIB_MENU/",
@@ -572,7 +574,7 @@ const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_DRIVERS/",
 ])
 
-const COMPILED_DRIVER_DIRECTORY = ".HEVLIB_DRIVER_AUTOCONVERT"
+const COMPILED_DRIVER_DIRECTORY = ".HEVLIB_DRIVER_AUTOCONVERT/"
 
 const SUPPORTED_DRIVER_FILES = PoolStringArray()
 
@@ -1966,11 +1968,32 @@ class _DataFormat:
 		return arr
 	
 	static func __get_script_constant_map_without_load(script_path : String) -> Dictionary:
-		var pathway : Array = __trim_scripts(script_path)
-		if not pathway[2]: return Dictionary()
+		var file : File = File.new()
+		file.open(script_path,File.READ)
+		var source : String = file.get_as_text(true)
+		file.close()
+		var const_names : PoolStringArray = PoolStringArray()
+		if source.begins_with("const "):
+			var this_const : String = ""
+			var idx : int = 6
+			while source[idx] in identifier_chars:
+				this_const += source[idx]
+				idx += 1
+			const_names.append(this_const.strip_edges())
+		var offset : int = 0
+		while true:
+			var next_pos : int = source.find("\nconst ",offset) + 7
+			if next_pos == 6:
+				break
+			var this_const : String = ""
+			while source[next_pos] in identifier_chars:
+				this_const += source[next_pos]
+				next_pos += 1
+			const_names.append(this_const)
+			offset = next_pos
 		var dict : Dictionary = Dictionary()
 		var l : Dictionary = load(script_path).get_script_constant_map()
-		for i in pathway[2]:
+		for i in const_names:
 			dict[i] = l[i]
 		return dict
 	
@@ -2722,7 +2745,6 @@ class _DriverManagement:
 	static func __get_drivers(get_ids : Array = Array()) -> Array:
 		var driver_store : Array = Array()
 		var pointers : HevLibPointers = non_static["pointers"]
-		var base : _DriverManagement = pointers.DriverManagement
 		for manifest_path in pointers.ManifestV2.__get_manifest_files():
 			var modFolder : String = manifest_path.get_base_dir() + "/"
 			var modFile : String = manifest_path.get_file().to_lower()
@@ -2737,11 +2759,11 @@ class _DriverManagement:
 				continue
 			this_mod_data["id"] = id
 			this_mod_data["priority"] = mrv.get("modlet_priority",0)
-			this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path,manifest_ver >= 2.4)
+			this_mod_data["drivers"] = __get_drivers_from_modmain_path(manifest_path)
 			this_mod_data["mod_directory"] = modFolder
 			if this_mod_data["drivers"] and ((not get_ids) or (get_ids and id in get_ids)):
 				driver_store.append(this_mod_data)
-		driver_store.sort_custom(base,"compare_driver_dictionaries")
+		driver_store.sort_custom(pointers.DriverManagement,"compare_driver_dictionaries")
 		return driver_store
 	
 	static func __get_specific_driver_type(desired_driver : String) -> Array:
@@ -2749,7 +2771,7 @@ class _DriverManagement:
 			return driver_type_cache[desired_driver].duplicate(true)
 		return Array()
 	
-	static func compare_driver_dictionaries(a, b):
+	static func compare_driver_dictionaries(a, b) -> bool:
 		var aPrio : int = a.get("priority",0)
 		var bPrio : int = b.get("priority",0)
 		if aPrio != bPrio:
@@ -2760,20 +2782,26 @@ class _DriverManagement:
 			return aPath < bPath
 		return false
 	
-	static func __get_drivers_from_modmain_path(file_path : String, require_uid_check : bool = false):
+	static func __get_drivers_from_modmain_path(file_path : String) -> Dictionary:
 		if not file_path in dgck:
 			var this_mod_data : Dictionary = Dictionary()
 			var file : File = File.new()
 			if not file.file_exists(file_path):
 				return Dictionary()
 			var pointers : HevLibPointers = non_static["pointers"]
-			var uid_path : String = "res://%s/.uid/.%%s.uid" % file_path.split("/",false)[1]
 			var folder_path : String = file_path.get_base_dir() + "/"
 			var folderCheck : Array = pointers.FolderAccess.__fetch_folder_files(folder_path,true)
 			if COMPILED_DRIVER_DIRECTORY in folderCheck:
-				
-				
-				breakpoint
+				var compiled_filepath : String = folder_path + COMPILED_DRIVER_DIRECTORY
+				for driver in pointers.FolderAccess.__fetch_folder_files(compiled_filepath):
+					var driver_data : Dictionary = __decompile_driver(compiled_filepath + driver)
+					var actual_driver_type : String = driver.get_basename() + ".gd"
+					this_mod_data[actual_driver_type] = driver_data
+					if actual_driver_type in driver_type_cache:
+						driver_type_cache[actual_driver_type].append(driver_data)
+					else:
+						driver_type_cache[actual_driver_type] = [driver_data]
+						dtck.append(actual_driver_type)
 			else:
 				for driverDir in SUPPORTED_DRIVER_DIRS:
 					if driverDir in folderCheck:
@@ -2781,10 +2809,6 @@ class _DriverManagement:
 						for driver in pointers.FolderAccess.__fetch_folder_files(driverFolder):
 							var driver_filepath : String = driverFolder + driver
 							if __is_driver_file(driver_filepath):
-								if require_uid_check:
-									var druid : String = uid_path % driver_filepath.sha256_text()
-									if not file.file_exists(druid) or pointers.FileAccess.__get_file_content(druid) != pointers.FileAccess.__get_uid_of_file(driver_filepath):
-										continue
 								var driver_data : Dictionary = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
 								this_mod_data[driver] = driver_data
 								if driver in driver_type_cache:
@@ -2801,27 +2825,42 @@ class _DriverManagement:
 	
 	static func __compile_driver(file_path : String) -> PoolByteArray:
 		var pointers : HevLibPointers = non_static["pointers"]
-		var salt : PoolByteArray = file_path.get_file().to_utf8()
+		var salt : PoolByteArray = file_path.get_file().get_basename().to_utf8()
 		var ss : int = salt.size()
 		salt.resize(67)
 		if ss < 67:
 			for i in (67 - ss):
 				salt[ss + i] = 0
+		var buffer : PoolByteArray = var2bytes(pointers.DataFormat.__get_script_constant_map_without_load(file_path))
+		return pointers.Zip.__write_hlz(buffer,salt)
+	
+	static func __decompile_driver(file_path : String) -> Dictionary:
 		var file : File = File.new()
 		file.open(file_path,File.READ)
 		var buffer : PoolByteArray = file.get_buffer(file.get_len())
 		file.close()
-		return pointers.Zip.__write_hlz(buffer,salt)
+		var salt : PoolByteArray = file_path.get_file().get_basename().to_utf8()
+		var ss : int = salt.size()
+		salt.resize(67)
+		if ss < 67:
+			for i in (67 - ss):
+				salt[ss + i] = 0
+		var output = non_static["pointers"].Zip.__read_hlz(buffer,salt)
+		if not output is PoolByteArray:
+			return Dictionary()
+		return bytes2var(output)
 	
-	static func __decompile_driver(file_path : String):
-		
-		
-		
-		
-		
-		
-		breakpoint
-	
+	static func init_drivers(driver_files : PoolStringArray):
+		var pointers : HevLibPointers = non_static["pointers"]
+		var base : HevLibPointers._DriverManagement = pointers.DriverManagement
+		var queue : Array = Array()
+		for driver in driver_files:
+			queue.append({
+				"object":base,
+				"method": "__get_drivers_from_modmain_path",
+				"args":[driver]
+			})
+		pointers.Threading.__request_multiple_threads(queue,true,true)
 	
 
 class _Equipment:
@@ -5572,6 +5611,8 @@ class _ManifestV2:
 				modFiles.append(item.to_lower())
 				pointers.l("registering Modlet %s" % item,log_header)
 				all_mod_files.append({"object" : base,"method" : "compile_mod_data_from_path","args" : [item,manifests_and_icons,modlet_files]})
+			# Initialize drivers state
+			pointers.DriverManagement.init_drivers(modmain_files + modlet_files)
 			# Load translations
 			pointers.Translations.__inject_translations()
 			pointers.SafeMode.ready()
@@ -9936,17 +9977,54 @@ class _Zip:
 		var zip : MINIZ = __get_miniz_object()
 		var success : bool = true
 		if zip.open_append(zip_path) == OK:
+			var pointers : HevLibPointers = non_static["pointers"]
 			var tokenizer : Tokenizer = Tokenizer.new()
 			var remap_str : String = "[remap]\n\npath=\"res://%s\"\n"
 			var file : File = File.new()
 			var files_for_removal : PoolStringArray = PoolStringArray()
 			var adding_files : Dictionary = Dictionary()
 			for file_path in zip.list_files():
-#				if file_path.get_extension() == "gd" and not file_path.get_slice("/",1) + "/" in SUPPORTED_DRIVER_DIRS:
 				if file_path.get_extension() == "gd":
-					var gdc_path : String = file_path + "c"
-					adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
-					adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
+					var l2 : String = file_path.get_slice("/",1) + "/"
+					if l2 in SUPPORTED_DRIVER_DIRS:
+						var compiled_filename : String = file_path.get_slice("/",0) + "/" + COMPILED_DRIVER_DIRECTORY + file_path.get_file().get_basename() + ".hldriver"
+						if zip.file_exists(compiled_filename):
+							continue
+						var const_names : PoolStringArray = PoolStringArray()
+						var source : String = zip.read_file_as_string(file_path)
+						if source.begins_with("const "):
+							var this_const : String = ""
+							var idx : int = 6
+							while source[idx] in identifier_chars:
+								this_const += source[idx]
+								idx += 1
+							const_names.append(this_const.strip_edges())
+						var offset : int = 0
+						while true:
+							var next_pos : int = source.find("\nconst ",offset) + 7
+							if next_pos == 6:
+								break
+							var this_const : String = ""
+							while source[next_pos] in identifier_chars:
+								this_const += source[next_pos]
+								next_pos += 1
+							const_names.append(this_const)
+							offset = next_pos
+						var l : Dictionary = pointers.DataFormat.__compile_script(source, false).get_script_constant_map()
+						var data : Dictionary = Dictionary()
+						for i in const_names:
+							data[i] = l[i]
+						var salt : PoolByteArray = file_path.get_file().get_basename().to_utf8()
+						var ss : int = salt.size()
+						salt.resize(67)
+						if ss < 67:
+							for i in (67 - ss):
+								salt[ss + i] = 0
+						adding_files[compiled_filename] = __write_hlz(var2bytes(data), salt)
+					else:
+						var gdc_path : String = file_path + "c"
+						adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
+						adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
 			if adding_files:
 				zip.add_files_from_bytes(adding_files,true)
 			zip.close()
