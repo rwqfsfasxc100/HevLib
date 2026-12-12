@@ -292,8 +292,10 @@ func fetch_autoloads():
 		if object_name in AUTOLOAD_REF_STORE:
 			for sensorItem in needs[object_name]:
 				sensorItem["funcref"] = funcref(AUTOLOAD_REF_STORE[object_name],sensorItem.func_method_name)
+
 const ood_err_text = "cannot collect version specific data. Is HevLib out of date?"
 signal _updates_fetched
+
 func fetch_mod_updates():
 	var rHTTP : HTTPRequest = HTTPRequest.new()
 	add_child(rHTTP)
@@ -515,7 +517,7 @@ const ANNOYING_AS_FUCK_ACHIEVEMENTS = {
 	"LEAF_20" : 20000,
 	"PLAYSTYLE_MANUAL" : 900
 }
-const SPOILER_ACHIEVEMENTS = [
+const SPOILER_ACHIEVEMENTS = PoolStringArray([
 	# The following URL is to a profile with little enough playtime to provide a good idea of spoilered achievements: https://steamcommunity.com/profiles/76561198067601574/stats/846030/?tab=achievements
 	# This is ordered in SteamDB order, to help with double checking
 	"DISCOVER_MOONLET",
@@ -536,7 +538,7 @@ const SPOILER_ACHIEVEMENTS = [
 	"PLAYSTYLE_CRAZYIVAN",
 	"STORY_LOTR_DESTROYED",
 	"STORY_INFILTRATE"
-]
+])
 
 const INCORRECT_MOD_PATH_ERR = "The following mod(s) expect a specific file path, however are located at a different resource path than what it expects:\n\n%s\n\nPlease make sure you have downloaded the mod(s) correctly, and restart the game. If you have any further issues, please ask in the ∆V Discord [https://discord.gg/dv]"
 const INCOMPATIBLE_MOD_ERR = "The following mods have issues with the currently installed mods and are unable to run as a result. This can be due to incorrect/out-of-date mod versions, missing mods, or mods that aren't compatible.\n%s\nPlease ensure all requirements are met before being able to launch the game."
@@ -871,9 +873,9 @@ class _Achievements:
 		# and define the stat and limit
 		if not stat:
 			for a in statsWithAchievements.keys():
-				var ps = statsWithAchievements[a]
+				var ps : Dictionary = statsWithAchievements[a]
 				for s in ps:
-					var ac = ps[s]
+					var ac : String = ps[s]
 					if ac == achievementID:
 						stat = a
 						limit = float(s)
@@ -911,14 +913,11 @@ class _Achievements:
 		}
 	
 	# Fetches data about a stat
-	static func __get_stat_data(STAT : String) -> float:
-		if not STAT.begins_with("stat:"):
-			STAT = "stat:" + STAT # Adds the stat: prefix if it's not provided by the input
-		return Achivements.achivements.get(STAT,0.0) # Returns data on the stat, or 0.0 if nothing is stored
+	static func __get_stat_data(stat : String) -> float:
+		return Achivements.achivements.get(stat if stat.begins_with("stat:") else ("stat:" + stat),0.0) # Returns data on the stat, or 0.0 if nothing is stored
 	
 	# Fetches the completion percentage based on what's achieved within the achievement store file
 	func __get_achievement_percentage() -> float:
-		var percent : float = 0.0
 		var ach : Dictionary = Achivements.achievementRarity
 		var size : float = float(Achivements.achievementRarity.size())
 		var achivements : Dictionary = Dictionary()
@@ -929,17 +928,14 @@ class _Achievements:
 			file.close()
 		else:
 			pointers.l("Error loading achievements file",log_header)
-			
 		
-		var count : float = 0.0
+		var count : int = 0
 		
 		for i in ach:
 			if i in achivements and achivements[i]:
 				count += 1
 		
-		if count:
-			percent = count/size
-		return percent * 100.0
+		return (count / size) * 100.0
 	
 	# Fetches the current cache for achievements
 	static func __get_current_achievements() -> Dictionary:
@@ -951,10 +947,10 @@ class _Achievements:
 	
 	# Caches achievement data
 	static func get_current_achievements():
-		var unlockedAchievements : Array = Array()
-		var lockedAchievements : Array = Array()
-		var allAchievements : Array = Array()
-		var stats : Array = Array()
+		var unlockedAchievements : PoolStringArray = PoolStringArray()
+		var lockedAchievements : PoolStringArray = PoolStringArray()
+		var allAchievements : PoolStringArray = PoolStringArray()
+		var stats : PoolStringArray = PoolStringArray()
 		var achievementData : Dictionary = Achivements.achivements
 		var rarity : Dictionary = Achivements.achievementRarity
 		for m in achievementData:
@@ -986,9 +982,8 @@ class _Achievements:
 	func requestSteamStats():
 		var data : HevLibPointers._NetIO.Response = yield(pointers.NetIO.__request_async("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=846030"),"completed")
 		if data.successful():
-			var d : Array = JSON.parse(data.body.get_string_from_utf8()).result.achievementpercentages.achievements
-			for dic in d:
-				completionCache[dic.get("name")] = dic.get("percent")
+			for dic in JSON.parse(data.body.get_string_from_utf8()).result.achievementpercentages.achievements:
+				completionCache[dic.name] = dic.percent
 		pointers.Scripting.log_essential_info_for_bugreports()
 		if Engine.has_singleton("Steam"):
 			# If the game is running with Steam, get Steam singleton
