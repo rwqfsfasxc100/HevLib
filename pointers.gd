@@ -244,7 +244,7 @@ func _init(e,v,w,cn,cd):
 		dir.remove(i)
 	
 	# Ensures that this node is lower in the scene tree
-	get_parent().move_child(self,get_parent().get_child_count())
+	CRoot.move_child(self,CRoot.get_child_count())
 	# This node cannot be paused
 	pause_mode = Node.PAUSE_MODE_PROCESS
 	# Setup pausing on lost focus
