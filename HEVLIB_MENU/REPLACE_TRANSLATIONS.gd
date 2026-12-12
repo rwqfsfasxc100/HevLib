@@ -2122,6 +2122,14 @@ const TRANSLATIONS = {
 		"HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS_DESC": {
 			"string": "Hides the keybind hints for equipment activations in the OMS system list.",
 			"version_hash": 881040825
+		},
+		"HEVLIB_CONFIG_REMOVE_REMAPPED_FILES": {
+			"string": "Remove remapped files from ZIPs",
+			"version_hash": 2456781902
+		},
+		"HEVLIB_CONFIG_REMOVE_REMAPPED_FILES_DESC": {
+			"string": "When compiling is enabled, removes the old files that got remapped with compiled equivalents.\n\nThe sole exception to this rule are ModMain scripts, which require their literal file's existence to be ran, regardless of remapping.",
+			"version_hash": 1292706736
 		}
 	},
 	"de": {

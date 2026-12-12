@@ -11,7 +11,7 @@ credits=PoolStringArray( "HEVLIB_CREDITS_CONTRIBUTORS_HEADER", "HEVLIB_CREDITS_C
 
 version_major=1
 version_minor=18
-version_bugfix=15
+version_bugfix=16
 
 [tags]
 
@@ -172,7 +172,7 @@ HEVLIB_CONFIG_SECTION_POINTERS={
 "hide_oms_list_controls": {
 "default": false,
 "description": "HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS_DESC",
-"display_order_position": 10,
+"display_order_position": 11,
 "name": "HEVLIB_CONFIG_HIDE_OMS_SYSLIST_CONTROLS",
 "type": "bool"
 },
@@ -198,6 +198,14 @@ HEVLIB_CONFIG_SECTION_POINTERS={
 "step": 1.0,
 "style": "slider",
 "type": "int"
+},
+"remove_remapped_scripts_on_compile": {
+"default": true,
+"description": "HEVLIB_CONFIG_REMOVE_REMAPPED_FILES_DESC",
+"disabled": true,
+"display_order_position": 10,
+"name": "HEVLIB_CONFIG_REMOVE_REMAPPED_FILES",
+"type": "bool"
 },
 "safe_mod_loading": {
 "default": true,

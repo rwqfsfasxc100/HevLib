@@ -18,10 +18,12 @@
 8.2.2=* This lets type-specific driver fetching be cached.
 8.2.3=* Caching is now done standalone to ensure all drivers exist in the event reorganization needs to happen.
 8.3=* Drivers are now compiled when enabled, and are stored within the `.HEVLIB_DRIVER_AUTOCONVERT/` directory.
+8.4=* Improved multithreaded handling when loading drivers.
 9=* Heavily improved performance of `DataFormat`.`__get_script_constant_map_without_load`
 10=* Added optional `needs_config` dictionary to `NODE_DEFINITIONS.gd` and `SHIP_NODE_REGISTER.gd` entries.
 10.1=* Should contain two values: `slot` (String) & `system` (String)
 10.2=* If set, checks if the system exists at `slot` in the ship's config, and avoids loading the node if the system doesn't exist.
+11=* `Zip`.`__read_hlz` now permits objects to be extracted from compiled HLZ data.
 
 [1.18.15]
 

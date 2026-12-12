@@ -34,11 +34,11 @@ const MOD_PRIORITY = -INF
 const MOD_NAME = "HevLib"
 const MOD_VERSION_MAJOR = 1
 const MOD_VERSION_MINOR = 18
-const MOD_VERSION_BUGFIX = 15
+const MOD_VERSION_BUGFIX = 16
 const MOD_VERSION_METADATA = ""
 const MOD_IS_LIBRARY = true
 const LIBRARY_HIDDEN_BY_DEFAULT = false
-const OFFSER = 0x23088
+const OFFSER = 0x25248
 const driver_dirs = PoolStringArray(["HEVLIB_EQUIPMENT_DRIVER_TAGS/", "HEVLIB_MENU/", "HEVLIB_MINERAL_DRIVER_TAGS/", "HEVLIB_DRIVERS/"])
 func _init(modLoader = ModLoader):
 	var mod_path : String = get_script().resource_path.get_base_dir() + "/"
@@ -46,7 +46,7 @@ func _init(modLoader = ModLoader):
 	var tokdir : String = mod_path + "scripts/tokenizer/tokenizer.gd"
 	var keydir : String = mod_path + "scripts/key.txt"
 	var file : File = File.new()
-	if file.file_exists(keydir) and file.file_exists(datdir) and file.file_exists(tokdir) and file.file_exists("res://HevLib/pointers.gd") and file.open(keydir, File.READ) == OK:
+	if file.file_exists(keydir) and file.file_exists(datdir) and ResourceLoader.exists(tokdir) and ResourceLoader.exists("res://HevLib/pointers.gd") and file.open(keydir, File.READ) == OK:
 		var key : String = file.get_buffer(file.get_len()).get_string_from_utf8()
 		file.close()
 		if file.open_encrypted_with_pass(datdir, File.READ, key) == OK:

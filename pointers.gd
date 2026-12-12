@@ -110,7 +110,11 @@ const CLASS_DECAST_REF = Dictionary()
 
 func _init(e,v,w,cn,cd):
 	if is_editor:
-		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",w._modZipFiles.empty())
+		var mods_empty : bool = not w._modZipFiles.empty()
+		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile", mods_empty)
+		# Disabled until this can be made reliable
+		# i.e. driver compiler is smart enough to have all processing be compiled rather than raw data.
+#		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","remove_remapped_scripts_on_compile", mods_empty)
 		if not file.file_exists("res://VersionLabel.tscn"):
 			return
 	name = "HevLib~Pointers"
@@ -2780,9 +2784,6 @@ class _DriverManagement:
 	static func __get_drivers_from_modmain_path(file_path : String) -> Dictionary:
 		if not file_path in dgck:
 			var this_mod_data : Dictionary = Dictionary()
-			var file : File = File.new()
-			if not file.file_exists(file_path):
-				return Dictionary()
 			var pointers : HevLibPointers = non_static["pointers"]
 			var folder_path : String = file_path.get_base_dir() + "/"
 			var folderCheck : Array = pointers.FolderAccess.__fetch_folder_files(folder_path,true)
@@ -2848,14 +2849,42 @@ class _DriverManagement:
 	static func init_drivers(driver_files : PoolStringArray):
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : HevLibPointers._DriverManagement = pointers.DriverManagement
+		for i in SUPPORTED_DRIVER_FILES:
+			i += ".gd"
+			dtck.append(i)
+			driver_type_cache[i] = []
+		dgck.append_array(driver_files)
 		var queue : Array = Array()
 		for driver in driver_files:
 			queue.append({
 				"object":base,
-				"method": "__get_drivers_from_modmain_path",
-				"args":[driver]
+				"method": "thread_driver_processing",
+				"args":[driver, pointers]
 			})
-		pointers.Threading.__request_multiple_threads(queue,true,true)
+		for output in pointers.Threading.__request_multiple_threads(queue,true,true):
+			var data : Dictionary = output[1]
+			for driver in data.keys():
+				if driver in dtck:
+					driver_type_cache[driver].append(data[driver])
+			driver_get_cache[output[0]] = data
+	
+	static func thread_driver_processing(file_path : String, pointers : HevLibPointers):
+		var this_mod_data : Dictionary = Dictionary()
+		var folder_path : String = file_path.get_base_dir() + "/"
+		var folderCheck : Array = pointers.FolderAccess.__fetch_folder_files(folder_path,true)
+		if COMPILED_DRIVER_DIRECTORY in folderCheck:
+			var compiled_filepath : String = folder_path + COMPILED_DRIVER_DIRECTORY
+			for driver in pointers.FolderAccess.__fetch_folder_files(compiled_filepath):
+				this_mod_data[driver.get_basename() + ".gd"] = __decompile_driver(compiled_filepath + driver)
+		else:
+			for driverDir in SUPPORTED_DRIVER_DIRS:
+				if driverDir in folderCheck:
+					var driverFolder : String = folder_path + driverDir
+					for driver in pointers.FolderAccess.__fetch_folder_files(driverFolder):
+						var driver_filepath : String = driverFolder + driver
+						if __is_driver_file(driver_filepath):
+							this_mod_data[driver] = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
+		return [file_path, this_mod_data]
 	
 
 class _Equipment:
@@ -9946,7 +9975,7 @@ class _Zip:
 		stream.put_data(forCmp)
 		return stream.data_array
 	
-	static func __read_hlz(data : PoolByteArray,salt : PoolByteArray = PoolByteArray()):
+	static func __read_hlz(data : PoolByteArray, salt : PoolByteArray = PoolByteArray(), permit_objects : bool = false):
 		var pointers : HevLibPointers = non_static["pointers"]
 		if data.size() < 83:
 			pointers.l("ZIP ERROR: HLZ IS EMPTY")
@@ -9964,7 +9993,7 @@ class _Zip:
 		var tot : int = stream.get_64()
 		var bytes : PoolByteArray = stream.get_data(tot)[1].decompress(sz,1)
 		if bytes:
-			return bytes2var(bytes)
+			return bytes2var(bytes, permit_objects)
 		pointers.l("ZIP ERROR: CANNOT READ HLZ")
 		return null
 	
@@ -9977,6 +10006,10 @@ class _Zip:
 			var remap_str : String = "[remap]\n\npath=\"res://%s\"\n"
 			var file : File = File.new()
 			var files_for_removal : PoolStringArray = PoolStringArray()
+			var remove_remapped : bool = false
+			# Disabled until this can be made reliable
+			# i.e. driver compiler is smart enough to have all processing be compiled rather than raw data.
+#			var remove_remapped : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","remove_remapped_scripts_on_compile", false)
 			var adding_files : Dictionary = Dictionary()
 			for file_path in zip.list_files():
 				if file_path.get_extension() == "gd":
@@ -10018,10 +10051,15 @@ class _Zip:
 						adding_files[compiled_filename] = __write_hlz(var2bytes(data), salt)
 					else:
 						var gdc_path : String = file_path + "c"
+						var fnl : String = file_path.get_file().to_lower()
+						if remove_remapped and not (fnl.begins_with("modmain") and fnl.get_extension() == "gd"):
+							files_for_removal.append(file_path)
 						adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
 						adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
 			if adding_files:
 				zip.add_files_from_bytes(adding_files,true)
+			if remove_remapped and files_for_removal:
+				zip.remove_files(files_for_removal)
 			zip.close()
 		else:
 			success = false
