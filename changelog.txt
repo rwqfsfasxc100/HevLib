@@ -1,3 +1,8 @@
+[1.18.17]
+
+1=* Added `register_capability` (bool) to the `needs_config` for node registers.
+1.1=* Used to define a config to register as if the equipment needs it (such as having the `capabilityLock` flag set for Equipment menu entries)
+
 [1.18.16]
 
 1=* Added `Double-tap weapons` to the Equipment tab of HevLib's config

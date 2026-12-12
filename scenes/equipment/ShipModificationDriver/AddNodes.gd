@@ -111,8 +111,11 @@ func hl_add_nodes_make_node_mods():
 		
 		var needs_config : Dictionary = node_data["needs_config"]
 		if needs_config:
-			var nk : Array = needs_config.keys()
-			if "slot" in nk and "system" in nk and not getConfig(needs_config.slot,"") == needs_config.system:
+			var slot : String = needs_config.get("slot","")
+			var system : String = needs_config.get("system","")
+			if needs_config.get("register_capability",false):
+				registerCapability(slot, system)
+			if slot and system and not getConfig(slot,"") == system:
 				continue
 		
 		var childNames : PoolStringArray = PoolStringArray()
@@ -402,7 +405,7 @@ func hl_add_nodes_process_node_definitons():
 					"position_data":pos_basic,
 					"ships_to_ignore":ignore,
 					"recurse_to_variants":recursive,
-					"needs_config":needs_config
+					"needs_config":needs_config,
 				}
 			else:
 				pointers_hl_addnodes.l("ERROR: Failed to load node register located at [%s], skipping" % filepath,"NodeDefinitions")
