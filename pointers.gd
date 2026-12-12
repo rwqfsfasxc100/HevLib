@@ -265,6 +265,8 @@ func _init(e,v,w,cn,cd):
 
 var os : Object = ClassDB.instance("_OS")
 
+const VARIABLE_FETCH_DIR = "user://cache/Variable_Fetch/"
+
 func _physics_process(delta : float):
 	emit_signal("physics_process_tick",delta)
 	logging_current_frame_timer += 1
@@ -834,6 +836,10 @@ const THREADING_MULTIREQUEST_ASYNC_REQUEST_LOG = "[%d] Requesting multiple async
 const THREADING_SINGLEREQUEST_NULL_RETURN_ERR_LOG = "[%d] Thread returned null when expecting an output @ %s"
 const THREADING_SINGLEREQUEST_REQUEST_LOG = "[%d] Requesting single thread operation under request @ %d"
 const THREADING_SINGLEREQUEST_ASYNC_REQUEST_LOG = "[%d] Requesting single async thread operation under request @ %d"
+
+const TEXT_RESOURCE_EXT = PoolStringArray(["tscn","tres","gdshader","shader"])
+const CACHED_TRES_PATH : String = VARIABLE_FETCH_DIR + "text_resource.tres"
+const CACHED_RES_PATH : String = VARIABLE_FETCH_DIR + "resource.res"
 
 class _Achievements:
 	func ready():
@@ -2340,7 +2346,7 @@ class _DataFormat:
 		_savedObjects.append(scene)
 	
 	static func __replace_scene(scene_data : String,override_path : String = "",scene_file_path : String = "",cache_scene : bool = true,pointers : HevLibPointers = non_static["pointers"]) -> PackedScene:
-		var scene_replacement : String = (scene_file_path) if scene_file_path else ("user://cache/Variable_Fetch/scene_replacement_%d.tscn" % Time.get_ticks_usec())
+		var scene_replacement : String = (scene_file_path) if scene_file_path else ("scene_replacement_%d.tscn" % Time.get_ticks_usec())
 		pointers.l("__replace scene called with [override: %s / store path: %s / force cache: %s]" % [override_path,scene_replacement,str(cache_scene)],log_header)
 		var file : File = File.new()
 		file.open(scene_replacement,File.WRITE)
@@ -3887,10 +3893,10 @@ script = ExtResource( 4 )"""
 					data["prevent_ships"] = PoolStringArray([data["prevent_ships"]])
 				ship_limitation_string += "\nprevent_ships = [\"%s\"]" % "\",\"".join(PoolStringArray(data["prevent_ships"]))
 		
-		file.open("user://cache/Variable_Fetch/upgrades.tscn",File.WRITE)
+		file.open(VARIABLE_FETCH_DIR + "upgrades.tscn",File.WRITE)
 		file.store_string(concat)
 		file.close()
-		file.open("user://cache/Variable_Fetch/ship_limitations.tscn",File.WRITE)
+		file.open(VARIABLE_FETCH_DIR + "ship_limitations.tscn",File.WRITE)
 		file.store_string(ship_limitation_string)
 		file.close()
 	
@@ -7231,9 +7237,9 @@ class _ManifestV2:
 			["res://HevLib/scenes/ship_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
 			["user://cache/Minerals/cg.gd", -INF, "res://CurrentGame.gd"],
 			["user://cache/Minerals/as.gd", -INF, "res://AsteroidSpawner.gd"],
-			["user://cache/Variable_Fetch/derelict_expansion.tscn", -INF, "res://comms/conversation/subtrees/DIALOG_DERELICT_RANDOM.tscn"],
-			["user://cache/Variable_Fetch/upgrades.tscn", -INF, "res://enceladus/Upgrades.tscn"],
-			["user://cache/Variable_Fetch/ship_limitations.tscn", -INF, "res://enceladus/Upgrades.tscn"],
+			[VARIABLE_FETCH_DIR + "derelict_expansion.tscn", -INF, "res://comms/conversation/subtrees/DIALOG_DERELICT_RANDOM.tscn"],
+			[VARIABLE_FETCH_DIR + "upgrades.tscn", -INF, "res://enceladus/Upgrades.tscn"],
+			[VARIABLE_FETCH_DIR + "ship_limitations.tscn", -INF, "res://enceladus/Upgrades.tscn"],
 			["res://HevLib/scenes/ship_driver/TheRing.gd", -INF, "res://TheRing.gd"],
 			["res://HevLib/scripts/Namer.gd", -INF, "res://namer/Namer.gd"],
 			["res://HevLib/events/TheRing.gd", -INF, "res://TheRing.gd"],
@@ -7242,7 +7248,7 @@ class _ManifestV2:
 			["res://HevLib/events/controls/ship-ctrl.gd", -INF, "res://ships/ship-ctrl.gd"],
 			["res://HevLib/events/controls/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
 			["res://HevLib/events/chaos_map/RingTelescopeView.tscn", -INF, "res://hud/components/RingTelescopeView.tscn"],
-			["user://cache/Variable_Fetch/st.gd", INF, "res://Settings.gd"],
+			[VARIABLE_FETCH_DIR + "st.gd", INF, "res://Settings.gd"],
 			["res://HevLib/events/custom_events/TheRing.gd", -INF, "res://TheRing.gd"],
 			["res://HevLib/scenes/notification_driver/Notifications.tscn", -INF, "res://achievement/Notifications.tscn"],
 			["res://HevLib/scenes/notification_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
@@ -8223,7 +8229,7 @@ class _NodeAccess:
 			compacted_string += "[node name=\"DIALOG_DERELICT_SWITCH_CREW|%d\" type=\"Node\" parent=\".\" index=\"%d\"]\nscript = ExtResource( 2 )\nmyLine = false\nfaceless = true\nimportChildren = NodePath(\"../DIALOG_DERELICT_GO_AND_BRING_IT\")\nagenda = \"CREW/%d\"\nagendaNotSame = true\n\n" % [i,i + 4,i]
 		
 		var file : File = File.new()
-		file.open("user://cache/Variable_Fetch/derelict_expansion.tscn",File.WRITE)
+		file.open(VARIABLE_FETCH_DIR + "derelict_expansion.tscn",File.WRITE)
 		file.store_string(compacted_string)
 		file.close()
 	
@@ -8978,7 +8984,7 @@ func dbt_update_double_tap(how : bool):
 """
 		
 		# Builds the blank Settings extension
-		file.open("user://cache/Variable_Fetch/st.gd",File.WRITE)
+		file.open(VARIABLE_FETCH_DIR + "st.gd",File.WRITE)
 		file.store_string(("""extends "res://Settings.gd"
 
 var hl_edallowall : bool=false
@@ -9912,7 +9918,7 @@ class _Zip:
 		packer.pck_start(file_path)
 		for file_name in files.keys():
 			if file_name.begins_with("res://"):
-				var pkfilename : String = "user://cache/Variable_Fetch/writepck_%d" % Time.get_ticks_usec()
+				var pkfilename : String = VARIABLE_FETCH_DIR + "writepck_%d" % Time.get_ticks_usec()
 				file.open(pkfilename,File.WRITE)
 				file.store_buffer(non_static["pointers"].FileAccess.__file_output_to_buffer(files[file_name]))
 				file.close()
@@ -10012,7 +10018,8 @@ class _Zip:
 #			var remove_remapped : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","remove_remapped_scripts_on_compile", false)
 			var adding_files : Dictionary = Dictionary()
 			for file_path in zip.list_files():
-				if file_path.get_extension() == "gd":
+				var fext : String = file_path.get_extension()
+				if fext == "gd":
 					var l2 : String = file_path.get_slice("/",1) + "/"
 					if l2 in SUPPORTED_DRIVER_DIRS:
 						var compiled_filename : String = file_path.get_slice("/",0) + "/" + COMPILED_DRIVER_DIRECTORY + file_path.get_file().get_basename() + ".hldriver"
@@ -10056,6 +10063,19 @@ class _Zip:
 							files_for_removal.append(file_path)
 						adding_files[file_path + ".remap"] = (remap_str % gdc_path).to_utf8()
 						adding_files[gdc_path] = tokenizer.__decast_source(zip.read_file_as_string(file_path), CLASS_DECAST_NAMES, CLASS_DECAST_REF, true)
+#				elif fext in TEXT_RESOURCE_EXT:
+#					var text : String = zip.read_file_as_string(file_path)
+#					if not text.get_slice("\n",0).strip_edges(true,false).begins_with("["):
+#						continue
+#					file.open(CACHED_TRES_PATH,File.WRITE)
+#					file.store_string(text)
+#					file.close()
+#					var comp_res_path : String = file_path + ".converted.res"
+#					ResourceSaver.save(CACHED_RES_PATH,load(CACHED_TRES_PATH),ResourceSaver.FLAG_COMPRESS)
+#					adding_files[file_path + ".remap"] = (remap_str % comp_res_path).to_utf8()
+#					file.open(CACHED_RES_PATH,File.READ)
+#					adding_files[comp_res_path] = file.get_buffer(file.get_len())
+#					file.close()
 			if adding_files:
 				zip.add_files_from_bytes(adding_files,true)
 			if remove_remapped and files_for_removal:
@@ -10101,7 +10121,7 @@ func _notification(what):
 			l("Exiting game regularly","pointers")
 			storeLogCache()
 
-class _libdll extends Reference:
+class _libdll:
 	var file : File = File.new()
 	var data_store : Dictionary = Dictionary()
 	
