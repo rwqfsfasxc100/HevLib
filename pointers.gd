@@ -300,7 +300,7 @@ signal _updates_fetched
 func fetch_mod_updates():
 	var rHTTP : HTTPRequest = HTTPRequest.new()
 	add_child(rHTTP)
-	rHTTP.request("https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/refs/heads/main/manifest_path_store.json")
+	rHTTP.request("https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/refs/heads/main/zip_data.json")
 	var rba : Array = yield(rHTTP,"request_completed")
 	if not rba[0] and rba[1] == 200:
 		var p : Dictionary = JSON.parse(rba[3].get_string_from_utf8()).result

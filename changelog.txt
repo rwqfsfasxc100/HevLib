@@ -18,6 +18,7 @@
 6=* Finished documentation for the pointers script, and can be found in the documentation directory.
 7=* Achievements menu now only rebuilds when the modmenu is opened and doubled the delay between the construction of achievement and stat entries
 8=* Achievements menu button now uses the proper tooltip
+9=* Updates now use UpdateDB's unified mod download rather than a per-version basis.
 
 [1.18.17]
 
