@@ -40,21 +40,23 @@ onready var root = get_node_or_null("../../..")
 var applicable_mods : Dictionary = Dictionary()
 var exported_mods : Array = Array()
 
+var http : HTTPRequest = HTTPRequest.new()
+
 var pointers : HevLibPointers = ModLoader._savedObjects[0]
 var modPathPrefix : String = ""
 func _ready():
+	add_child(http)
 	var mods : Dictionary = pointers.ManifestV2.__get_mod_data()
+	var updatedb_data : Dictionary = pointers.mod_upd_registry
+	var updb_keys : Array = updatedb_data.keys()
 	for m in pointers.ManifestV2.__get_mod_list_keys():
 		var mod : Dictionary = mods[m]
 		if mod["manifest"]["has_manifest"]:
-			var manifest : Dictionary = mod["manifest"]["manifest_data"]
-			if "HEVLIB_GITHUB" in manifest["links"].keys():
-				var github : String = manifest["links"]["HEVLIB_GITHUB"].get("URL","")
-				if github:
-					var info : Dictionary = manifest["mod_information"]
-					var id : String = info["id"]
-					applicable_mods[id] = {"name":info["name"],"github_url":github}
-					exported_mods.append(id)
+			var info : Dictionary = mod["manifest"]["manifest_data"]["mod_information"]
+			var id : String = info["id"]
+			if id in updb_keys:
+				applicable_mods[id] = {"name":info["name"],"download_url":updatedb_data[id]["download_url"]}
+				exported_mods.append(id)
 	for mod in applicable_mods:
 		var m : Dictionary = applicable_mods[mod]
 		var label : Node = applicable_label.instance()
@@ -149,19 +151,21 @@ const zip_folder = "user://cache/updates/zip_cache/"
 var mods_to_download : Array = Array()
 func handle_downloads():
 	var this_mod : Dictionary = mods_to_download.pop_front()
-	var github : String = this_mod.get("github_url","")
+	var github : String = this_mod.get("download_url","")
 	if github:
-		if github.ends_with("/"):
-			github.rstrip("/")
-		if not github.ends_with("/releases"):
-			github += "/releases"
 		current_mod += 1
-		
 		var id : String = this_mod.get("id","Missing ID")
 		current_mod_text = TranslationServer.translate("HEVLIB_MODPACK_DOWNLOADING") % [current_mod,total_downloads,this_mod.get("name",id),id,already_installed]
-		pointers.Github.__get_github_release(github,zip_folder,self,true,"zip")
+		var df : String = zip_folder + github.get_file()
+		http.download_file = df
+		http.request(github)
+		var ret : Array = yield(http,"request_completed")
+		if ret[0] == OK and ret[1] == 200:
+			_downloaded_zip(df)
+			return
+	_downloaded_zip("")
 
-func _downloaded_zip(file : String, filepath : String):
+func _downloaded_zip(filepath : String):
 	if filepath:
 		var do_compile : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
 		_get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)

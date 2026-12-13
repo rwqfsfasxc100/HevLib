@@ -35,12 +35,12 @@ var pointers:HevLibPointers = ModLoader._savedObjects[0]
 
 onready var keybox = $PanelContainer / MarginContainer / VBoxContainer / CK / Keys
 
-var deleteButton:PackedScene = load("res://menu/DeleteKeybind.tscn")
+var deleteButton : PackedScene = load("res://menu/DeleteKeybind.tscn")
 onready var addPlayer = $PanelContainer / MarginContainer / VBoxContainer / CenterContainer / Add / AnimationPlayer
 onready var addButton = $PanelContainer / MarginContainer / VBoxContainer / CenterContainer / Add
 var revert
 
-export var button_path = NodePath("")
+export var button_path = NodePath()
 onready var hbttn = get_node(button_path)
 
 onready var mod = hbttn.get_parent().get_parent().CONFIG_MOD
@@ -188,15 +188,14 @@ func stopCapturing():
 	addButton.setColor()
 
 func applySettings():
-	var always_binds = hbttn.always_binds
-	always_binds.append_array(pointers.ConfigDriver.__get_value(mod,section,action,[]))
-	var vbinds = Settings.cfg.get("input",{})
-	if action in vbinds:
+	var always_binds : Array = hbttn.always_binds
+	always_binds.append_array(pointers.ConfigDriver.__get_value(mod,section,action, Array()))
+	var vbinds : Dictionary = Settings.cfg.get("input", Dictionary())
+	if action in vbinds.keys():
 		always_binds.append_array(vbinds[action])
-	var action_list = InputMap.get_action_list(action)
-	for action_name in action_list:
+	for action_name in InputMap.get_action_list(action):
 		InputMap.action_erase_event(action, action_name)
-	var opts = {}
+	var opts : Dictionary = Dictionary()
 	pointers.Keymapping.__load_input_data(action,always_binds,opts)
 
 func _on_Cancel_pressed():

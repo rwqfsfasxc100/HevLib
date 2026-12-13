@@ -299,16 +299,19 @@ func _process(_delta : float):
 				get_node(info_name).text = ar["name"]
 				get_node(info_version).text = ar["version_data"]["full_version_string"]
 				get_node(info_priority).text = str(ar["priority"])
-				get_node(info_mod_id).text = ar["manifest"]["manifest_data"]["mod_information"]["id"]
-				get_node(info_author).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["author"]))
-				get_node(info_desc_text).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["description"]))
-				get_node(info_desc_author).parse_bbcode(TranslationServer.translate(ar["manifest"]["manifest_data"]["mod_information"]["author"]))
-				var credits : PoolStringArray = PoolStringArray()
-				for c in ar["manifest"]["manifest_data"]["mod_information"]["credits"]:
-					credits.append(TranslationServer.translate(c))
-				get_node(info_desc_credits).parse_bbcode(credits.join("\n"))
-				var languages = ""
-				get_node(info_desc_languages).parse_bbcode(languages)
+				var has_manifest : bool = ar["manifest"]["has_manifest"]
+				if has_manifest:
+					var manifest : Dictionary = ar["manifest"]["manifest_data"]["mod_information"]
+					get_node(info_mod_id).text = manifest["id"]
+					get_node(info_author).parse_bbcode(TranslationServer.translate(manifest["author"]))
+					get_node(info_desc_text).parse_bbcode(TranslationServer.translate(manifest["description"]))
+					get_node(info_desc_author).parse_bbcode(TranslationServer.translate(manifest["author"]))
+					var credits : PoolStringArray = PoolStringArray()
+					for c in manifest["credits"]:
+						credits.append(TranslationServer.translate(c))
+					get_node(info_desc_credits).parse_bbcode(credits.join("\n"))
+					var languages = ""
+					get_node(info_desc_languages).parse_bbcode(languages)
 				get_node(info_icon).texture = iconTexture
 				get_node(info_settings_button).visible = true
 				get_node(info_links_button).visible = true

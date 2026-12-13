@@ -45,8 +45,6 @@ var DriverManagement : _DriverManagement = _DriverManagement.new()
 var Equipment : _Equipment = _Equipment.new()
 var Events : _Events = _Events.new()
 var FolderAccess : _FolderAccess = _FolderAccess.new()
-var Github : _Github = _Github.new()
-var HevLib : _HevLib = _HevLib.new()
 var Keymapping : _Keymapping = _Keymapping.new()
 var ManifestV2 : _ManifestV2 = _ManifestV2.new()
 var Math : _Math = _Math.new()
@@ -72,8 +70,6 @@ var Classes : Dictionary = {
 	"Events" : Events,
 	"FileAccess" : FileAccess,
 	"FolderAccess" : FolderAccess,
-	"Github" : Github,
-	"HevLib" : HevLib,
 	"Keymapping" : Keymapping,
 	"ManifestV2" : ManifestV2,
 	"Math" : Math,
@@ -124,69 +120,6 @@ func _init(e,v,w,cn,cd):
 	CLASS_DECAST_NAMES.append_array(cn)
 	CLASS_DECAST_REF.merge(cd)
 	
-	var prop_type : Dictionary = {
-		TYPE_AABB: "AABB",
-		TYPE_ARRAY: "Array",
-		TYPE_BASIS: "Basis",
-		TYPE_BOOL: "bool",
-		TYPE_COLOR: "Color",
-		TYPE_COLOR_ARRAY: "PoolColorArray",
-		TYPE_DICTIONARY: "Dictionary",
-		TYPE_INT: "int",
-		TYPE_INT_ARRAY: "PoolIntArray",
-		TYPE_NIL: "null",
-		TYPE_NODE_PATH: "NodePath",
-		TYPE_OBJECT: "Object",
-		TYPE_PLANE: "Plane",
-		TYPE_QUAT: "Quat",
-		TYPE_RAW_ARRAY: "PoolByteArray",
-		TYPE_REAL: "float",
-		TYPE_REAL_ARRAY: "PoolRealArray",
-		TYPE_RECT2: "Rect2",
-		TYPE_RID: "RID",
-		TYPE_STRING: "String",
-		TYPE_STRING_ARRAY: "PoolStringArray",
-		TYPE_TRANSFORM: "Transform",
-		TYPE_TRANSFORM2D: "Transform2D",
-		TYPE_VECTOR2: "Vector2",
-		TYPE_VECTOR2_ARRAY: "PoolVector2Array",
-		TYPE_VECTOR3: "Vector3",
-		TYPE_VECTOR3_ARRAY: "PoolVector3Array",
-	}
-	
-	var lib_dict : Dictionary = Dictionary()
-	var current_docs : Dictionary = load("res://HevLib/scripts/pointer_documentation.gd").get_script_constant_map()
-	for library in Classes.keys():
-		var cl : Reference = Classes[library]
-		var this_lib_dict : Dictionary = Dictionary()
-		for function in cl.get_method_list():
-			var extm = current_docs.get(library,Reference.new()).get("methods")
-			var existing_methods : Array = (extm if extm is Dictionary else Dictionary()).keys()
-			var funcname : String = function.name
-			if funcname.begins_with("__") and not funcname in existing_methods:
-				var func_data : Dictionary = {"description":"","args":Array(),"return":Array()}
-				for argument in function.args:
-					var type : int = argument.type
-					var type_string : String = (prop_type[type]) if (type != 17) else (argument["class_name"])
-					func_data.args.append("%s {is_optional}-> (%s) " % [argument.name, type_string])
-				var default_size : int = function.default_args.size()
-				var offset : int = function.args.size() - default_size
-				for i in offset:
-					func_data.args[i] = func_data.args[i].format({"is_optional":""})
-				for i in default_size:
-					var default : String = var2str(function.default_args[i]).replace("\"","'")
-					i += offset
-					func_data.args[i] = func_data.args[i].format({"is_optional":"(optional) "}) + ". Defaults to " + default
-				if function.return.type:
-					var type : int = function.return.type
-					var ret_data : Dictionary = function.return
-					func_data.return.append(((prop_type[type]) if (type != 17) else (ret_data["class_name"])) + ": ")
-				if func_data:
-					this_lib_dict[funcname] = func_data
-		if this_lib_dict:
-			lib_dict[library] = this_lib_dict
-	var data_str : String = JSON.print(lib_dict,"\t")
-	breakpoint
 	file.open("res://HevLib/scripts/driver_files.txt",File.READ)
 	SUPPORTED_DRIVER_FILES.append_array(str2var(file.get_as_text()))
 	file.close()
@@ -245,7 +178,7 @@ func _init(e,v,w,cn,cd):
 	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons", self, "HevLib", "HEVLIB_CONFIG_SECTION_EQUIPMENT", "double_tap_weapons")
 	ConfigDriver.__store_value("HevLib", "HEVLIB_CONFIG_SECTION_EVENTS", "disabled_events", Array())
 	
-	ManifestV2.__load_modlets()
+	ManifestV2.load_modlets()
 	
 	print("Pointers load: ",os.get_ticks_msec())
 	storeLogCache()
@@ -505,6 +438,70 @@ func storeLogCache():
 		file.store_string(logCache.join("\n") + "\n")
 		file.close()
 		logCache.clear()
+
+const prop_type : Dictionary = {
+		TYPE_AABB: "AABB",
+		TYPE_ARRAY: "Array",
+		TYPE_BASIS: "Basis",
+		TYPE_BOOL: "bool",
+		TYPE_COLOR: "Color",
+		TYPE_COLOR_ARRAY: "PoolColorArray",
+		TYPE_DICTIONARY: "Dictionary",
+		TYPE_INT: "int",
+		TYPE_INT_ARRAY: "PoolIntArray",
+		TYPE_NIL: "null",
+		TYPE_NODE_PATH: "NodePath",
+		TYPE_OBJECT: "Object",
+		TYPE_PLANE: "Plane",
+		TYPE_QUAT: "Quat",
+		TYPE_RAW_ARRAY: "PoolByteArray",
+		TYPE_REAL: "float",
+		TYPE_REAL_ARRAY: "PoolRealArray",
+		TYPE_RECT2: "Rect2",
+		TYPE_RID: "RID",
+		TYPE_STRING: "String",
+		TYPE_STRING_ARRAY: "PoolStringArray",
+		TYPE_TRANSFORM: "Transform",
+		TYPE_TRANSFORM2D: "Transform2D",
+		TYPE_VECTOR2: "Vector2",
+		TYPE_VECTOR2_ARRAY: "PoolVector2Array",
+		TYPE_VECTOR3: "Vector3",
+		TYPE_VECTOR3_ARRAY: "PoolVector3Array",
+	}
+
+func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
+	var lib_dict : Dictionary = Dictionary()
+	var current_docs : Dictionary = load("res://HevLib/scripts/pointer_documentation.gd").get_script_constant_map()
+	for library in Classes.keys():
+		var cl : Reference = Classes[library]
+		var this_lib_dict : Dictionary = Dictionary()
+		for function in cl.get_method_list():
+			var extm = current_docs.get(library,Reference.new()).get("methods")
+			var existing_methods : Array = (extm if extm is Dictionary else Dictionary()).keys()
+			var funcname : String = function.name
+			if funcname.begins_with("__") and (only_fetch_missing or not funcname in existing_methods):
+				var func_data : Dictionary = {"description":"","args":Array(),"return":Array()}
+				for argument in function.args:
+					var type : int = argument.type
+					var type_string : String = (prop_type[type]) if (type != 17) else (argument["class_name"])
+					func_data.args.append("%s {is_optional}-> (%s) " % [argument.name, type_string])
+				var default_size : int = function.default_args.size()
+				var offset : int = function.args.size() - default_size
+				for i in offset:
+					func_data.args[i] = func_data.args[i].format({"is_optional":""})
+				for i in default_size:
+					var default : String = var2str(function.default_args[i]).replace("\"","'")
+					i += offset
+					func_data.args[i] = func_data.args[i].format({"is_optional":"(optional) "}) + ". Defaults to " + default
+				if function.return.type:
+					var type : int = function.return.type
+					var ret_data : Dictionary = function.return
+					func_data.return.append(((prop_type[type]) if (type != 17) else (ret_data["class_name"])) + ": ")
+				if func_data:
+					this_lib_dict[funcname] = func_data
+		if this_lib_dict:
+			lib_dict[library] = this_lib_dict
+	return lib_dict
 
 const VANILLA_MOD_ENTRY_DATA = {
 	"name":"ΔV: Rings of Saturn",
@@ -1614,48 +1611,6 @@ class _ConfigDriver:
 			else:
 				return MDM.get_slice("/",2)
 		return ""
-	
-	static func __load_inputs_from_string_array(key : String, strings : Array):
-		var pointers : HevLibPointers = non_static["pointers"]
-		for i in strings:
-			if i.begins_with("Mouse "):
-				var event : InputEventMouseButton = InputEventMouseButton.new()
-				event.button_index = int(i.get_slice("Mouse ",1))
-				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-					InputMap.action_add_event(key, event)
-				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-			if i.begins_with("JoyButton "):
-				var event : InputEventJoypadButton = InputEventJoypadButton.new()
-				event.button_index = int(i.get_slice("JoyButton ",1))
-				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-					InputMap.action_add_event(key, event)
-				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-			if i.begins_with("JoyAxis "):
-				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
-				var axis_str : String = i.get_slice("JoyAxis ",1)
-				event.axis = abs(int(axis_str))
-				if axis_str.begins_with("-"):
-					event.axis_value = -1.0
-				else:
-					event.axis_value = 1.0
-				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-					InputMap.action_add_event(key, event)
-				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-			
-			else:
-				var event : InputEventKey = InputEventKey.new()
-				event.scancode = OS.find_scancode_from_string(i)
-				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-					InputMap.action_add_event(key, event)
-				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 	
 	static func set_button_focus(button,check_button):
 		var parent : Node = button.get_parent()
@@ -4696,7 +4651,7 @@ script = ExtResource( 4 )"""
 			}
 		]
 	
-	func __post_load_handling():
+	func post_load_handling():
 		pointers.Threading.__request_multiple_threads(thruster_data_to_write,true,true)
 		write_rpc_sensor_items()
 
@@ -4842,15 +4797,21 @@ class _FileAccess:
 		file.close()
 		return s
 	
-	static func __save_file_content(file_path : String,data : String):
+	static func __save_file_content(file_path : String, data : String):
 		var file : File = File.new()
 		file.open(file_path, File.WRITE)
 		file.store_string(data)
 		file.close()
 	
-	static func __store_default_if_file_missing(file_path : String,data : String) -> bool:
+	static func __save_file_buffer(file_path : String, data : PoolByteArray):
+		var file : File = File.new()
+		file.open(file_path, File.WRITE)
+		file.store_buffer(data)
+		file.close()
+	
+	static func __store_default_if_file_missing(file_path : String, data : PoolByteArray) -> bool:
 		if not File.new().file_exists(file_path):
-			__save_file_content(file_path,data)
+			__save_file_buffer(file_path,data)
 			return false
 		return true
 	
@@ -4964,11 +4925,11 @@ class _FileAccess:
 		file.open(file_path,File.READ)
 		var num : int = non_static["pointers"].DataFormat.__get_crc_32(file.get_buffer(file.get_len()))
 		file.close()
-		return (PoolByteArray([(num>>16)&0xFF,(num>>24)&0xFF,(num)&0xFF,(num>>8)&0xFF]).hex_encode() + ProjectSettings.localize_path(file_path)).sha256_text()
+		return (PoolByteArray([(num >> 16) & 0xFF,(num >> 24) & 0xFF,(num) & 0xFF,(num >> 8) & 0xFF]).hex_encode() + ProjectSettings.localize_path(file_path)).sha256_text()
 	
 	# Code sourced from lifelike's Godot Animator Import plugin
 	# https://github.com/lifelike/godot-animator-import
-	static func __save_stex(image : Image, file_path : String, flags : int=0):
+	static func __save_stex(image : Image, file_path : String, flags : int = 0):
 		var out_path : String = "%s.stex" % file_path.get_basename()
 		var tmppng : String = "%s-tmp.png" % file_path
 		image.save_png(tmppng)
@@ -5207,166 +5168,108 @@ class _FolderAccess:
 			pointers.NodeAccess.__exit(false,"CRITICAL ERROR! Cannot find the game's .PCK file, and is a likely indicator that your game is corrupted.\n\nPlease validate your game files. If this issue persists, please make a bug report at [https://forms.gle/RmC4Zgonp6frFgnK7] so this issue can be fixed as soon as possible.","pointers.FolderAccess",0.0,"",true)
 			return PoolStringArray()
 
-class _Github:
-	const log_header = "pointers.Github"
-	
-	static func __get_github_filesystem(URL : String, node_to_return_to : Node, behaviour : String = "normal", special_behaviour_data : String = ""):
-		var CRoot : Viewport = Tool.get_tree().get_root()
-		var gitHubFS : Node = load("res://HevLib/scenes/fetch_from_github/fs/FetchGithubData.tscn").instance()
-		gitHubFS.URL = URL
-		gitHubFS.ActOnModData = behaviour
-		gitHubFS.mod_version = special_behaviour_data
-		gitHubFS.nodeToReturnTo = node_to_return_to
-		gitHubFS.name = "git_filesystem_%d" % ((randi() % 32767) + 1)
-		CRoot.call_deferred("add_child",gitHubFS)
-	
-	static func __get_github_release(URL : String, folder : String, node_to_return_to : Node, get_pre_releases : bool = false, file_preference : String = "any", file_to_download : String = "first"):
-		var cancel : bool = false
-		var pointers : HevLibPointers = non_static["pointers"]
-		if node_to_return_to == null or (not node_to_return_to is Node):
-			cancel = true
-			var e : String = "Release Downloader ERROR! Provided node [%s] either does not exist or is not of [Node] type." % str(node_to_return_to)
-			pointers.l(e,log_header)
-			printerr(e)
-		if not node_to_return_to.has_method("_downloaded_zip"):
-			cancel = true
-			var e : String = "Release Downloader ERROR! Provided node [%s] does not have the method [_downloaded_zip]" % str(node_to_return_to)
-			pointers.l(e,log_header)
-			printerr(e)
-		if cancel: return
-		var CRoot : Viewport = Tool.get_tree().get_root()
-		var gitHubFS : Node = load("res://HevLib/scenes/fetch_from_github/releases/NetHandles.tscn").instance()
-		if not node_to_return_to.has_method("_get_github_progress"):
-			gitHubFS.state_progress = false
-			pointers.l("Release Downloader NOTICE! Provided node [%s] does not have the method [_get_github_progress]. No download progress will be reported." % str(node_to_return_to),log_header)
-		gitHubFS.releases_URL = URL
-		gitHubFS.folder = folder
-		gitHubFS.get_pre_releases = get_pre_releases
-		gitHubFS.file_preference = file_preference
-		gitHubFS.file_to_download = file_to_download
-		gitHubFS.nodeToReturnTo = node_to_return_to
-		gitHubFS.name = "git_release_%d" % ((randi() % 32767) + 1)
-		CRoot.call_deferred("add_child",gitHubFS)
-
-class _HevLib:
-	var pointers : HevLibPointers = non_static["pointers"]
-	func __get_lib_variables():
-		return {"AchievementData" : Dictionary(),"AchievementPercentageStats" : Dictionary()}
-	
-	func __get_lib_pointers(return_as_full_path : bool = false) -> Array:
-		var path = "res://HevLib/pointers/"
-		var files = pointers.FolderAccess.__fetch_folder_files(path)
-		if return_as_full_path:
-			var compileArray = Array()
-			for f in files:
-				compileArray.append(path + f)
-			return compileArray
-		else:return files
-	
-	func __get_pointer_functions(pointer : String, return_JSON : bool = false):
-		var path = "res://HevLib/pointers/"
-		var actualPointer = path + pointer.split("/")[- 1]
-		var pointerLoad = load(actualPointer).new()
-		var pFuncs = pointerLoad.get_method_list()
-		var methods = Dictionary()
-		for pFunc in pFuncs:
-			var pFuncName = pFunc.name
-			if pFuncName.begins_with("__"):
-				var data = pointerLoad.get_property_list()
-				var devHint = Dictionary()
-				for item in data:
-					if item.get("name") == "developer_hint":
-						devHint = pointerLoad.developer_hint
-				var desc = devHint.get(pFuncName, [TranslationServer.translate("HEVLIB_MISSING_DOCUMENTATION_1"),TranslationServer.translate("HEVLIB_MISSING_DOCUMENTATION_2")])
-				methods[pFuncName] = desc
-		if return_JSON:return var2str(methods)
-		else:return methods
-	
-	func __get_library_functionality(return_JSON : bool = false):
-		var path = "res://HevLib/pointers/"
-		var functions = Dictionary()
-		var files = pointers.FolderAccess.__fetch_folder_files(path)
-		for pointer in files:
-			var actualPointer = path + pointer.split("/")[- 1]
-			var pl = load(actualPointer)
-			var pointerLoad = pl.new()
-			var pFuncs = pointerLoad.get_method_list()
-			var methods = Dictionary()
-			for pFunc in pFuncs:
-				var pFuncName = pFunc.name
-				if pFuncName.begins_with("__"):
-					var data = pointerLoad.get_property_list()
-					var devHint = Dictionary()
-					for item in data:
-						if item.get("name") == "developer_hint":
-							devHint = pointerLoad.developer_hint
-					var desc = devHint.get(pFuncName, [TranslationServer.translate("HEVLIB_MISSING_DOCUMENTATION_1"),TranslationServer.translate("HEVLIB_MISSING_DOCUMENTATION_2")])
-					methods[pFuncName] = desc
-			functions[pointer] = methods
-		if return_JSON: return var2str(functions)
-		else:return functions
-
 class _Keymapping:
 	const log_header = "pointers.Keymapping"
 	
-	func __load_input_data(key : String, controls : Array,opts : Dictionary):
-		var file : File = File.new()
-		non_static["pointers"].defined_control_configs[key] = {"controls" : controls,"opts" : opts}
-		for revis in controls:
-			__add_inputs_to_inputmap(key,revis)
-	
-	static func __add_inputs_to_inputmap(key,controls):
-		if controls is String:
-			controls = [controls]
-		if not controls:
-			return
-		var i = controls[0]
+	static func __load_inputs_from_string_array(key : String, strings : PoolStringArray):
 		var pointers : HevLibPointers = non_static["pointers"]
-		if i.begins_with("Mouse "):
-			var event : InputEventMouseButton = InputEventMouseButton.new()
-			event.button_index = int(i.split("Mouse ")[1])
-			if not InputMap.action_has_event(key,event):
-				pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-				InputMap.action_add_event(key, event)
+		for i in strings:
+			if i.begins_with("Mouse "):
+				var event : InputEventMouseButton = InputEventMouseButton.new()
+				event.button_index = int(i.get_slice("Mouse ",1))
+				if not InputMap.action_has_event(key,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					InputMap.action_add_event(key, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+			if i.begins_with("JoyButton "):
+				var event : InputEventJoypadButton = InputEventJoypadButton.new()
+				event.button_index = int(i.get_slice("JoyButton ",1))
+				if not InputMap.action_has_event(key,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					InputMap.action_add_event(key, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+			if i.begins_with("JoyAxis "):
+				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
+				var axis_str : String = i.get_slice("JoyAxis ",1)
+				event.axis = abs(int(axis_str))
+				if axis_str.begins_with("-"):
+					event.axis_value = -1.0
+				else:
+					event.axis_value = 1.0
+				if not InputMap.action_has_event(key,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					InputMap.action_add_event(key, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 			else:
-				pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-		elif i.begins_with("JoyButton "):
-			var event : InputEventJoypadButton = InputEventJoypadButton.new()
-			event.button_index = int(i.split("JoyButton ")[1])
-			if not InputMap.action_has_event(key,event):
-				pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-				InputMap.action_add_event(key, event)
-			else:pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-		elif i.begins_with("JoyAxis "):
-			var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
-			event.axis = abs(int(i.split("JoyAxis ")[1]))
-			if i.split("JoyAxis ")[1].begins_with("-"):
-				event.axis_value = -1.0
-			else:
-				event.axis_value = 1.0
-			if not InputMap.action_has_event(key,event):
-				pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-				InputMap.action_add_event(key, event)
-			else:pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
-		else:
-			var event : InputEventKey = InputEventKey.new()
-			event.scancode = OS.find_scancode_from_string(i)
-			if not InputMap.action_has_event(key,event):
-				pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
-				InputMap.action_add_event(key, event)
-			else:pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+				var event : InputEventKey = InputEventKey.new()
+				event.scancode = OS.find_scancode_from_string(i)
+				if not InputMap.action_has_event(key,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					InputMap.action_add_event(key, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 	
+	func __load_input_data(input_action : String, controls : Array, opts : Dictionary):
+		non_static["pointers"].defined_control_configs[input_action] = {"controls" : controls, "opts" : opts}
+		for revis in controls:
+			if revis is String:
+				revis = PoolStringArray([revis])
+			if not revis:
+				return
+			var i : String = revis[0]
+			var pointers : HevLibPointers = non_static["pointers"]
+			if i.begins_with("Mouse "):
+				var event : InputEventMouseButton = InputEventMouseButton.new()
+				event.button_index = int(i.get_slice("Mouse ",1))
+				if not InputMap.action_has_event(input_action,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					InputMap.action_add_event(input_action, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+			elif i.begins_with("JoyButton "):
+				var event : InputEventJoypadButton = InputEventJoypadButton.new()
+				event.button_index = int(i.get_slice("JoyButton ",1))
+				if not InputMap.action_has_event(input_action,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					InputMap.action_add_event(input_action, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+			elif i.begins_with("JoyAxis "):
+				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
+				var axis_str : String = i.get_slice("JoyAxis ",1)
+				event.axis = abs(int(axis_str))
+				if axis_str.begins_with("-"):
+					event.axis_value = -1.0
+				else:
+					event.axis_value = 1.0
+				if not InputMap.action_has_event(input_action,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					InputMap.action_add_event(input_action, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+			else:
+				var event : InputEventKey = InputEventKey.new()
+				event.scancode = OS.find_scancode_from_string(i)
+				if not InputMap.action_has_event(input_action,event):
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					InputMap.action_add_event(input_action, event)
+				else:
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+		
 	const input_cache = Dictionary()
 	
-	static func __define_vanilla_binds():
-		var recache : bool = input_cache.empty()
+	static func __define_vanilla_binds() -> Dictionary:
 		if not input_cache:
 			for ie in __get_vanilla_action_list():
-				input_cache[ie] = Array()
+				var collection : PoolStringArray = PoolStringArray()
 				for event in InputMap.get_action_list(ie):
 					var ev : String = __event_to_string(event)
-					if not ev in input_cache[ie]:
-						input_cache[ie].append(ev)
+					if not ev in collection:
+						collection.append(ev)
+				input_cache[ie] = collection
 		return input_cache.duplicate(true)
 	
 	const formatted_vanilla_binds_store = Dictionary()
@@ -5381,15 +5284,14 @@ class _Keymapping:
 				current = pointers.ConfigDriver.__config_parse(VANILLA_BINDS_PATH)
 			if file.file_exists("user://settings.cfg"):
 				bound = pointers.ConfigDriver.__config_parse("user://settings.cfg").get("input",Dictionary())
-			var vanilla_binds = __define_vanilla_binds()
+			var vanilla_binds : Dictionary = __define_vanilla_binds()
 			var vopts : Dictionary = pointers.library_loader.get_key_overrides()
-			var missing = ""
+			var missing : String = ""
 			for ie in vanilla_binds.keys():
 				if ie in current:
 					formatted_vanilla_binds_store[ie] = current[ie]
 				else:
 					var sect : Dictionary = {"can_be_rebound" : false,"inputs" : Array(),"opts" : Dictionary()}
-					var dv = vanilla_binds[ie]
 					if ie in vopts:
 						sect["opts"] = vopts[ie].duplicate(true)
 					else:
@@ -5397,9 +5299,9 @@ class _Keymapping:
 						printerr("HevLib Keymapping: vanilla ActionEvent ",ie," does NOT have defined opt overrides.")
 					if ie in bound:
 						sect.can_be_rebound = true
-					for action in dv:
+					for action in vanilla_binds[ie]:
 						if action is String:
-							action = [action]
+							action = PoolStringArray([action])
 						sect.inputs.append(action)
 					formatted_vanilla_binds_store[ie] = sect
 			if missing:
@@ -5407,69 +5309,47 @@ class _Keymapping:
 			pointers.ConfigDriver.__config_store(formatted_vanilla_binds_store,VANILLA_BINDS_PATH)
 		return formatted_vanilla_binds_store.duplicate(true)
 	
-	static func __event_to_string(event):
+	static func __event_to_string(event : InputEvent) -> String:
 		if event is InputEventKey:
-			var key = OS.get_scancode_string(event.physical_scancode) if event.scancode == 0 else OS.get_scancode_string(event.scancode)
-			return key
+			return OS.get_scancode_string(event.physical_scancode) if event.scancode == 0 else OS.get_scancode_string(event.scancode)
 		elif event is InputEventJoypadMotion:
-			var v = sign(event.axis_value)
-			var a = event.axis * v
-			var joyAxisString = "JoyAxis " + str(a)
-			return joyAxisString
+			return "JoyAxis " + str(event.axis * sign(event.axis_value))
 		elif event is InputEventJoypadButton:
-			var joyButtonString = "JoyButton " + str(event.button_index)
-			return joyButtonString
+			return "JoyButton " + str(event.button_index)
 		elif event is InputEventMouseButton:
-			var mouseString = "Mouse " + str(event.button_index)
-			return mouseString
+			return "Mouse " + str(event.button_index)
 		return ""
 	
-	static func __string_to_scancode(event : String, give_type : bool = false) -> int:
-		if give_type:
-			var out = [null,null]
-			if event.begins_with("JoyAxis "):
-				var ac = int(event.split("JoyAxis ")[1])
-				var additive = (12000 * sign(ac))
-				var joyAxisString = ac + additive
-				out[0] = joyAxisString
-				out[1] = 3
-			elif event.begins_with("JoyButton "):
-				var joyButtonString = int(event.split("JoyButton ")[1]) + 11000
-				out[0] = joyButtonString
-				out[1] = 2
-			elif event.begins_with("Mouse "):
-				var mouseString = int(event.split("Mouse ")[1]) + 10000
-				out[0] = mouseString
-				out[1] = 1
-			else:
-				var key = OS.find_scancode_from_string(event)
-				out[0] = key
-				out[1] = 0
-			return out
+	static func __string_to_scancode(event : String) -> int:
+		if event.begins_with("JoyAxis "):
+			var raw : String = event.get_slice("JoyAxis ",1)
+			var ac : int = int(raw)
+			var sn : int = int(sign(ac))
+			if raw.begins_with("-"):
+				sn = -1
+			if sn == 0:
+				sn = 1
+			return ac + (12000 * sn)
+		elif event.begins_with("JoyButton "):
+			return 11000 + int(event.get_slice("JoyButton ",1))
+		elif event.begins_with("Mouse "):
+			return 10000 + int(event.get_slice("Mouse ",1))
 		else:
-			if event.begins_with("JoyAxis "):
-				var raw = event.split("JoyAxis ")[1]
-				var ac = int(raw)
-				var sn = sign(ac)
-				if raw.begins_with("-"):
-					sn = -1
-				if sn == 0:
-					sn = 1
-				var additive = (12000 * sn)
-				var joyAxisString = ac + additive
-				return joyAxisString
-			elif event.begins_with("JoyButton "):
-				var joyButtonString = int(event.split("JoyButton ")[1]) + 11000
-				return joyButtonString
-			elif event.begins_with("Mouse "):
-				var mouseString = int(event.split("Mouse ")[1]) + 10000
-				return mouseString
-			else:
-				var key = OS.find_scancode_from_string(event)
-				return key
+			return OS.find_scancode_from_string(event)
 	
-	static func __match_event_type(event):
-		var eventType = Array()
+	static func __scancode_type_from_string(event : String) -> PoolIntArray:
+		if event.begins_with("JoyAxis "):
+			return PoolIntArray([__string_to_scancode(event), 3])
+		elif event.begins_with("JoyButton "):
+			return PoolIntArray([__string_to_scancode(event), 2])
+		elif event.begins_with("Mouse "):
+			return PoolIntArray([__string_to_scancode(event), 1])
+		else:
+			return PoolIntArray([__string_to_scancode(event), 0])
+		return PoolIntArray([0,0])
+	
+	static func __match_event_type(event : InputEvent) -> PoolStringArray:
+		var eventType : PoolStringArray = PoolStringArray()
 		if event is InputEvent:
 			eventType.append("InputEvent")
 		if event is InputEventAction:
@@ -5502,32 +5382,32 @@ class _Keymapping:
 			eventType.append("InputEventWithModifiers")
 		return eventType
 	
-	static func __simulate_input_press(action,continuous = true):
+	static func __simulate_input_press(action : String, continuous : bool = true):
 		if continuous:
-			var ie = InputEventAction.new()
+			var ie : InputEventAction = InputEventAction.new()
 			ie.action = action
 			ie.pressed = true
 			Input.parse_input_event(ie)
 		else:
 			Input.action_press(action)
 	
-	static func __simulate_input_depress(action,continuous = true):
+	static func __simulate_input_depress(action : String, continuous : bool = true):
 		if continuous:
-			var ie = InputEventAction.new()
+			var ie : InputEventAction = InputEventAction.new()
 			ie.action = action
 			ie.pressed = false
 			Input.parse_input_event(ie)
 		else:
 			Input.action_release(action)
 	
-	const base_action_list = Array()
+	const base_action_list = PoolStringArray()
 	
-	static func __get_vanilla_action_list():
+	static func __get_vanilla_action_list() -> PoolStringArray:
 		if not base_action_list:
 			for setting in ProjectSettings.get_property_list():
 				if setting.name.begins_with('input/'):
-					base_action_list.append(setting.name.split("/")[1])
-		return base_action_list.duplicate(true)
+					base_action_list.append(setting.name.get_slice("/",1))
+		return base_action_list
 	
 	static func __get_built_in_action_list() -> PoolStringArray:
 		return PoolStringArray([
@@ -5546,14 +5426,15 @@ class _Keymapping:
 			"ui_end",
 		])
 	
-	static func __get_opts_from_key_data(key_data : Dictionary):
-#		var activation = key_data.get("activation","press") # can be `press`, `release`, or `both`. Defines when the keybind activates
-#		var context = key_data.get("context","in_game") # can be `in_game`, `in_menu`, or `both`. Defines whether the bind works in menus (OMS included) or in game
-#		var allow_empty_bind = key_data.get("allow_empty_bind",false) # Defines if an empty keybind is valid (always active)
-		var allow_extra_keys = key_data.get("allow_extra_keys",true) # Are additional keys allowed to be held to still activate the keybind
-		var order_sensitive = key_data.get("order_sensitive",true) # Defines if the keys have to be pressed in the order they were inputted
-		var exclusive = key_data.get("exclusive",false) # If true, then cancels other exclusive actions containing only part of the binds this action uses.
-		var opts = {
+	static func __get_opts_from_key_data(key_data : Dictionary) -> Dictionary:
+		# Add this to docs script when keybinds are finished.
+#		var activation : String = key_data.get("activation","press") # can be `press`, `release`, or `both`. Defines when the keybind activates
+#		var context : String = key_data.get("context","in_game") # can be `in_game`, `in_menu`, or `both`. Defines whether the bind works in menus (OMS included) or in game
+#		var allow_empty_bind : bool = key_data.get("allow_empty_bind",false) # Defines if an empty keybind is valid (always active)
+		var allow_extra_keys : bool = key_data.get("allow_extra_keys",true) # Are additional keys allowed to be held to still activate the keybind
+		var order_sensitive : bool = key_data.get("order_sensitive",true) # Defines if the keys have to be pressed in the order they were inputted
+		var exclusive : bool = key_data.get("exclusive",false) # If true, then cancels other exclusive actions containing only part of the binds this action uses.
+		var opts : Dictionary = {
 #			"activation" : activation,
 #			"context" : context,
 #			"allow_empty_bind" : allow_empty_bind,
@@ -5563,33 +5444,33 @@ class _Keymapping:
 		}
 		return opts
 	
-	static func __create_input_event(action : String, event : Array,opts : Dictionary):
+	static func __create_input_event(action : String, event : Array, opts : Dictionary):
 		for ev in event:
 			if opts.order_sensitive:
-				var scan = __string_to_scancode(ev[-1],true)
+				var scan : Array = __scancode_type_from_string(ev[-1])
 				match scan[1]:
 					0:
-						var ie = InputEventKey.new()
-						var s = scan[0]
+						var ie : InputEventKey = InputEventKey.new()
+						var s : int = scan[0]
 						ie.scancode = s
 						ie.physical_scancode = s
-						InputMap.action_add_event(action,ie)
+						InputMap.action_add_event(action, ie)
 					1:
-						var ie = InputEventMouseButton.new()
-						var s = scan[0] - 10000
+						var ie : InputEventMouseButton = InputEventMouseButton.new()
+						var s : int = scan[0] - 10000
 						ie.button_index = s
 						InputMap.action_add_event(action,ie)
 					2:
-						var ie = InputEventJoypadButton.new()
-						var s = scan[0] - 11000
+						var ie : InputEventJoypadButton = InputEventJoypadButton.new()
+						var s : int = scan[0] - 11000
 						ie.button_index = s
 						InputMap.action_add_event(action,ie)
 					3:
-						var ie = InputEventJoypadMotion.new()
-						var so = scan[0]
-						var sig = sign(so)
-						var s = 0
-						var negoffset = (12000 * sig)
+						var ie : InputEventJoypadMotion = InputEventJoypadMotion.new()
+						var so : int = scan[0]
+						var sig : int = sign(so)
+						var s : int = 0
+						var negoffset : int = (12000 * sig)
 						if sig != -1:
 							sig = 1
 							s = so - negoffset
@@ -5599,33 +5480,33 @@ class _Keymapping:
 						ie.axis_value = sig
 						InputMap.action_add_event(action,ie)
 			else:
-				var scans = Array()
+				var scans : Array = Array()
 				for sc in ev:
-					scans.append(__string_to_scancode(sc,true))
+					scans.append(__scancode_type_from_string(sc))
 				for scan in scans:
 					match scan[1]:
 						0:
-							var ie = InputEventKey.new()
-							var s = scan[0]
+							var ie : InputEventKey = InputEventKey.new()
+							var s : int = scan[0]
 							ie.scancode = s
 							ie.physical_scancode = s
 							InputMap.action_add_event(action,ie)
 						1:
-							var ie = InputEventMouseButton.new()
-							var s = scan[0] - 10000
+							var ie : InputEventMouseButton = InputEventMouseButton.new()
+							var s : int = scan[0] - 10000
 							ie.button_index = s
 							InputMap.action_add_event(action,ie)
 						2:
-							var ie = InputEventJoypadButton.new()
-							var s = scan[0] - 11000
+							var ie : InputEventJoypadButton = InputEventJoypadButton.new()
+							var s : int = scan[0] - 11000
 							ie.button_index = s
 							InputMap.action_add_event(action,ie)
 						3:
-							var ie = InputEventJoypadMotion.new()
-							var so = scan[0]
-							var sig = sign(so)
-							var s = 0
-							var negoffset = (12000 * sig)
+							var ie : InputEventJoypadMotion = InputEventJoypadMotion.new()
+							var so : int = scan[0]
+							var sig : int = sign(so)
+							var s : int = 0
+							var negoffset : int = (12000 * sig)
 							if sig != -1:
 								sig = 1
 								s = so - negoffset
@@ -5657,7 +5538,7 @@ class _ManifestV2:
 	
 	const log_header = "pointers.ManifestV2"
 	
-	static func __get_mod_data():
+	static func __get_mod_data() -> Dictionary:
 		if not cached_mod_list:
 			var pointers : HevLibPointers = non_static["pointers"]
 			var base : _ManifestV2 = pointers.ManifestV2
@@ -6133,32 +6014,6 @@ class _ManifestV2:
 			return b1 < b2
 		return false
 	
-	static func __compare_versions(checked_mod_data : Dictionary) -> bool:
-		var installed_mods : Dictionary = __get_mod_data()
-		var check_keys : Array = checked_mod_data.keys()
-		var check_name : String = checked_mod_data[check_keys[0]].get("name","")
-		var installed_dict : Dictionary = Dictionary()
-		for installed_mod in __get_mod_list_keys():
-			if installed_mods[installed_mod].get("name","") == check_name:
-				installed_dict = installed_mods[installed_mod].duplicate()
-				break
-		if not installed_dict:
-			return false
-		var checked_manifest_version : float = checked_mod_data[check_keys[0]]["manifest"]["manifest_version"]
-		if checked_manifest_version < 2.0:
-			return false
-		if checked_manifest_version > installed_dict["manifest"]["manifest_version"]:
-			return true
-		var checked_mod_version : Array = checked_mod_data[check_keys[0]]["version_data"]["full_version_array"]
-		var installed_mod_version : Array = installed_dict["version_data"]["full_version_array"]
-		if checked_mod_version[0] > installed_mod_version[0]:
-			return true
-		if checked_mod_version[1] > installed_mod_version[1]:
-			return true
-		if checked_mod_version[2] > installed_mod_version[2]:
-			return true
-		return false
-	
 	static func __concat_mod_info(mod_path : String) -> Dictionary:
 		var pointers : HevLibPointers = non_static["pointers"]
 		if not pointers.FileAccess.__file_exists(mod_path):
@@ -6182,7 +6037,7 @@ class _ManifestV2:
 			return {"constants" : constants,"script_path" : mod_path,"mod_type" : "modlet"}
 		return Dictionary()
 	
-	static func __make_mod_entry(mod : Dictionary):
+	static func __make_mod_entry(mod : Dictionary) -> Dictionary:
 		var mod_error : bool = false
 		var constants : Dictionary = mod.get("constants")
 		var script_path : String = mod.get("script_path")
@@ -6360,7 +6215,7 @@ class _ManifestV2:
 			if file.to_lower() == folder_path.to_lower() + "mod.manifest":
 				has_mod_manifest = true
 				var fp : String = folder_path + file
-				manifest_data = __parse_file_as_manifest(fp, true)
+				manifest_data = __parse_file_as_manifest(fp)
 				mod_name = manifest_data["mod_information"].get("name",mod_name)
 				legacy_mod_version = manifest_data["version"].get("version_string",legacy_mod_version)
 				mod_version_major = manifest_data["version"].get("version_major",mod_version_major)
@@ -6419,10 +6274,8 @@ class _ManifestV2:
 	
 	
 	
-	static func __parse_file_as_manifest(file_path : String, format_to_manifest_version : bool = true) -> Dictionary:
-		var cachevar : String = "%s:%s" % [file_path,format_to_manifest_version]
-		if not cachevar in cachedManifestKeys:
-			var out : Dictionary = Dictionary()
+	static func __parse_file_as_manifest(file_path : String) -> Dictionary:
+		if not file_path in cachedManifestKeys:
 			var pointers : HevLibPointers = non_static["pointers"]
 			var manifest_data : Dictionary = pointers.ConfigDriver.__config_parse(file_path)
 			var manifest_version : float = 1.0
@@ -6432,236 +6285,232 @@ class _ManifestV2:
 					manifest_version = float(nrv)
 				else:
 					manifest_version = 1.0
-			if format_to_manifest_version:
-				var dict_template : Dictionary = BASE_MANIFEST_TEMPLATE.duplicate(true)
-				var manifestKeys : PoolStringArray = PoolStringArray(manifest_data.keys())
-				match manifest_version:
-					1.0:
-						dict_template["mod_information"]["id"] = manifest_data["package"].get("id","")
-						dict_template["mod_information"]["name"] = manifest_data["package"].get("name","")
-						dict_template["mod_information"]["description"] = manifest_data["package"].get("description","MODMENU_DESCRIPTION_PLACEHOLDER")
+			var dict_template : Dictionary = BASE_MANIFEST_TEMPLATE.duplicate(true)
+			var manifestKeys : PoolStringArray = PoolStringArray(manifest_data.keys())
+			match manifest_version:
+				1.0:
+					dict_template["mod_information"]["id"] = manifest_data["package"].get("id","")
+					dict_template["mod_information"]["name"] = manifest_data["package"].get("name","")
+					dict_template["mod_information"]["description"] = manifest_data["package"].get("description","MODMENU_DESCRIPTION_PLACEHOLDER")
+					
+					if manifest_data["package"].get("github_homepage","") is String:
+						var url : String = manifest_data["package"]["github_homepage"]
+						if url:
+							dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
+					var discURL : String = manifest_data["package"].get("discord","")
+					if discURL:
+						dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
+					var nexusURL : String = manifest_data["package"].get("nexus","")
+					if nexusURL:
+						dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
+					var donationURL : String = manifest_data["package"].get("donations","")
+					if donationURL:
+						dict_template["links"]["HEVLIB_DONATIONS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(donationURL)}
+					var wikiURL : String = manifest_data["package"].get("wiki","")
+					if wikiURL:
+						dict_template["links"]["HEVLIB_WIKI"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(wikiURL)}
+					
+				2.0:
+					dict_template["mod_information"]["id"] = manifest_data["package"].get("id","")
+					dict_template["mod_information"]["name"] = manifest_data["package"].get("name","")
+					dict_template["version"]["version_major"] = manifest_data["package"].get("version_major",1)
+					dict_template["version"]["version_minor"] = manifest_data["package"].get("version_minor",0)
+					dict_template["version"]["version_bugfix"] = manifest_data["package"].get("version_bugfix",0)
+					dict_template["version"]["version_metadata"] = manifest_data["package"].get("version_metadata","")
+					dict_template["mod_information"]["description"] = manifest_data["package"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER")
+					if manifest_data["package"].get("github","") is Dictionary:
+						var url : String = manifest_data["package"]["github"]["link"]
+						if url:
+							dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
+					elif manifest_data["package"].get("github","") is String:
+						var url : String = manifest_data["package"]["github"]
+						if url:
+							dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
+					var discURL : String = manifest_data["package"].get("discord","")
+					if discURL:
+						dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
+					var nexusURL : String = manifest_data["package"].get("nexus","")
+					if nexusURL:
+						dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
+					var donationURL : String = manifest_data["package"].get("donations","")
+					if donationURL:
+						dict_template["links"]["HEVLIB_DONATIONS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(donationURL)}
+					var wikiURL : String = manifest_data["package"].get("wiki","")
+					if wikiURL:
+						dict_template["links"]["HEVLIB_WIKI"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(wikiURL)}
+					dict_template["mod_information"]["author"] = manifest_data["package"].get("author","Unknown")
+					dict_template["mod_information"]["credits"] = manifest_data["package"].get("credits",Array())
+					
+				2.1:
+					# information
+					if "mod_information" in manifestKeys:
+						dict_template["mod_information"]["id"] = String(manifest_data["mod_information"].get("id",""))
+						dict_template["mod_information"]["name"] = String(manifest_data["mod_information"].get("name",""))
+						dict_template["mod_information"]["description"] = String(manifest_data["mod_information"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER"))
+						dict_template["mod_information"]["author"] = String(manifest_data["mod_information"].get("author","Unknown"))
+						dict_template["mod_information"]["credits"] = PoolStringArray(manifest_data["mod_information"].get("credits",Array()))
+					
+					# versioning
+					if "version" in manifestKeys:
+						dict_template["version"]["version_major"] = int(manifest_data["version"].get("version_major",1))
+						dict_template["version"]["version_minor"] = int(manifest_data["version"].get("version_minor",0))
+						dict_template["version"]["version_bugfix"] = int(manifest_data["version"].get("version_bugfix",0))
+						dict_template["version"]["version_metadata"] = String(manifest_data["version"].get("version_metadata",""))
+					
+					# tags
+					if "tags" in manifestKeys:
+						var current_tags : Array = manifest_data["tags"].keys()
+						if "allow_achievements" in current_tags:
+							dict_template["tags"]["TAG_ALLOW_ACHIEVEMENTS"] = {"type" : "boolean","value" : manifest_data["tags"].get("allow_achievements")}
+						if "quality_of_life" in current_tags:
+							dict_template["tags"]["TAG_QOL"] = {"type" : "boolean","value" : manifest_data["tags"].get("quality_of_life")}
+						if "is_library_mod" in current_tags:
+							dict_template["library"]["is_library"] = manifest_data["tags"].get("is_library_mod")
+						if "uses_hevlib_research" in current_tags:
+							dict_template["tags"]["TAG_USING_HEVLIB_RESEARCH"] = {"type" : "boolean","value" : manifest_data["tags"].get("uses_hevlib_research")}
+						if "overhaul" in current_tags:
+							dict_template["tags"]["TAG_OVERHAUL"] = {"type" : "bool","value" : manifest_data["tags"].get("overhaul")}
+						if "visual" in current_tags:
+							dict_template["tags"]["TAG_VISUAL"] = {"type" : "bool","value" : manifest_data["tags"].get("visual")}
+						if "fun" in current_tags:
+							dict_template["tags"]["TAG_FUN"] = {"type" : "bool","value" : manifest_data["tags"].get("fun")}
+						if "user_interface" in current_tags:
+							dict_template["tags"]["TAG_UI"] = {"type" : "bool","value" : manifest_data["tags"].get("user_interface")}
 						
-						if manifest_data["package"].get("github_homepage","") is String:
-							var url : String = manifest_data["package"]["github_homepage"]
+						if "adds_ships" in current_tags:
+							dict_template["tags"]["TAG_ADDS_SHIPS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_ships")}
+						if "adds_equipment" in current_tags:
+							dict_template["tags"]["TAG_ADDS_EQUIPMENT"] = {"type" : "array","value" : manifest_data["tags"].get("adds_equipment")}
+						if "adds_gameplay_mechanics" in current_tags:
+							dict_template["tags"]["TAG_ADDS_GAMEPLAY_MECHANICS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_gameplay_mechanics")}
+						if "adds_events" in current_tags:
+							dict_template["tags"]["TAG_ADDS_EVENTS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_events")}
+						
+						if "handle_extra_crew" in current_tags:
+							dict_template["tags"]["TAG_HANDLE_EXTRA_CREW"] = {"type" : "integer","value" : manifest_data["tags"].get("handle_extra_crew")}
+					
+					# links
+					if "links" in manifestKeys:
+						if manifest_data["links"].get("github","") is Dictionary:
+							var url : String = manifest_data["links"]["github"]["link"]
 							if url:
 								dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
-						var discURL : String = manifest_data["package"].get("discord","")
+						elif manifest_data["links"].get("github","") is String:
+							var url : String = manifest_data["links"]["github"]
+							if url:
+								dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
+						var discURL : String = manifest_data["links"].get("discord","")
 						if discURL:
 							dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
-						var nexusURL : String = manifest_data["package"].get("nexus","")
+						var nexusURL : String = manifest_data["links"].get("nexus","")
 						if nexusURL:
 							dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
-						var donationURL : String = manifest_data["package"].get("donations","")
+						var donationURL : String = manifest_data["links"].get("donations","")
 						if donationURL:
 							dict_template["links"]["HEVLIB_DONATIONS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(donationURL)}
-						var wikiURL : String = manifest_data["package"].get("wiki","")
+						var wikiURL : String = manifest_data["links"].get("wiki","")
 						if wikiURL:
 							dict_template["links"]["HEVLIB_WIKI"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(wikiURL)}
-						
-					2.0:
-						dict_template["mod_information"]["id"] = manifest_data["package"].get("id","")
-						dict_template["mod_information"]["name"] = manifest_data["package"].get("name","")
-						dict_template["version"]["version_major"] = manifest_data["package"].get("version_major",1)
-						dict_template["version"]["version_minor"] = manifest_data["package"].get("version_minor",0)
-						dict_template["version"]["version_bugfix"] = manifest_data["package"].get("version_bugfix",0)
-						dict_template["version"]["version_metadata"] = manifest_data["package"].get("version_metadata","")
-						dict_template["mod_information"]["description"] = manifest_data["package"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER")
-						if manifest_data["package"].get("github","") is Dictionary:
-							var url : String = manifest_data["package"]["github"]["link"]
-							if url:
-								dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
-						elif manifest_data["package"].get("github","") is String:
-							var url : String = manifest_data["package"]["github"]
-							if url:
-								dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
-						var discURL : String = manifest_data["package"].get("discord","")
-						if discURL:
-							dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
-						var nexusURL : String = manifest_data["package"].get("nexus","")
-						if nexusURL:
-							dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
-						var donationURL : String = manifest_data["package"].get("donations","")
-						if donationURL:
-							dict_template["links"]["HEVLIB_DONATIONS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(donationURL)}
-						var wikiURL : String = manifest_data["package"].get("wiki","")
-						if wikiURL:
-							dict_template["links"]["HEVLIB_WIKI"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(wikiURL)}
-						dict_template["mod_information"]["author"] = manifest_data["package"].get("author","Unknown")
-						dict_template["mod_information"]["credits"] = manifest_data["package"].get("credits",Array())
-						
-					2.1:
-						# information
-						if "mod_information" in manifestKeys:
-							dict_template["mod_information"]["id"] = String(manifest_data["mod_information"].get("id",""))
-							dict_template["mod_information"]["name"] = String(manifest_data["mod_information"].get("name",""))
-							dict_template["mod_information"]["description"] = String(manifest_data["mod_information"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER"))
-							dict_template["mod_information"]["author"] = String(manifest_data["mod_information"].get("author","Unknown"))
-							dict_template["mod_information"]["credits"] = PoolStringArray(manifest_data["mod_information"].get("credits",Array()))
-						
-						# versioning
-						if "version" in manifestKeys:
-							dict_template["version"]["version_major"] = int(manifest_data["version"].get("version_major",1))
-							dict_template["version"]["version_minor"] = int(manifest_data["version"].get("version_minor",0))
-							dict_template["version"]["version_bugfix"] = int(manifest_data["version"].get("version_bugfix",0))
-							dict_template["version"]["version_metadata"] = String(manifest_data["version"].get("version_metadata",""))
-						
-						# tags
-						if "tags" in manifestKeys:
-							var current_tags : Array = manifest_data["tags"].keys()
-							if "allow_achievements" in current_tags:
-								dict_template["tags"]["TAG_ALLOW_ACHIEVEMENTS"] = {"type" : "boolean","value" : manifest_data["tags"].get("allow_achievements")}
-							if "quality_of_life" in current_tags:
-								dict_template["tags"]["TAG_QOL"] = {"type" : "boolean","value" : manifest_data["tags"].get("quality_of_life")}
-							if "is_library_mod" in current_tags:
-								dict_template["library"]["is_library"] = manifest_data["tags"].get("is_library_mod")
-							if "uses_hevlib_research" in current_tags:
-								dict_template["tags"]["TAG_USING_HEVLIB_RESEARCH"] = {"type" : "boolean","value" : manifest_data["tags"].get("uses_hevlib_research")}
-							if "overhaul" in current_tags:
-								dict_template["tags"]["TAG_OVERHAUL"] = {"type" : "bool","value" : manifest_data["tags"].get("overhaul")}
-							if "visual" in current_tags:
-								dict_template["tags"]["TAG_VISUAL"] = {"type" : "bool","value" : manifest_data["tags"].get("visual")}
-							if "fun" in current_tags:
-								dict_template["tags"]["TAG_FUN"] = {"type" : "bool","value" : manifest_data["tags"].get("fun")}
-							if "user_interface" in current_tags:
-								dict_template["tags"]["TAG_UI"] = {"type" : "bool","value" : manifest_data["tags"].get("user_interface")}
-							
-							if "adds_ships" in current_tags:
-								dict_template["tags"]["TAG_ADDS_SHIPS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_ships")}
-							if "adds_equipment" in current_tags:
-								dict_template["tags"]["TAG_ADDS_EQUIPMENT"] = {"type" : "array","value" : manifest_data["tags"].get("adds_equipment")}
-							if "adds_gameplay_mechanics" in current_tags:
-								dict_template["tags"]["TAG_ADDS_GAMEPLAY_MECHANICS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_gameplay_mechanics")}
-							if "adds_events" in current_tags:
-								dict_template["tags"]["TAG_ADDS_EVENTS"] = {"type" : "array","value" : manifest_data["tags"].get("adds_events")}
-							
-							if "handle_extra_crew" in current_tags:
-								dict_template["tags"]["TAG_HANDLE_EXTRA_CREW"] = {"type" : "integer","value" : manifest_data["tags"].get("handle_extra_crew")}
-						
-						# links
-						if "links" in manifestKeys:
-							if manifest_data["links"].get("github","") is Dictionary:
-								var url : String = manifest_data["links"]["github"]["link"]
-								if url:
-									dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
-							elif manifest_data["links"].get("github","") is String:
-								var url : String = manifest_data["links"]["github"]
-								if url:
-									dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
-							var discURL : String = manifest_data["links"].get("discord","")
-							if discURL:
-								dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
-							var nexusURL : String = manifest_data["links"].get("nexus","")
-							if nexusURL:
-								dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
-							var donationURL : String = manifest_data["links"].get("donations","")
-							if donationURL:
-								dict_template["links"]["HEVLIB_DONATIONS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(donationURL)}
-							var wikiURL : String = manifest_data["links"].get("wiki","")
-							if wikiURL:
-								dict_template["links"]["HEVLIB_WIKI"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(wikiURL)}
-							var bugreportsURL : String = manifest_data["links"].get("bug_reports","")
-							if bugreportsURL:
-								dict_template["links"]["HEVLIB_BUGREPORTS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(bugreportsURL)}
-						
-						# manifest definitions
-						if "manifest_definitions" in manifestKeys:
-							dict_template["manifest_definitions"]["manifest_version"] = float(manifest_data["manifest_definitions"].get("manifest_version",manifest_version))
-							dict_template["manifest_definitions"]["dependancy_mod_ids"] = Array(manifest_data["manifest_definitions"].get("dependancy_mod_ids",Array()))
-							dict_template["manifest_definitions"]["conflicting_mod_ids"] = Array(manifest_data["manifest_definitions"].get("conflicting_mod_ids",Array()))
-							dict_template["manifest_definitions"]["complementary_mod_ids"] = Array(manifest_data["manifest_definitions"].get("complementary_mod_ids",Array()))
-					2.2,2.3,2.4:
-						if "mod_information" in manifestKeys:
-							dict_template["mod_information"]["id"] = String(manifest_data["mod_information"].get("id",""))
-							dict_template["mod_information"]["name"] = String(manifest_data["mod_information"].get("name",""))
-							dict_template["mod_information"]["description"] = String(manifest_data["mod_information"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER"))
-							dict_template["mod_information"]["brief"] = String(manifest_data["mod_information"].get("brief",""))
-							dict_template["mod_information"]["author"] = String(manifest_data["mod_information"].get("author","Unknown"))
-							dict_template["mod_information"]["credits"] = PoolStringArray(manifest_data["mod_information"].get("credits",Array()))
-						
-						if "version" in manifestKeys:
-							dict_template["version"]["version_major"] = int(manifest_data["version"].get("version_major",1))
-							dict_template["version"]["version_minor"] = int(manifest_data["version"].get("version_minor",0))
-							dict_template["version"]["version_bugfix"] = int(manifest_data["version"].get("version_bugfix",0))
-							dict_template["version"]["version_metadata"] = String(manifest_data["version"].get("version_metadata",""))
-						
-						if "manifest_definitions" in manifestKeys:
-							dict_template["manifest_definitions"]["manifest_version"] = float(manifest_data["manifest_definitions"].get("manifest_version",manifest_version))
-							dict_template["manifest_definitions"]["dependancy_mod_ids"] = Array(manifest_data["manifest_definitions"].get("dependancy_mod_ids",Array()))
-							dict_template["manifest_definitions"]["conflicting_mod_ids"] = Array(manifest_data["manifest_definitions"].get("conflicting_mod_ids",Array()))
-							dict_template["manifest_definitions"]["complementary_mod_ids"] = Array(manifest_data["manifest_definitions"].get("complementary_mod_ids",Array()))
-							dict_template["manifest_definitions"]["manifest_url"] = String(manifest_data["manifest_definitions"].get("manifest_url",""))
-							dict_template["manifest_definitions"]["changelog_path"] = String(manifest_data["manifest_definitions"].get("changelog_path",""))
-							dict_template["manifest_definitions"]["modlet_priority"] = int(manifest_data["manifest_definitions"].get("modlet_priority",0))
-							dict_template["manifest_definitions"]["expected_manifest_path"] = String(manifest_data["manifest_definitions"].get("expected_manifest_path",""))
-							dict_template["manifest_definitions"]["minimum_game_version"] = PoolIntArray(manifest_data["manifest_definitions"].get("minimum_game_version",PoolIntArray([0,0,0])))
-							dict_template["manifest_definitions"]["maximum_game_version"] = PoolIntArray(manifest_data["manifest_definitions"].get("maximum_game_version",PoolIntArray([0,0,0])))
-						
-						if "links" in manifestKeys:
-							var links : Dictionary = manifest_data["links"]
-							var ovLinks : Dictionary = Dictionary()
-							for link in links.keys():
-								var ld = links[link]
-								if ld is Dictionary:
-									if "URL" in ld and ld.URL is String:
-										ld.URL = pointers.DataFormat.__ensure_string_is_url(ld.URL)
-										ovLinks[link] = ld
-							if ovLinks:
-								dict_template["links"] = ovLinks
-						if "tags" in manifestKeys:
-							var tags : Dictionary = manifest_data["tags"]
-							var ovTags : Dictionary = Dictionary()
-							for tag in tags.keys():
-								var td = tags[tag]
-								if td is Dictionary:
-									if "type" in td and "value" in td and td.type is String:
-										ovTags[tag] = td
-							if ovTags:
-								dict_template["tags"] = ovTags
-						if "languages" in manifestKeys:
-							var languages : Dictionary = manifest_data["languages"]
-							for language in languages.keys():
-								var ld = languages[language]
-								if ld is String:
-									dict_template["languages"][language] = ld
-								elif ld is int or ld is float:
-									dict_template["languages"][language] = str(ld) + "%"
-						if "library" in manifestKeys:
-							dict_template["library"]["is_library"] = manifest_data["library"].get("is_library",false)
-							dict_template["library"]["always_display"] = manifest_data["library"].get("always_display",false)
-						if "configs" in manifestKeys:
-							var configs : Dictionary = manifest_data["configs"]
-							var ovConfigs : Dictionary = Dictionary()
-							for section in configs.keys():
-								var sec_data : Dictionary = configs[section]
-								for cfname in sec_data.keys():
-									var cfdata : Dictionary = sec_data[cfname]
-									var type : String = cfdata.get("type","")
-									if cfdata.get("disabled",false):
-										pointers.l("Config %s/%s is disabled, skipping" % [section,cfname],log_header)
-									elif not (type or type is String):
-										var err : String = "Config %s @ %s does not define a type, skipping" % [cfname,section]
-										printerr(err)
-										pointers.l(err,log_header)
+						var bugreportsURL : String = manifest_data["links"].get("bug_reports","")
+						if bugreportsURL:
+							dict_template["links"]["HEVLIB_BUGREPORTS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(bugreportsURL)}
+					
+					# manifest definitions
+					if "manifest_definitions" in manifestKeys:
+						dict_template["manifest_definitions"]["manifest_version"] = float(manifest_data["manifest_definitions"].get("manifest_version",manifest_version))
+						dict_template["manifest_definitions"]["dependancy_mod_ids"] = Array(manifest_data["manifest_definitions"].get("dependancy_mod_ids",Array()))
+						dict_template["manifest_definitions"]["conflicting_mod_ids"] = Array(manifest_data["manifest_definitions"].get("conflicting_mod_ids",Array()))
+						dict_template["manifest_definitions"]["complementary_mod_ids"] = Array(manifest_data["manifest_definitions"].get("complementary_mod_ids",Array()))
+				2.2,2.3,2.4:
+					if "mod_information" in manifestKeys:
+						dict_template["mod_information"]["id"] = String(manifest_data["mod_information"].get("id",""))
+						dict_template["mod_information"]["name"] = String(manifest_data["mod_information"].get("name",""))
+						dict_template["mod_information"]["description"] = String(manifest_data["mod_information"].get("description","HEVLIB_DESCRIPTION_PLACEHOLDER"))
+						dict_template["mod_information"]["brief"] = String(manifest_data["mod_information"].get("brief",""))
+						dict_template["mod_information"]["author"] = String(manifest_data["mod_information"].get("author","Unknown"))
+						dict_template["mod_information"]["credits"] = PoolStringArray(manifest_data["mod_information"].get("credits",Array()))
+					
+					if "version" in manifestKeys:
+						dict_template["version"]["version_major"] = int(manifest_data["version"].get("version_major",1))
+						dict_template["version"]["version_minor"] = int(manifest_data["version"].get("version_minor",0))
+						dict_template["version"]["version_bugfix"] = int(manifest_data["version"].get("version_bugfix",0))
+						dict_template["version"]["version_metadata"] = String(manifest_data["version"].get("version_metadata",""))
+					
+					if "manifest_definitions" in manifestKeys:
+						dict_template["manifest_definitions"]["manifest_version"] = float(manifest_data["manifest_definitions"].get("manifest_version",manifest_version))
+						dict_template["manifest_definitions"]["dependancy_mod_ids"] = Array(manifest_data["manifest_definitions"].get("dependancy_mod_ids",Array()))
+						dict_template["manifest_definitions"]["conflicting_mod_ids"] = Array(manifest_data["manifest_definitions"].get("conflicting_mod_ids",Array()))
+						dict_template["manifest_definitions"]["complementary_mod_ids"] = Array(manifest_data["manifest_definitions"].get("complementary_mod_ids",Array()))
+						dict_template["manifest_definitions"]["manifest_url"] = String(manifest_data["manifest_definitions"].get("manifest_url",""))
+						dict_template["manifest_definitions"]["changelog_path"] = String(manifest_data["manifest_definitions"].get("changelog_path",""))
+						dict_template["manifest_definitions"]["modlet_priority"] = int(manifest_data["manifest_definitions"].get("modlet_priority",0))
+						dict_template["manifest_definitions"]["expected_manifest_path"] = String(manifest_data["manifest_definitions"].get("expected_manifest_path",""))
+						dict_template["manifest_definitions"]["minimum_game_version"] = PoolIntArray(manifest_data["manifest_definitions"].get("minimum_game_version",PoolIntArray([0,0,0])))
+						dict_template["manifest_definitions"]["maximum_game_version"] = PoolIntArray(manifest_data["manifest_definitions"].get("maximum_game_version",PoolIntArray([0,0,0])))
+					
+					if "links" in manifestKeys:
+						var links : Dictionary = manifest_data["links"]
+						var ovLinks : Dictionary = Dictionary()
+						for link in links.keys():
+							var ld = links[link]
+							if ld is Dictionary:
+								if "URL" in ld and ld.URL is String:
+									ld.URL = pointers.DataFormat.__ensure_string_is_url(ld.URL)
+									ovLinks[link] = ld
+						if ovLinks:
+							dict_template["links"] = ovLinks
+					if "tags" in manifestKeys:
+						var tags : Dictionary = manifest_data["tags"]
+						var ovTags : Dictionary = Dictionary()
+						for tag in tags.keys():
+							var td = tags[tag]
+							if td is Dictionary:
+								if "type" in td and "value" in td and td.type is String:
+									ovTags[tag] = td
+						if ovTags:
+							dict_template["tags"] = ovTags
+					if "languages" in manifestKeys:
+						var languages : Dictionary = manifest_data["languages"]
+						for language in languages.keys():
+							var ld = languages[language]
+							if ld is String:
+								dict_template["languages"][language] = ld
+							elif ld is int or ld is float:
+								dict_template["languages"][language] = str(ld) + "%"
+					if "library" in manifestKeys:
+						dict_template["library"]["is_library"] = manifest_data["library"].get("is_library",false)
+						dict_template["library"]["always_display"] = manifest_data["library"].get("always_display",false)
+					if "configs" in manifestKeys:
+						var configs : Dictionary = manifest_data["configs"]
+						var ovConfigs : Dictionary = Dictionary()
+						for section in configs.keys():
+							var sec_data : Dictionary = configs[section]
+							for cfname in sec_data.keys():
+								var cfdata : Dictionary = sec_data[cfname]
+								var type : String = cfdata.get("type","")
+								if cfdata.get("disabled",false):
+									pointers.l("Config %s/%s is disabled, skipping" % [section,cfname],log_header)
+								elif not (type or type is String):
+									var err : String = "Config %s @ %s does not define a type, skipping" % [cfname,section]
+									printerr(err)
+									pointers.l(err,log_header)
+								else:
+									if not section in ovConfigs.keys():
+										ovConfigs[section] = {cfname:cfdata}
 									else:
-										if not section in ovConfigs.keys():
-											ovConfigs[section] = {cfname:cfdata}
-										else:
-											ovConfigs[section][cfname] = cfdata
-							if ovConfigs:
-								pointers.l("Parsed configs for %s, has disabled configs: [%s]" % [file_path,configs.hash() != ovConfigs.hash()],log_header)
-								dict_template["configs"] = ovConfigs
-				
-				var version_metadata : String = dict_template["version"]["version_metadata"]
-				var version_string : String = "%d.%d.%d" % [dict_template["version"]["version_major"],dict_template["version"]["version_minor"],dict_template["version"]["version_bugfix"]]
-				if version_metadata:
-					version_string += "-" + version_metadata
-				dict_template["version"]["version_string"] = version_string
-				out = dict_template
-			else:
-				out = manifest_data
-			cached_manifests[cachevar] = out
-			cachedManifestKeys.append(cachevar)
-		return cached_manifests[cachevar].duplicate(true)
+										ovConfigs[section][cfname] = cfdata
+						if ovConfigs:
+							pointers.l("Parsed configs for %s, has disabled configs: [%s]" % [file_path,configs.hash() != ovConfigs.hash()],log_header)
+							dict_template["configs"] = ovConfigs
+			
+			var version_metadata : String = dict_template["version"]["version_metadata"]
+			var version_string : String = "%d.%d.%d" % [dict_template["version"]["version_major"],dict_template["version"]["version_minor"],dict_template["version"]["version_bugfix"]]
+			if version_metadata:
+				version_string += "-" + version_metadata
+			dict_template["version"]["version_string"] = version_string
+			cached_manifests[file_path] = dict_template
+			cachedManifestKeys.append(file_path)
+		return cached_manifests[file_path].duplicate(true)
 	
 	static func __get_mod_by_id(id : String, case_sensitive : bool = true) -> Dictionary:
 		var path : String = ""
@@ -6719,30 +6568,28 @@ class _ManifestV2:
 				tag_dict[tag] = td[mod_id]
 		return tag_dict
 	
-	static func __get_mods_from_tag(tag_name : String) -> Array:
-		return __get_tags().get(tag_name,Dictionary()).keys()
+	static func __get_mods_from_tag(tag_name : String) -> PoolStringArray:
+		return PoolStringArray(__get_tags().get(tag_name,Dictionary()).keys())
 	
-	static func __get_mods_and_tags_from_tag(tag_name : String) -> Dictionary:
-		
-		# REFACTOR TO USE __parse_tags
-		
-		var data : Dictionary = __get_tags().get(tag_name,Dictionary())
-		var ex_data : Dictionary = Dictionary()
-		for mod in data.keys():
-			match tag_name:
-				"TAG_ADDS_EQUIPMENT","TAG_ADDS_EVENTS","TAG_ADDS_GAMEPLAY_MECHANICS","TAG_ADDS_SHIPS":
-					ex_data[mod] = PoolStringArray(data.get(mod,PoolStringArray()))
-				"TAG_HANDLE_EXTRA_CREW":
-					var k : int = data.get(mod,24)
-					if k > 24:
-						ex_data[mod] = k
+	static func __parse_tags(tag_data : Dictionary) -> Dictionary:
+		var tag_dict : Dictionary = Dictionary()
+		for entry in tag_data.keys():
+			if not tag_data[entry] is Dictionary:
+				return tag_dict
+			match tag_data[entry].get("type","null_type").to_lower():
+				"boolean","bool":
+					tag_dict[entry] = bool(tag_data[entry].get("value"))
+				"string","str":
+					tag_dict[entry] = str(tag_data[entry].get("value"))
+				"integer","int":
+					tag_dict[entry] = int(tag_data[entry].get("value"))
+				"array","arr":
+					tag_dict[entry] = Array(tag_data[entry].get("value"))
 				_:
-					var k : bool = data.get(mod,false)
-					ex_data[mod] = k
-		return ex_data
+					tag_dict[entry] = tag_data[entry].get("value")
+		return tag_dict
 	
 	static func __get_manifest_section(section : String, mod_id : String = "") -> Dictionary:
-		var return_data : Dictionary = Dictionary()
 		var manifest_data_cache : Dictionary = __get_manifest_cache()
 		if mod_id:
 			for mod in manifest_data_cache:
@@ -6751,17 +6598,18 @@ class _ManifestV2:
 					if "mod_information" in manifest:
 						if mod_id in manifest["mod_information"]["id"]:
 							if section in manifest:
-								return_data = manifest[section]
+								return manifest[section].duplicate(true)
+			return Dictionary()
 		else:
+			var return_data : Dictionary = Dictionary()
 			for mod in manifest_data_cache:
 				var manifest : Dictionary = manifest_data_cache[mod]
 				if section in manifest:
-					return_data[mod] = manifest[section]
-		return return_data
+					return_data[mod] = manifest[section].duplicate(true)
+			return return_data
 	
 	static func __get_manifest_entry(section : String, entry : String, mod_id : String = ""):
 		var manifest_data_cache : Dictionary = __get_manifest_cache()
-		var return_data = null
 		if mod_id:
 			for mod in manifest_data_cache.keys():
 				if mod_id in __get_mod_ids():
@@ -6771,7 +6619,11 @@ class _ManifestV2:
 							if section in manifest:
 								var sec : Dictionary = manifest[section]
 								if entry in sec:
-									return_data = sec[entry]
+									var et = sec[entry]
+									if et is Array or et is Dictionary:
+										return et.duplicate(true)
+									return et
+			return null
 		else:
 			var dict : Dictionary = Dictionary()
 			for mod in manifest_data_cache.keys():
@@ -6780,14 +6632,18 @@ class _ManifestV2:
 					var sec : Dictionary = manifest[section]
 					var id : String = manifest_data_cache[mod]["mod_information"]["id"]
 					if entry in sec:
-						dict[id] = sec[entry]
-			return_data = dict
-		return return_data
+						var et = sec[entry]
+						if et is Array or et is Dictionary:
+							dict[id] = et.duplicate(true)
+						else:
+							dict[id] = entry
+			return dict
+		
 	
 	const caches_mod_ids = PoolStringArray()
 	var needs_mod_id_cache : bool = true
 	static func __get_mod_ids() -> PoolStringArray:
-		if !caches_mod_ids:
+		if not caches_mod_ids:
 			var mod_data : Dictionary = __get_mod_data()
 			for mod in __get_mod_list_keys():
 				var data : Dictionary = mod_data[mod]["manifest"]["manifest_data"]
@@ -6795,7 +6651,7 @@ class _ManifestV2:
 					caches_mod_ids.append(data["mod_information"]["id"])
 		return caches_mod_ids
 	
-	static func __check_complementary():
+	static func __check_complementary() -> Dictionary:
 		var tags : Dictionary = __get_manifest_entry("manifest_definitions","complementary_mod_ids")
 		var mKeys : PoolStringArray = __get_mod_list_keys()
 		var complimentaries : Dictionary = Dictionary()
@@ -6810,7 +6666,7 @@ class _ManifestV2:
 					complimentaries[mod] = items
 		return complimentaries
 	
-	static func __check_mod_complementary(mod_id):
+	static func __check_mod_complementary(mod_id : String) -> PoolStringArray:
 		var complimentaries : PoolStringArray = PoolStringArray()
 		var mKeys : PoolStringArray = __get_mod_list_keys()
 		for mod in __get_manifest_entry("manifest_definitions","complementary_mod_ids",mod_id):
@@ -6837,7 +6693,7 @@ class _ManifestV2:
 					complimentaries[mod] = items
 		return complimentaries
 	
-	static func __check_mod_dependancies(mod_id):
+	static func __check_mod_dependancies(mod_id : String):
 		var complimentaries : PoolStringArray = PoolStringArray()
 		var pointers : HevLibPointers = non_static["pointers"]
 		var pmk : PoolStringArray = PoolStringArray(pointers.mod_upd_registry.keys())
@@ -6863,30 +6719,12 @@ class _ManifestV2:
 					complimentaries[mod] = items
 		return complimentaries
 	
-	static func __check_mod_conflicts(mod_id) -> PoolStringArray:
+	static func __check_mod_conflicts(mod_id : String) -> PoolStringArray:
 		var complimentaries : PoolStringArray = PoolStringArray()
 		for mod in __get_manifest_entry("manifest_definitions","conflicting_mod_ids",mod_id):
 			if __mod_exists(mod):
 				complimentaries.append(mod)
 		return complimentaries
-	
-	static func __parse_tags(tag_data) -> Dictionary:
-		var tag_dict : Dictionary = Dictionary()
-		for entry in tag_data.keys():
-			if not tag_data[entry] is Dictionary:
-				return tag_dict
-			match tag_data[entry].get("type","null_type").to_lower():
-				"boolean","bool":
-					tag_dict[entry] = bool(tag_data[entry].get("value"))
-				"string","str":
-					tag_dict[entry] = str(tag_data[entry].get("value"))
-				"integer","int":
-					tag_dict[entry] = int(tag_data[entry].get("value"))
-				"array","arr":
-					tag_dict[entry] = Array(tag_data[entry].get("value"))
-				_:
-					tag_dict[entry] = tag_data[entry].get("value")
-		return tag_dict
 	
 	
 	
@@ -6965,7 +6803,7 @@ class _ManifestV2:
 		file.close()
 		return mods
 	
-	static func __parse_changelogs(file_path):
+	static func __parse_changelogs(file_path : String):
 #		var c:ConfigFile = ConfigFile.new()
 #		c.load(file_path)
 		var file : File = File.new()
@@ -7116,7 +6954,7 @@ class _ManifestV2:
 					out.erase(mod)
 		return out
 	
-	static func sort_modlet_files(a : String,b : String):
+	static func sort_modlet_files(a : String,b : String) -> bool:
 		var aPrio : int = __parse_file_as_manifest(a)["manifest_definitions"]["modlet_priority"]
 		var bPrio : int = __parse_file_as_manifest(b)["manifest_definitions"]["modlet_priority"]
 		if aPrio != bPrio:
@@ -7240,7 +7078,7 @@ class _ManifestV2:
 			__get_mod_files()
 		return cached_icon_files
 	
-	static func __load_modlets() -> void:
+	static func load_modlets() -> void:
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : _ManifestV2 = pointers.ManifestV2
 		pointers.l("Loading modlet resources with order-safe mode.","pointers.SafeMode")
@@ -7366,7 +7204,7 @@ class _ManifestV2:
 		var ts : String = Debug.timeString()
 		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
 		pointers.l(logs[1].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
-		pointers.Equipment.__post_load_handling()
+		pointers.Equipment.post_load_handling()
 		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size,no_order_size],"pointers.SafeMode")
 	
 	static func load_resource_as(order : Array, size : int, offset : int, header_log : String):

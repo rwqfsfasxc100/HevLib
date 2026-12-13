@@ -76,8 +76,8 @@ var exclusives_exit_from_no_keys = "\n\t\telse:\n\t\t\tCurrentGame.get_tree().se
 var exclusives_checker_expression_part = "%s in bits"
 
 func compile_keymap():
-	var p = Dictionary()
-	var h:Dictionary = pointers.Keymapping.__get_formatted_vanilla_binds()
+	var p : Dictionary = Dictionary()
+	var h : Dictionary = pointers.Keymapping.__get_formatted_vanilla_binds()
 	control_vars.clear()
 	for action in h:
 		var d = h[action]

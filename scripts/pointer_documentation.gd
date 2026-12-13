@@ -153,13 +153,6 @@ class ConfigDriver:
 				"String containing the mod's data"
 			]
 		},
-		"__load_inputs_from_string_array":{
-			"description":"Creates input action events for a specific action based on an array of strings for key names",
-			"args":[
-				"key -> (String) used for the action event name to add the events behind",
-				"strings -> (Array) used for the input events. Mouse events are prefixed with `Mouse X`; joy button events are prefixed with `JoyButton X`, and joy axis events are prefixed with `JoyAxis X`. Joy axis events can have their number be negative to trigger it in the opposite direction. Anything not using those prefixes will be handled as keyboard inputs.",
-			],
-		},
 		"__change_made":{
 			"description":"Marks the config as needing to be saved on the next physics frame.",
 		},
@@ -717,7 +710,34 @@ class DriverManagement:
 			"return":[
 				"bool for whether the filepath is a valid driver or not"
 			]
-		}
+		},
+		"__get_specific_driver_type": {
+			"description": "Fetches all registered drivers of the provided type.",
+			"args": [
+				"desired_driver -> (String) the driver type to fetch."
+			],
+			"return": [
+				"Array: all driver data for the desired driver, or an empty array if it's unused or is not a registered driver."
+			]
+		},
+		"__compile_driver": {
+			"description": "Compiles a driver from file to a HLZ PoolByteArray",
+			"args": [
+				"file_path -> (String) the filepath of the driver file."
+			],
+			"return": [
+				"PoolByteArray: The HLZ bytes of the compiled driver."
+			]
+		},
+		"__decompile_driver": {
+			"description": "Extracts driver data from a HLZ-formatted .hldriver file",
+			"args": [
+				"file_path -> (String) the filepath of the compiled .hldriver file."
+			],
+			"return": [
+				"Dictionary: The content of the driver."
+			]
+		},
 	}
 
 class Equipment:
@@ -874,7 +894,48 @@ class FileAccess:
 			"return":[
 				"PoolStringArray containing all dependancy file paths."
 			]
-		}
+		},
+		"__store_default_if_file_missing": {
+			"description": "Stores content if a file doesn't exist",
+			"args": [
+				"file_path -> (String) the filepath for the file to check.",
+				"data -> (PoolByteArray) The data to be set as the file's content if it doesn't exist."
+			],
+			"return": [
+				"bool: true if the file didn't exist, false if otherwise"
+			]
+		},
+		"__save_file_content": {
+			"description": "Stores a string in a file",
+			"args": [
+				"file_path -> (String) The filepath to save the string to",
+				"data -> (String) The content to store."
+			],
+			"return": [
+				
+			]
+		},
+		"__save_file_buffer": {
+			"description": "Stores a buffer in a file",
+			"args": [
+				"file_path -> (String) The filepath to save the content to",
+				"data -> (PoolByteArray) The buffer to store."
+			],
+			"return": [
+				
+			]
+		},
+		"__save_stex": {
+			"description": "Stores an image resource as a compiled STEX file.",
+			"args": [
+				"image -> (Image) The image resource.",
+				"file_path -> (String) The file to save the image to.",
+				"flags (optional) -> (int) The texture flags to use. Refer to the Texture.Flags enum. Defaults to 0"
+			],
+			"return": [
+				
+			]
+		},
 	}
 
 class FolderAccess:
@@ -952,27 +1013,310 @@ class FolderAccess:
 		},
 	}
 
-class Github:
-	const description = ""
-	const methods = {
-		
-	}
-
-class HevLib:
-	const description = ""
-	const methods = {
-		
-	}
-
 class Keymapping:
-	const description = ""
+	const description = "Methods used to manipulate keybinds and other inputs."
 	const methods = {
-		
+		"__load_inputs_from_string_array":{
+			"description":"Creates input action events for a specific action based on an array of strings for key names",
+			"args":[
+				"key -> (String) used for the action event name to add the events behind",
+				"strings -> (PoolStringArray) used for the input events. Mouse events are prefixed with `Mouse X`; joy button events are prefixed with `JoyButton X`, and joy axis events are prefixed with `JoyAxis X`. Joy axis events can have their number be negative to trigger it in the opposite direction. Anything not using those prefixes will be handled as keyboard inputs.",
+			],
+		},
+		"__load_input_data": {
+			"description": "Adds input events to a desired input action.",
+			"args": [
+				"input_action -> (String) The action the events will be added to",
+				"controls -> (Array) Array of strings/Arrays/PoolStringArrays for the binds to add.",
+				"opts -> (Dictionary) Additional bind options to alter how they behave when multi-binds is enabled."
+			],
+			"return": [
+				
+			]
+		},
+		"__define_vanilla_binds": {
+			"description": "Fetches the default vanilla binds for all input events, based on the ProjectSettings entries",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: The action list, with the actions as the keys, and the stringified keys in a PoolStringArray as the values."
+			]
+		},
+		"__get_formatted_vanilla_binds": {
+			"description": "Provides the vanilla bind schema as formatted for multi-binds",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: the bind list, with the actions as the keys, and the respective options dictionaries as the values."
+			]
+		},
+		"__event_to_string": {
+			"description": "Converts the input event into a regular input event string.",
+			"args": [
+				"event -> (InputEvent) The input event. Must be InputEventKey, InputEventMouseButton, InputEventJoypadButton, or InputEventJoypadMotion"
+			],
+			"return": [
+				"String: the input event string, or an empty string if there isn't a valid InputEvent"
+			]
+		},
+		"__string_to_scancode": {
+			"description": "Converts the provided input event into a formatted scancode with offsets for non-keyboard types. InputEventMouseButton has an offset of 10_000, InputEventJoypadButton has an offset of 11_000, and InputEventJoypadMotion has an offset of 12_000",
+			"args": [
+				"event -> (String) "
+			],
+			"return": [
+				"int: "
+			]
+		},
+		"__string_to_scancode_type": {
+			"description": "Equivalent to __string_to_scancode, however inside a PoolIntArray with the second index marking the type. 0 is InputEventKey, 1 is InputEventMouseButton, 2 is InputEventJoypadButton, and 3 is InputEventJoypadMotion",
+			"args": [
+				"event -> (String) "
+			],
+			"return": [
+				"PoolIntArray: "
+			]
+		},
+		"__match_event_type": {
+			"description": "Creates a PoolStringArray containing the InputEvent types contained within the event",
+			"args": [
+				"event -> (InputEvent) the event to check"
+			],
+			"return": [
+				"PoolStringArray: the type names of all sub-InputEvent type names"
+			]
+		},
+		"__simulate_input_press": {
+			"description": "Creates an input event press for the desired action",
+			"args": [
+				"action -> (String) The action to call.",
+				"continuous (optional) -> (bool) Whether to use Input.parse_input_event instead of Input.action_press. Note: this setting must be true for _input() to receive the input. Defaults to true"
+			],
+			"return": [
+				
+			]
+		},
+		"__simulate_input_depress": {
+			"description": "Inverse of __simulate_input_press, creates an input event depress for the desired action",
+			"args": [
+				"action -> (String) The action to call.",
+				"continuous (optional) -> (bool) Whether to use Input.parse_input_event instead of Input.action_press. Note: this setting must be true for _input() to receive the input. Defaults to true"
+			],
+			"return": [
+				
+			]
+		},
+		"__get_vanilla_action_list": {
+			"description": "Gets the names of all Vanilla input events",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the input action list"
+			]
+		},
+		"__get_built_in_action_list": {
+			"description": "Returns a list of all engine built-in input actions",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the input action list"
+			]
+		},
+		"__get_opts_from_key_data": {
+			"description": "Creates an opts dictionary from a keybind dictionary. See method directly for usage.",
+			"args": [
+				"key_data -> (Dictionary) The keybind data."
+			],
+			"return": [
+				"Dictionary: the opts dictionary."
+			]
+		},
+		"__create_input_event": {
+			"description": "Creates input events from complex action data",
+			"args": [
+				"action -> (String) The input action to add events to.",
+				"event -> (Array) The input event data",
+				"opts -> (Dictionary) Additional options for the keybind."
+			],
+			"return": [
+				
+			]
+		},
 	}
 
 class ManifestV2:
 	const description = ""
 	const methods = {
+		"__get_mod_data": {
+			"description": "Returns the dictionary containing all mod data. NOTE: This is not duplicated, and manipulating this without duplication will manipulate it for everything else.",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: Contains all mod data by file path."
+			]
+		},
+		"__get_mod_list_keys": {
+			"description": "Fetches all loaded mod filepaths",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the mod filepaths"
+			]
+		},
+		"__get_mod_statistics": {
+			"description": "Returns some basic statistics for the loaded mods",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: The dict containing statistics."
+			]
+		},
+		"__match_mod_path_to_zip": {
+			"description": "Returns the zip filepath for the desired mod.",
+			"args": [
+				"mod_main_path -> (String) The mod filepath to get the zip for"
+			],
+			"return": [
+				"String: The zip filepath, or a blank string if the zip file couldn't be identified."
+			]
+		},
+		"__concat_mod_info": {
+			"description": "Creates a simplified dictionary that contains basic information regarding a mod's manifest and modmain (if one exists)",
+			"args": [
+				"mod_path -> (String) the filepath of the mod (modmain, or manifest if a modlet)"
+			],
+			"return": [
+				"Dictionary: A dictionary that contains the mod name, mod path, and regular constants found in a ModMain script."
+			]
+		},
+		"__make_mod_entry": {
+			"description": "Creates a full dictionary containing information regarding a mod from the output of __concat_mod_info.",
+			"args": [
+				"mod -> (Dictionary) the mod's simplified dictionary"
+			],
+			"return": [
+				"Dictionary: the full mod data dictionary."
+			]
+		},
+		"__get_mod_data_from_files": {
+			"description": "Creates a dictionary containing common information for a mod. This includes name, priority, version, icon info, library info, and manifest info and data",
+			"args": [
+				"script_path -> (String) the filepath for the mod."
+			],
+			"return": [
+				"Dictionary: Dictionary for the mod. Note that the mod's filepath is the singular key, with the dictionary as the value."
+			]
+		},
+		"__parse_file_as_manifest": {
+			"description": "Parses an ini-formatted file as a manifest",
+			"args": [
+				"file_path -> (String) the filepath of the manifest",
+			],
+			"return": [
+				"Dictionary: The dictionary containing the manifest's data, with the manifest structure matched to the latest manifest version for standardization."
+			]
+		},
+		"__get_mod_by_id": {
+			"description": "Gets a mod's data dictionary from it's ID",
+			"args": [
+				"id -> (String) the mod ID to fetch.",
+				"case_sensitive (optional) -> (bool) whether the ID should be checked in a case-sensitive manner. Defaults to true"
+			],
+			"return": [
+				"Dictionary: The mod's data dictionary, or a blank dictionary if it couldn't be found."
+			]
+		},
+		"__get_tags": {
+			"description": "Fetches all tag data",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: Dictionary containing all tag data, nested as tag -> mod ID -> tag data"
+			]
+		},
+		"__get_mod_tags": {
+			"description": "Fetches the tags for a specific mod ID",
+			"args": [
+				"mod_id -> (String) the mod ID to fetch."
+			],
+			"return": [
+				"Dictionary: tag data for the mod, or a blank dictionary if no tags exist or the mod couldn't be found"
+			]
+		},
+		"__get_mods_from_tag": {
+			"description": "Fetches a list of mods using a specific tag",
+			"args": [
+				"tag_name -> (String) The tag to search for "
+			],
+			"return": [
+				"PoolStringArray: the list of mods with the given tag"
+			]
+		},
+		"__parse_tags": {
+			"description": "Parses tag data from a manifest to normalize it.",
+			"args": [
+				"tag_data -> (Dictionary) tag data to be parsed"
+			],
+			"return": [
+				"Dictionary: Dictionary that has the tags for the keys, and their raw values for the values."
+			]
+		},
+		"__get_manifest_section": {
+			"description": "Fetches the manifest section of all manifests, or a specific manifest if desired.",
+			"args": [
+				"section -> (String) the manifest section to fetch",
+				"mod_id (optional) -> (String) The specific mod to fetch if desired. Defaults to ''"
+			],
+			"return": [
+				"Dictionary: Dictionary containing the sections by mod name (if all are fetched), the raw section (if a mod's manifest was fetched), or a blank dictionary if the specified mod ID wasn't found"
+			]
+		},
+		"__get_manifest_entry": {
+			"description": "Similar to __get_manifest_section, fetches a specific manifest entry from all manifests or a specific manifest if desired",
+			"args": [
+				"section -> (String) the section to fetch",
+				"entry -> (String) the entry to fetch",
+				"mod_id (optional) -> (String) the mod ID if a specific mod is desired. Defaults to ''"
+			],
+			"return": [
+				"Variant: Dictionary containing all manifest values if all are fetched, the value of the entry for a specific entry, or null if the entry wasn't found."
+			]
+		},
+		"__get_mod_ids": {
+			"description": "Fetches all mod IDs the library is currently aware of",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: all mod IDs"
+			]
+		},
+		"__check_complementary": {
+			"description": "Returns a dictionary of all complementary interactions between mods",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: dictionary containing all complementaries. Keys are mod IDs, and values are PoolStringArrays for all mods they add functionality when installed with."
+			]
+		},
+		"__check_mod_complementary": {
+			"description": "Gets complementary interactions for a specific mod",
+			"args": [
+				"mod_id -> (String) the mod's ID"
+			],
+			"return": [
+				"PoolStringArray: The mods that have complementary actions."
+			]
+		},
 		"__mod_exists":{
 			"description":"Checks if a mod exists based on mod ID, with optional version check parameters.",
 			"args":[
@@ -984,6 +1328,151 @@ class ManifestV2:
 			],
 			"return":[
 				"bool for whether the mod exists based on the provided criteria"
+			]
+		},
+		"__check_dependancies": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				
+			]
+		},
+		"__check_conflicts": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				
+			]
+		},
+		"__match_mod_file_path_to_id": {
+			"description": "",
+			"args": [
+				"file_path -> (String) "
+			],
+			"return": [
+				"String: "
+			]
+		},
+		"__get_disabled_modlets": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: "
+			]
+		},
+		"__get_mod_versions": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: "
+			]
+		},
+		"__get_manifest_cache": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: "
+			]
+		},
+		"__get_manifest_files": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: "
+			]
+		},
+		"__get_all_modlets": {
+			"description": "",
+			"args": [
+				"only_show_installed (optional) -> (bool) . Defaults to true",
+				"recache (optional) -> (bool) . Defaults to false"
+			],
+			"return": [
+				"Dictionary: "
+			]
+		},
+		"__get_modlet_files": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: "
+			]
+		},
+		"__get_icon_files": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: "
+			]
+		},
+		"__get_modmain_files": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: "
+			]
+		},
+		"__have_mods_updated": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: "
+			]
+		},
+		"__check_mod_dependancies": {
+			"description": "",
+			"args": [
+				"mod_id -> (String) "
+			],
+			"return": [
+				
+			]
+		},
+		"__check_mod_conflicts": {
+			"description": "",
+			"args": [
+				"mod_id -> (String) "
+			],
+			"return": [
+				"PoolStringArray: "
+			]
+		},
+		"__parse_changelogs": {
+			"description": "",
+			"args": [
+				"file_path -> (String) "
+			],
+			"return": [
+				
+			]
+		},
+		"__get_mod_files": {
+			"description": "",
+			"args": [
+				
+			],
+			"return": [
+				
 			]
 		},
 	}

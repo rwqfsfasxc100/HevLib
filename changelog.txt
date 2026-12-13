@@ -1,3 +1,16 @@
+[1.18.18]
+
+1=* Cleaned up pointers script:
+1.1=* Removed GitHub class. This legacy code has been removed due to effectively everything moving to UpdateDB-sourced downloads, and it overall being very messy code.
+1.2=* Removed HevLib class. This was intended for purely data fetching and documentation purposes, but has not been functional for a very long time.
+1.2.1=* It has been functionally replaced with the `get_library_information` function in the base script.
+1.3=* Moved `__load_inputs_from_string_array` from `ConfigDriver` to `Keymapping`
+1.4=* Removed `ManifestV2`.`__compare_versions` as it is redundant considering the existence of an equivalent in `DataFormat`
+1.5=* Removed `format_to_manifest_version` from `ManifestV2`.`__parse_file_as_manifest` as disabling it was just a more expensive equivalent of `ConfigDriver`.`__config_parse`
+1.6=* Removed `ManifestV2`.`__get_mods_and_tags_from_tag` due to redundancy from other functions and general lack of use cases
+2=* Modpacks now use UpdateDB downloads due to the removal of the GitHub class.
+3=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
+
 [1.18.17]
 
 1=* Added `register_capability` (bool) to the `needs_config` for node registers.
