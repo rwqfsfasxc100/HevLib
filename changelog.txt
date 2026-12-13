@@ -8,6 +8,7 @@
 1.4=* Removed `ManifestV2`.`__compare_versions` as it is redundant considering the existence of an equivalent in `DataFormat`
 1.5=* Removed `format_to_manifest_version` from `ManifestV2`.`__parse_file_as_manifest` as disabling it was just a more expensive equivalent of `ConfigDriver`.`__config_parse`
 1.6=* Removed `ManifestV2`.`__get_mods_and_tags_from_tag` due to redundancy from other functions and general lack of use cases
+1.7=* Removed WebTranslate class as it's been defunct for a long time at this point. Its functionality may return, but is not going to be prioritized until backlog is cleared.
 2=* Modpacks now use UpdateDB downloads due to the removal of the GitHub class.
 3=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
 

@@ -39,11 +39,11 @@ var library_loader : _libll = _libll.new(self)
 
 var Achievements : _Achievements = _Achievements.new()
 var ConfigDriver : _ConfigDriver = _ConfigDriver.new()
-var FileAccess : _FileAccess = _FileAccess.new()
 var DataFormat : _DataFormat = _DataFormat.new()
 var DriverManagement : _DriverManagement = _DriverManagement.new()
 var Equipment : _Equipment = _Equipment.new()
 var Events : _Events = _Events.new()
+var FileAccess : _FileAccess = _FileAccess.new()
 var FolderAccess : _FolderAccess = _FolderAccess.new()
 var Keymapping : _Keymapping = _Keymapping.new()
 var ManifestV2 : _ManifestV2 = _ManifestV2.new()
@@ -56,9 +56,7 @@ var SafeMode : _SafeMode = _SafeMode.new()
 var Scripting : _Scripting = _Scripting.new()
 var Threading : _Threading = _Threading.new()
 var TimeAccess : _TimeAccess = _TimeAccess.new()
-var Tokenizer : _Tokenizer = _Tokenizer.new()
 var Translations : _Translations = _Translations.new()
-var WebTranslate : _WebTranslate = _WebTranslate.new()
 var Zip : _Zip = _Zip.new()
 
 var Classes : Dictionary = {
@@ -73,13 +71,14 @@ var Classes : Dictionary = {
 	"Keymapping" : Keymapping,
 	"ManifestV2" : ManifestV2,
 	"Math" : Math,
+	"NetIO" : NetIO,
 	"NodeAccess" : NodeAccess,
 	"RingInfo" : RingInfo,
 	"RPC" : RPC,
+	"SafeMode" : SafeMode,
+	"Threading" : Threading,
 	"TimeAccess" : TimeAccess,
-	"Tokenizer" : Tokenizer,
 	"Translations" : Translations,
-	"WebTranslate" : WebTranslate,
 	"Zip" : Zip,
 }
 const hl_copyright = "© 2024-2026 Benjamin Buckhurst a.k.a. __hev. All rights reserved."
@@ -479,7 +478,7 @@ func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
 			var extm = current_docs.get(library,Reference.new()).get("methods")
 			var existing_methods : Array = (extm if extm is Dictionary else Dictionary()).keys()
 			var funcname : String = function.name
-			if funcname.begins_with("__") and (only_fetch_missing or not funcname in existing_methods):
+			if funcname.begins_with("__") and (not only_fetch_missing or not funcname in existing_methods):
 				var func_data : Dictionary = {"description":"","args":Array(),"return":Array()}
 				for argument in function.args:
 					var type : int = argument.type
@@ -2263,96 +2262,17 @@ class _DataFormat:
 		pointers.l("Attempting to install script extension at [%s]" % file_path,log_header)
 		if __load_if_can(file_path,"Script"):
 			var sc : Script = __get_load()
-			pointers.l("Script extension successful with length of %s, passing to compiler" % sc.get_source_code().length(),log_header)
-			__extend_script_with_script_object(sc,pointers)
+			pointers.l("Installing script extension with script %s" % str(sc),log_header)
+			var parentPath : String = sc.get_base_script().resource_path
+			sc.take_over_path(parentPath)
+			_savedObjects.append(sc)
 	
-	static func __compile_and_extend_script(source_code : String,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		pointers.l("Compiling script for script extension with length of %d" % source_code.length(),log_header)
-		var out : GDScript = GDScript.new()
-		out.set_source_code(source_code)
-		out.reload()
-		var parentPath : String = out.get_base_script().resource_path
-		out.take_over_path(parentPath)
-		_savedObjects.append(out)
-	
-	static func __extend_script_with_script_object(script : Script,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		pointers.l("Installing script extension with script %s" % str(script),log_header)
-		var parentPath : String = script.get_base_script().resource_path
-		script.take_over_path(parentPath)
-		_savedObjects.append(script)
-	
-	static func __compile_and_extend_script_with_scene(source_code : String, scene_path = Array(), override : bool = false,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		if not scene_path is Array and not scene_path is PoolStringArray:
-			scene_path = PoolStringArray([scene_path])
-		pointers.l("Attempting to compile and extend script (with scene override) with script of length %d, [%d] scene path(s) to reload" % [source_code.length(),scene_path.size()],log_header)
-		__compile_and_extend_script(source_code,pointers)
-		for i in scene_path.size():
-			var sc : String = scene_path[i]
-			pointers.l("Passing scene replacement [%s/%d] to reloader: %s" % [i,scene_path.size(),sc],log_header)
-			__reload_scene(sc,override,pointers)
-	
-	static func __extend_script_with_script_object_and_scene(script : Script, scene_path = Array(), override : bool = false,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		if not scene_path is Array and not scene_path is PoolStringArray:
-			scene_path = PoolStringArray([scene_path])
-		pointers.l("Attempting to extend script (with scene override) with script %s, [%d] scene path(s) to reload" % [str(script),scene_path.size()],log_header)
-		__extend_script_with_script_object(script,pointers)
-		for i in scene_path.size():
-			var sc : String = scene_path[i]
-			pointers.l("Passing scene replacement [%s/%d] to reloader: %s" % [i,scene_path.size(),sc],log_header)
-			__reload_scene(sc,override,pointers)
-	
-	static func __override_script(script_path : String, original_path : String,pointers : HevLibPointers = non_static["pointers"]):
+	static func __override_script(script_path : String, original_path : String, pointers : HevLibPointers = non_static["pointers"]):
 		pointers.l("Installing script override @ [%s], overwriting [%s]" % [script_path,original_path],log_header)
 		if __load_if_can(script_path,"Script"):
 			var sc : Script = __get_load()
-			__override_script_with_script_object(sc, original_path,pointers,false)
-	
-	static func __compile_and_override_script(source_code : String, original_path : String,pointers : HevLibPointers = non_static["pointers"],do_log : bool = true) -> void:
-		if do_log:
-			pointers.l("Compiling script for script override overwriting [%s] with a length of %d" % [original_path,source_code.length()],log_header)
-		var out : GDScript = GDScript.new()
-		out.set_source_code(source_code)
-		out.reload()
-		out.take_over_path(original_path)
-		_savedObjects.append(out)
-	
-	static func __override_script_with_script_object(script : Script, original_path : String,pointers : HevLibPointers = non_static["pointers"],do_log : bool = true) -> void:
-		if do_log:
-			pointers.l("Installing script override with script %s, overwriting [%s]" % [str(script),original_path],log_header)
-		script.take_over_path(original_path)
-		_savedObjects.append(script)
-	
-	static func __compile_and_override_script_with_scene(source_code : String, original_path : String, scene_path = Array(), override : bool = false,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		if not scene_path is Array and not scene_path is PoolStringArray:
-			scene_path = PoolStringArray([scene_path])
-		pointers.l("Attempting to compile and overwrite [%s] (with scene override) with script of length %d, [%d] scene path(s) to reload" % [original_path,source_code.length(),scene_path.size()],log_header)
-		__compile_and_override_script(source_code, original_path,pointers,false)
-		for i in scene_path.size():
-			var sc : String = scene_path[i]
-			pointers.l("Passing scene replacement [%s/%d] to reloader: %s" % [i,scene_path.size(),sc],log_header)
-			__reload_scene(sc,override,pointers)
-	
-	static func __override_script_with_script_object_and_scene(script : Script, original_path : String, scene_path = Array(), override : bool = false,pointers : HevLibPointers = non_static["pointers"]) -> void:
-		if not scene_path is Array and not scene_path is PoolStringArray:
-			scene_path = PoolStringArray([scene_path])
-		pointers.l("Attempting to override overwriting [%s] (with scene override) with script %s, [%d] scene path(s) to reload" % [original_path,str(script),scene_path.size()],log_header)
-		__override_script_with_script_object(script, original_path,pointers)
-		for i in scene_path.size():
-			var sc : String = scene_path[i]
-			pointers.l("Passing scene replacement [%s/%d] to reloader: %s" % [i,scene_path.size(),sc],log_header)
-			__reload_scene(sc,override,pointers)
-	
-	static func __reload_scene(scene_path : String, override : bool = false,pointers : HevLibPointers = non_static["pointers"]):
-		pointers.l("Attempting to reload scene at [%s]" % scene_path,log_header)
-		if __load_if_can(scene_path,"PackedScene",override):
-			var scn : Node = __get_load().instance()
-			var root : String = scn.name
-			if Tool.validex:
-				Tool.remove(scn)
-			elif is_instance_valid(scn) and not scn.is_queued_for_deletion():
-				scn.queue_free()
-			pointers.l("Successfully found data for reloading scene with root [%s], passing to scene replacer" % root,log_header)
-			__replace_scene("[gd_scene load_steps=2 format=2]\n\n[ext_resource path=\"%s\" type=\"PackedScene\" id=1]\n\n[node name=\"%s\" instance=ExtResource( 1 )]" % [scene_path,root],scene_path,"",true,pointers)
+			sc.take_over_path(original_path)
+			_savedObjects.append(sc)
 	
 	static func __replace_resource(resource_path : String, original_path : String,pointers : HevLibPointers = non_static["pointers"]):
 		if not (ResourceLoader.exists(resource_path) or File.new().file_exists(original_path)):
@@ -2362,26 +2282,6 @@ class _DataFormat:
 		var scene : Resource = load(resource_path)
 		scene.take_over_path(original_path)
 		_savedObjects.append(scene)
-	
-	static func __replace_scene(scene_data : String,override_path : String = "",scene_file_path : String = "",cache_scene : bool = true,pointers : HevLibPointers = non_static["pointers"]) -> PackedScene:
-		var scene_replacement : String = (scene_file_path) if scene_file_path else ("scene_replacement_%d.tscn" % Time.get_ticks_usec())
-		pointers.l("__replace scene called with [override: %s / store path: %s / force cache: %s]" % [override_path,scene_replacement,str(cache_scene)],log_header)
-		var file : File = File.new()
-		file.open(scene_replacement,File.WRITE)
-		file.store_string(scene_data)
-		file.close()
-		if override_path and ResourceLoader.exists(override_path):
-			var scene : Resource = load(scene_replacement)
-			scene.take_over_path(override_path)
-			_savedObjects.append(scene)
-		var scene : PackedScene = load(scene_replacement)
-		if cache_scene and not scene in _savedObjects:
-			_savedObjects.append(scene)
-		if scene and scene.can_instance():
-			pointers.l("Successfully created scene",log_header)
-			return scene
-		pointers.l("Scene creation failed",log_header)
-		return null
 	
 	const var_hash = Dictionary()
 	const vhk = Array()
@@ -2845,7 +2745,7 @@ class _DriverManagement:
 		if ss < 67:
 			for i in (67 - ss):
 				salt[ss + i] = 0
-		var output = non_static["pointers"].Zip.__read_hlz(buffer,salt)
+		var output = non_static["pointers"].Zip.__read_hlz(buffer, false, salt)
 		if not output is PoolByteArray:
 			return Dictionary()
 		return bytes2var(output)
@@ -2962,7 +2862,7 @@ class _Equipment:
 	
 	const log_header = "pointers.Equipment"
 	
-	func __make_upgrades_scene():
+	func make_upgrades_scene():
 		pointers.l("observed game version of %d.%d.%d" % Array(VANILLA_VERSION),log_header)
 		var all_slot_node_names : PoolStringArray = PoolStringArray(VANILLA_SLOT_TYPES.keys())
 		
@@ -5568,7 +5468,7 @@ class _ManifestV2:
 			# Initialize drivers state
 			pointers.DriverManagement.init_drivers(modmain_files + modlet_files)
 			# Load translations
-			pointers.Translations.__inject_translations()
+			pointers.Translations.inject_translations()
 			pointers.SafeMode.ready()
 			var dir : Directory = Directory.new()
 			if dir.open(modPathPrefix) + dir.list_dir_begin(): # If non-zero, then an error code has been emitted
@@ -5619,7 +5519,7 @@ class _ManifestV2:
 				else:
 					non_library_count += 1
 			cached_mod_keys.append_array(cached_mod_list.keys())
-			pointers.SafeMode.__handle_exit_for_file_checks()
+			pointers.SafeMode.handle_exit_for_file_checks()
 			
 			if not ("res://HevLib/ModMain.gd" in cached_mod_keys and ResourceLoader.exists("res://HevLib/pointers.gd")):
 				pointers.NodeAccess.__exit(
@@ -6674,7 +6574,7 @@ class _ManifestV2:
 				complimentaries.append(mod)
 		return complimentaries
 	
-	static func __check_dependancies():
+	static func __check_dependancies() -> Dictionary:
 		var tags : Dictionary = __get_manifest_entry("manifest_definitions","dependancy_mod_ids")
 		var complimentaries : Dictionary = Dictionary()
 		for mod in tags.keys():
@@ -6693,7 +6593,7 @@ class _ManifestV2:
 					complimentaries[mod] = items
 		return complimentaries
 	
-	static func __check_mod_dependancies(mod_id : String):
+	static func __check_mod_dependancies(mod_id : String) -> PoolStringArray:
 		var complimentaries : PoolStringArray = PoolStringArray()
 		var pointers : HevLibPointers = non_static["pointers"]
 		var pmk : PoolStringArray = PoolStringArray(pointers.mod_upd_registry.keys())
@@ -6705,7 +6605,7 @@ class _ManifestV2:
 					complimentaries.append(mod)
 		return complimentaries
 	
-	static func __check_conflicts():
+	static func __check_conflicts() -> Dictionary:
 		var tags : Dictionary = __get_manifest_entry("manifest_definitions","conflicting_mod_ids")
 		var complimentaries : Dictionary = Dictionary()
 		for mod in tags.keys():
@@ -6725,8 +6625,6 @@ class _ManifestV2:
 			if __mod_exists(mod):
 				complimentaries.append(mod)
 		return complimentaries
-	
-	
 	
 	static func __have_mods_updated() -> Dictionary:
 		if DO_TEST_MOD_UPDATES:
@@ -6803,9 +6701,7 @@ class _ManifestV2:
 		file.close()
 		return mods
 	
-	static func __parse_changelogs(file_path : String):
-#		var c:ConfigFile = ConfigFile.new()
-#		c.load(file_path)
+	static func __parse_changelogs(file_path : String) -> Dictionary:
 		var file : File = File.new()
 		file.open(file_path,File.READ)
 		var text : String = file.get_as_text(true)
@@ -6835,9 +6731,7 @@ class _ManifestV2:
 				cv[lastVer][index] = entry
 		
 		var changelog : Dictionary = Dictionary()
-#		var versions : Array = c.get_sections()
 		var versions : Array = cv.keys()
-#		versions.resize(clamp(versions.size(),0,10))
 		var spacing : String = "  "
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : _ManifestV2 = pointers.ManifestV2
@@ -6845,7 +6739,7 @@ class _ManifestV2:
 		if spc:
 			spacing = spc
 		for version in versions:
-			changelog[version] = Array()
+			var ver_array : Array = Array()
 			var keys : Array = cv[version].keys()
 			keys.sort_custom(base,"changelogKeySorter")
 			keys = filterChangelogs(keys)
@@ -6855,7 +6749,8 @@ class _ManifestV2:
 				var spacer : String = ""
 				for i in (key.split(".").size() - 1):
 					spacer += spacing
-				changelog[version].append(spacer + entry)
+				ver_array.append(spacer + entry)
+			changelog[version] = ver_array
 		return changelog
 	
 	static func changelogKeySorter(al : String,bl : String) -> bool:
@@ -6968,7 +6863,7 @@ class _ManifestV2:
 		return active_modlet_file_list
 	
 	const cached_mod_files = PoolStringArray()
-	static func __get_mod_files():
+	static func __get_mod_files() -> PoolStringArray:
 		if not cached_mod_files:
 			var restrict_to_modmains : PoolStringArray = PoolStringArray()
 			var pointers : HevLibPointers = non_static["pointers"]
@@ -7035,7 +6930,7 @@ class _ManifestV2:
 					cached_icon_files.append(r)
 		return cached_mod_files
 	
-	static func siftFolderStructureForModFiles(restrictions : PoolStringArray,path : String = "res://") -> PoolStringArray:
+	static func siftFolderStructureForModFiles(restrictions : PoolStringArray, path : String = "res://") -> PoolStringArray:
 		var out : PoolStringArray = PoolStringArray()
 		var dir : Directory = Directory.new()
 		if dir.open(path) == OK:
@@ -7044,7 +6939,7 @@ class _ManifestV2:
 			while file:
 				var pn : String = path + file
 				if dir.current_is_dir():
-					if (!restrictions or not pn + "/" in restrictions):
+					if (not restrictions or not pn + "/" in restrictions):
 						out.append_array(siftFolderStructureForModFiles(restrictions,pn + "/"))
 				else:
 					var f : String = file.to_lower()
@@ -7052,18 +6947,6 @@ class _ManifestV2:
 						out.append(pn)
 				file = dir.get_next()
 			dir.list_dir_end()
-		return out
-	
-	static func siftFolderStructureForModFiles_legacy(structure : Dictionary,path : String = "res://",restricted_to_modmains : PoolStringArray = PoolStringArray()) -> PoolStringArray:
-		var out : PoolStringArray = PoolStringArray()
-		for i in structure.keys():
-			if i.ends_with("/") and (!restricted_to_modmains or path + i in restricted_to_modmains):
-				out.append_array(siftFolderStructureForModFiles_legacy(structure[i],path + i,restricted_to_modmains))
-			else:
-				var f : String = i.to_lower()
-				var fext : String = f.get_extension()
-				if ((f.begins_with("modmain") and fext == "gd") or (f.begins_with("mod") and fext == "manifest") or (f.begins_with("icon") and (fext in non_static["pointers"].SUPPORTED_IMAGE_EXTENSIONS))):
-					out.append(path + i)
 		return out
 	
 	const cached_manifest_files = PoolStringArray()
@@ -7083,8 +6966,8 @@ class _ManifestV2:
 		var base : _ManifestV2 = pointers.ManifestV2
 		pointers.l("Loading modlet resources with order-safe mode.","pointers.SafeMode")
 		pointers.Scripting.make_mineral_scripting()
-		pointers.Equipment.__make_upgrades_scene()
-		pointers.NodeAccess.__dynamic_crew_expander()
+		pointers.Equipment.make_upgrades_scene()
+		pointers.NodeAccess.dynamic_crew_expander()
 		var load_stash : Array = Array()
 		for modlet in __get_modlet_files():
 			var mod_data : Dictionary = pointers.ManifestV2.__get_mod_by_id(pointers.ManifestV2.__match_mod_file_path_to_id(modlet))
@@ -7218,20 +7101,20 @@ class _ManifestV2:
 				var original_path : String = r[0]
 				if (ext == "gd" or ext == "gdc"):
 					var script : Script = load(path)
-					logs[1 + idx] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
+					logs[idx + 1] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
 					script.take_over_path(original_path)
 					_savedObjects[offset + idx] = script
 				else:
 					if not ResourceLoader.exists(path):
-						logs[1 + idx] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
+						logs[idx + 1] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
 						continue
-					logs[1 + idx] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
+					logs[idx + 1] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
 					var scene : Resource = load(path)
 					scene.take_over_path(original_path)
 					_savedObjects[offset + idx] = scene
 		return logs
 	
-	static func process_mod_data_for_load(resources : Dictionary,modlet : String,pointers : HevLibPointers,priority : float):
+	static func process_mod_data_for_load(resources : Dictionary, modlet : String, pointers : HevLibPointers, priority : float):
 		var out : Array = Array()
 		var file : File = File.new()
 		var mbd : String = modlet.get_base_dir()
@@ -7419,7 +7302,7 @@ class _Math:
 			converted[r] = Vector2(float(array[index]),float(array[index + 1]))
 		return converted
 	
-	static func __imax(a : int,b : int) -> int:
+	static func __imax(a : int, b : int) -> int:
 		return a if a > b else b
 	
 	static func __imin(a : int,b : int) -> int:
@@ -7434,7 +7317,7 @@ class _Math:
 			printerr(DIV_ZERO_ERR)
 			return 0
 		if __are_float_operands_integer_equivalent(num,denom):
-			return int(float(num)/denom)
+			return int(float(num) / denom)
 		elif denom == 1:
 			return num
 		elif denom == -1:
@@ -7464,7 +7347,7 @@ class _Math:
 	static func __is_float_integer_equivalent(num : float) -> bool:
 		return abs(num) < FLOAT_TO_INT_PRECISION_LIMIT
 	
-	static func __are_float_operands_integer_equivalent(a : int,b : int) -> bool:
+	static func __are_float_operands_integer_equivalent(a : int, b : int) -> bool:
 		return (abs(a) < FLOAT_TO_INT_PRECISION_LIMIT) and (abs(b) < FLOAT_TO_INT_PRECISION_LIMIT)
 	
 	static func __make_semicircle(radius : float,start : float,end : float,step : float,degrees : bool = true,anticlockwise : bool = true,include_center : bool = true) -> PoolVector2Array:
@@ -8053,36 +7936,6 @@ class _NetIO:
 class _NodeAccess:
 	const log_header = "pointers.NodeAccess"
 	
-	static func __get_all_children(node : Node, strip_supplied_node_from_array : bool = false, return_only_paths : bool = false, use_relative_paths : bool = false):
-		var children : PoolStringArray = getAllChildren(node)
-		if strip_supplied_node_from_array:
-			children = strip_node(node, children)
-		if return_only_paths:
-			children = returnPaths(children, use_relative_paths, node)
-		return children
-	
-	static func getAllChildren(in_node : Node,arr : Array = Array()):
-		arr.push_back(in_node)
-		for child in in_node.get_children():
-			getAllChildren(child, arr)
-	
-	static func strip_node(in_node, arr):
-		var paths : PoolStringArray = PoolStringArray()
-		for m in arr:
-			if m.get_path().get_slice(in_node.get_path(),1):
-				paths.append(m)
-		return paths
-	
-	static func returnPaths(arr : Array, relative : bool, in_node : Node):
-		var parentPath : String = in_node.get_path()
-		var paths : PoolStringArray = PoolStringArray()
-		for m in arr:
-			paths.append(m.get_path())
-		if relative:
-			for i in paths.size():
-				paths[i] = paths[i].get_slice(parentPath,1).lstrip("/")
-		return paths
-	
 	static func __claim_child_ownership(node : Node):
 		for child in node.get_children():
 			setOwnership(child, node)
@@ -8093,10 +7946,10 @@ class _NodeAccess:
 			if not __is_instanced_from_scene(child.get_parent()):
 				setOwnership(child, set_owner_node)
 	
-	static func __is_instanced_from_scene(p_node):
-		return not p_node.filename.empty()
+	static func __is_instanced_from_scene(node : Node):
+		return not node.filename.empty()
 	
-	static func __dynamic_crew_expander() -> void:
+	static func dynamic_crew_expander() -> void:
 		var pointers : HevLibPointers = non_static["pointers"]
 		var ncrew : Dictionary = pointers.ManifestV2.__get_manifest_entry("tags","TAG_HANDLE_EXTRA_CREW")
 		var max_crew : int = 24
@@ -8114,7 +7967,7 @@ class _NodeAccess:
 		file.store_string(compacted_string)
 		file.close()
 	
-	static func __remove_scripts(node:Node):
+	static func __remove_scripts(node : Node):
 		node.set_script(null)
 		for obj in node.get_children():
 			__remove_scripts(obj)
@@ -8140,7 +7993,7 @@ class _NodeAccess:
 			yield(pointers,"process_tick")
 		OS.kill(OS.get_process_id())
 	
-	static func __save_node_to_scene(node : Node,file_path : String):
+	static func __save_node_to_scene(node : Node, file_path : String):
 		var ext : String = file_path.get_extension()
 		if not ext == "tscn" or ext == "scn":
 			return
@@ -8222,8 +8075,6 @@ class _RingInfo:
 		return __get_pixel_at(pos).r
 	
 	const pix_values = PoolIntArray()
-	
-	
 	
 	static func get_pixel_values(pos : Vector2) -> PoolRealArray:
 		if not pix_values:
@@ -8600,8 +8451,6 @@ class _SafeMode:
 	func _init():
 		regex.compile(Marshalls.base64_to_variant(PoolByteArray([120,156,117,145,203,110,131,64,12,69,63,169,204,32,26,88,116,81,72,129,48,98,132,64,154,152,89,98,160,8,134,130,68,82,30,95,95,160,85,165,22,197,11,123,113,239,241,67,182,95,215,176,53,123,205,93,68,181,158,157,77,243,146,132,63,149,103,160,166,59,192,48,149,73,211,69,203,88,93,200,173,0,207,200,139,37,176,88,242,254,20,57,111,245,149,24,152,41,114,10,117,237,63,167,29,57,113,224,248,199,129,211,191,185,190,40,157,213,123,38,25,248,97,7,73,179,249,158,193,49,74,108,69,37,125,133,204,29,251,210,29,239,160,219,93,1,188,79,117,94,162,31,124,166,84,44,72,198,78,122,98,200,61,23,25,76,139,188,78,237,206,122,149,129,84,213,72,172,17,91,171,150,192,23,112,170,102,213,181,84,252,246,155,51,202,21,234,28,153,23,171,204,143,43,112,148,137,84,12,82,61,214,183,254,210,15,170,124,157,253,199,79,227,57,133,124,223,119,191,95,220,16,231,240,196,4,49,3,167,217,190,240,242,5,240,143,132,212]).decompress(396,1).get_string_from_utf8()))
 	
-	
-	
 	const log_header = "pointers.SafeMode"
 	var file : File = File.new()
 	func ready():
@@ -8613,7 +8462,7 @@ class _SafeMode:
 			salt[i] = ord(vver[i])
 		if file.file_exists(SAFEMODE_DATA_PATH):
 			file.open(SAFEMODE_DATA_PATH,File.READ)
-			data = pointers.Zip.__read_hlz(file.get_buffer(file.get_len()),salt)
+			data = pointers.Zip.__read_hlz(file.get_buffer(file.get_len()), false, salt)
 			file.close()
 		
 		if not data is Array:
@@ -8702,7 +8551,7 @@ class _SafeMode:
 						safeCheckTriggered = true
 			sc_mutex.unlock()
 	
-	func __handle_exit_for_file_checks():
+	func handle_exit_for_file_checks():
 		pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TOTALLING") % [offendingFileCount,offendingFiles.size()],log_header)
 		if offendingFiles:
 			for zip_path in offendingFiles:
@@ -8995,7 +8844,7 @@ class _Threading:
 	# This took me probably close to 2 weeks to fine tune, 1.5 days alone was chasing
 	# a bug caused by me testing with the single most thread-unsafe code I had
 	# Hope this actually ends up being useful...
-	func __request_multiple_threads(operations : Array,log_info : bool = false,expect_value : bool = false) -> Array:
+	func __request_multiple_threads(operations : Array, log_info : bool = false, expect_value : bool = false) -> Array:
 		if not operations:
 			return Array()
 		if use_single_thread:
@@ -9305,7 +9154,7 @@ class _Threading:
 
 var copyrights : String = hl_copyright
 class _TimeAccess:
-	static func __compare_dates(date : String, compare_to_this_date : String):
+	static func __compare_dates(date : String, compare_to_this_date : String) -> String:
 		var difference : String = "newer"
 		var splitOne : PoolStringArray = date.split("T")
 		var splitTwo : PoolStringArray = compare_to_this_date.split("T")
@@ -9326,14 +9175,14 @@ class _TimeAccess:
 			index += 1
 		return "equal"
 	
-	static func __get_time_in_seconds(datetime_dict : Dictionary):
+	static func __get_time_in_seconds(datetime_dict : Dictionary) -> int:
 		var time : int = 0
 		time += (datetime_dict.get("second",0))
 		time += (datetime_dict.get("minute",0) * 60)
 		time += (datetime_dict.get("hour",0) * 60 * 60)
 		time += (datetime_dict.get("day",0) * 60 * 60 * 24)
 		time += (datetime_dict.get("month",0) * 60 * 60 * 24 * 30)
-		time += (datetime_dict.get("year",0) * 60 * 60 * 24 * 30 * 12)
+		time += (datetime_dict.get("year",0) * 60 * 60 * 24 * 365)
 		return time
 	
 	static func __get_dos_datetime(datetime : Dictionary = Time.get_datetime_dict_from_system()) -> Dictionary:
@@ -9341,35 +9190,10 @@ class _TimeAccess:
 		var dos_date : int = (int(max(datetime.year - 1980, 0)) << 9) | (datetime.month << 5) | datetime.day
 		return {"time" : dos_time, "date" : dos_date}
 
-class _Tokenizer:
-	var tokenizer_script : Script = load("res://HevLib/scripts/tokenizer/tokenizer.gd")
-	
-	func __compile_source_to_bytecode(source : String) -> PoolByteArray:
-		var tk : Reference = tokenizer_script.new()
-		if tk.__source_to_tokens(source):
-			return tk.__get_compiled_bytecode_from_tokens()
-		return PoolByteArray()
-	
-	func __bytecode_to_source(compiled_data : PoolByteArray) -> String:
-		var tk : Reference = tokenizer_script.new()
-		if tk.__compiled_bytecode_to_tokens(compiled_data):
-			return tk.__tokens_to_source()
-		return ""
-	
-	func __normalize_source(source : String) -> String:
-		var tk : Reference = tokenizer_script.new()
-		if tk.__source_to_tokens(source):
-			return tk.__tokens_to_source()
-		return ""
-	
-	func __get_tokenizer():
-		return tokenizer_script.new()
-	
-
 class _Translations:
 	const log_header = "pointers.Translations"
 	
-	static func __updateTL(path : String, delim : String = ",", fullLogging : bool = true):
+	static func __updateTL(path : String, delim : String = "|", fullLogging : bool = true):
 		var pointers : HevLibPointers = non_static["pointers"]
 		var file : File = File.new()
 		var fileName : String = path.get_file()
@@ -9411,13 +9235,14 @@ class _Translations:
 		_savedTranslations.append_array(translations)
 		pointers.l("%s Translations Updated from @ [%s]" % [translationCount, fileName],log_header)
 	
-	static func __updateTL_from_dictionary(path : Dictionary, fullLogging : bool = true):
+	static func __updateTL_from_dictionary(dictionary : Dictionary, fullLogging : bool = true):
 		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("Adding translations from dictionary: %d" % path.hash(),log_header)
+		pointers.l("Adding translations from dictionary: %d" % dictionary.hash(),log_header)
 		var translations : Array = Array()
 		var translationCount : int = 0
-		if "file" in path:
-			var file_paths : String = path["file"]
+		var dictKeys : Array = dictionary.keys()
+		if "file" in dictKeys:
+			var file_paths : String = dictionary["file"]
 			for file in file_paths:
 				var delim = file_paths[file]
 				if delim is String:
@@ -9438,12 +9263,12 @@ class _Translations:
 							do = !do
 						if do:
 							__updateTL_from_dictionary(__translation_file_to_dictionary(file,string),fullLogging)
-			
-			path.erase("file")
-		for lang in path.keys():
+			dictKeys.erase("file")
+			dictionary.erase("file")
+		for lang in dictKeys:
 			var translationObject : Translation = Translation.new()
 			translationObject.locale = lang
-			var translation_dict : Dictionary = path[lang]
+			var translation_dict : Dictionary = dictionary[lang]
 			for key in translation_dict.keys():
 				var data = translation_dict[key]
 				if data is String:
@@ -9539,7 +9364,7 @@ class _Translations:
 			non_static["pointers"].l("%s translations converted from translation file %s" % [translation_count,path],log_header)
 		return dictionary
 	
-	static func __inject_translations():
+	static func inject_translations():
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : _Translations = pointers.Translations
 		var fullLogging : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","full_logging",false)
@@ -9668,79 +9493,6 @@ class _Translations:
 			_savedTranslations.append(tl)
 		return check_data
 
-
-class _WebTranslate:
-	const log_header = "pointers.WebTranslate"
-	
-	func __webtranslate(URL : String, fallback : Array = Array(), file_check : String = ""):
-		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("Fetching translations from %s" % URL,log_header)
-		var HevLib = load("res://HevLib/webtranslate/FetchGithubData.tscn").instance()
-		var pms = Debug.get_node("/root")
-		var tstamp = Time.get_datetime_string_from_system()
-		var date = str(tstamp.split("T")[0])
-		var time = str(tstamp.split("T")[1])
-		var tSpl = time.split(":")
-		var timeConcat = tSpl[0] + "-" + tSpl[1] + "-" + tSpl[2]
-		var timestamp = "~" + date + "~" + timeConcat
-		var nodes = pms.get_children()
-		var names = Array()
-		for node in nodes:
-			var name = node.name
-			if name.begins_with("FetchGithubData"):
-				names.append(name)
-		var nSize = names.size()
-		pointers.l("attaching node @ FetchGithubData%s~%s" % [timestamp,str(nSize)],log_header)
-		HevLib.name = "FetchGithubData" + timestamp + "~" + str(nSize)
-		HevLib.URLFullStopReformat = URL
-		HevLib.fallbackFiles = fallback
-		
-		HevLib.file_check = file_check
-		pms.call_deferred("add_child",HevLib)
-	
-	func __webtranslate_reset(URL : String) -> bool:
-		var dataSplit = str(URL).split("github.com/")[1].split("/")
-		var user = dataSplit[0]
-		var repo = dataSplit[1]
-		var folderToDelete = "user://cache/WebTranslate/" + user + "~_~" + repo
-		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("deleting cache folder @ %s" % folderToDelete,log_header)
-		return pointers.FolderAccess.__recursive_delete(folderToDelete)
-	
-	func __webtranslate_reset_by_file_check(file_check : String) -> bool:
-		var did = false
-		var folder_to_delete = ""
-		var pointers : HevLibPointers._FolderAccess = non_static["pointers"].FolderAccess
-		for file in pointers.__fetch_folder_files("user://cache/WebTranslate/", true, true):
-			if not file.ends_with("/"):
-				continue
-			var cFiles = pointers.__fetch_folder_files(file, false, true)
-			for f in cFiles:
-				if not f.get_extension() == "file_check_cache":
-					continue
-				var fo = File.new()
-				fo.open(f,File.READ)
-				var txt = fo.get_as_text()
-				fo.close()
-				if txt == file_check:
-					folder_to_delete = file
-				else:
-					continue
-		if folder_to_delete:
-			did = pointers.__recursive_delete(folder_to_delete)
-		return did
-	
-	func __webtranslate_timed(URL : String, MINUTES_DELAY : int, fallback : Array = Array(), file_check : String = ""):
-		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("function 'webtranslate_timed' initiated, starting constant translation of [%s] with a delay of [%s] minutes" % [URL,MINUTES_DELAY],log_header)
-		var handleNode = load("res://HevLib/webtranslate/WebtranslateTimerHandler.tscn").instance()
-		handleNode.name = URL + Time.get_time_string_from_system()
-		handleNode.URL = URL
-		handleNode.MINUTES = MINUTES_DELAY
-		handleNode.fallback = fallback
-		handleNode.file_check = file_check
-		pointers.add_child(handleNode)
-
 class _Zip:
 	const log_header = "pointers.Zip"
 	
@@ -9840,7 +9592,7 @@ class _Zip:
 	static func __get_miniz_object() -> MINIZ:
 		return MINIZ.new()
 	
-	static func __get_miniz_library():
+	static func __get_miniz_library() -> Reference:
 		return load("res://HevLib/scripts/miniz/miniz.gdns").new()
 	
 	static func __extract_zip_to_dir(zip_path : String,dir_path : String):
@@ -9862,7 +9614,7 @@ class _Zip:
 		stream.put_data(forCmp)
 		return stream.data_array
 	
-	static func __read_hlz(data : PoolByteArray, salt : PoolByteArray = PoolByteArray(), permit_objects : bool = false):
+	static func __read_hlz(data : PoolByteArray, permit_objects : bool = false, salt : PoolByteArray = PoolByteArray()):
 		var pointers : HevLibPointers = non_static["pointers"]
 		if data.size() < 83:
 			pointers.l("ZIP ERROR: HLZ IS EMPTY")

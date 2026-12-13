@@ -395,86 +395,12 @@ class DataFormat:
 				"file_path -> (String) file path for the script extension.",
 			],
 		},
-		"__compile_and_extend_script":{
-			"description":"Compiles a script and extends it. Similar to the installScriptExtension method used in ModMain scripts",
-			"args":[
-				"source_code -> (String) source code for the script extension.",
-			],
-		},
-		"__extend_script_with_script_object":{
-			"description":"Extends a script with a provided script object. Similar to the installScriptExtension method used in ModMain scripts.",
-			"args":[
-				"script -> (String) script object to extend the base script with.",
-			],
-		},
-		"__compile_and_extend_script_with_scene":{
-			"description":"Similar to __compile_and_extend_script, additionally creates and updates one or more scenes after overriding the script in case script needs to have scenes reloaded to apply the update.",
-			"args":[
-				"source_code -> (String) source code for the script extension.",
-				"scene_path (optional) -> (String/PoolStringArray) String or PoolStringArray containing the file path or paths to scenes to be updated. Using array of paths will have them update in order. Defaults to `PoolStringArray()`"
-			],
-		},
-		"__extend_script_with_script_object_and_scene":{
-			"description":"Similar to __compile_and_extend_script_with_scene, using a script object to extend the script instead of compiling from source.",
-			"args":[
-				"source_code -> (String) script object to extend the base script with.",
-				"scene_path (optional) -> (String/PoolStringArray) String or PoolStringArray containing the file path or paths to scenes to be updated. Using array of paths will have them update in order. Defaults to `PoolStringArray()`"
-			],
-		},
 		"__override_script":{
 			"description":"Overrides a script with another script.",
 			"args":[
 				"file_path -> (String) file path for the script extension.",
 				"original_path -> (String) file path for the script to be overriden",
 			],
-		},
-		"__compile_and_override_script":{
-			"description":"Compiles a script and overrides the script at the provided path.",
-			"args":[
-				"source_code -> (String) source code for the script extension.",
-				"original_path -> (String) file path for the script to be overriden",
-			],
-		},
-		"__override_script_with_script_object":{
-			"description":"Overrides a script with a provided script object.",
-			"args":[
-				"script -> (Script) script object to extend the base script with.",
-				"original_path -> (String) file path for the script to be overriden",
-			],
-		},
-		"__compile_and_override_script_with_scene":{
-			"description":"Similar to __compile_and_override_script, additionally creates and updates one or more scenes after overriding the script in case script needs to have scenes reloaded to apply the update.",
-			"args":[
-				"source_code -> (String) source code for the script override.",
-				"original_path -> (String) file path for the script to be overriden",
-				"scene_path (optional) -> (String/PoolStringArray) String or PoolStringArray containing the file path or paths to scenes to be updated. Using array of paths will have them update in order. Defaults to `PoolStringArray()`"
-			],
-		},
-		"__override_script_with_script_object_and_scene":{
-			"description":"Similar to __compile_and_override_script_with_scene, using a script object to override the script instead of compiling from source.",
-			"args":[
-				"script -> (Script) script object to extend the base script with.",
-				"original_path -> (String) file path for the script to be overriden",
-				"scene_path (optional) -> (String/PoolStringArray) String or PoolStringArray containing the file path or paths to scenes to be updated. Using array of paths will have them update in order. Defaults to `PoolStringArray()`"
-			],
-		},
-		"__reload_scene":{
-			"description":"Recreates and updates a scene to load changed sub-resources",
-			"args":[
-				"scene_path -> (String) the file path to the scene to be updated.",
-			],
-		},
-		"__replace_scene":{
-			"description":"Compiles a scene, updates it's instance if an override path is provided, and returns it.",
-			"args":[
-				"scene_data -> (String) data for the scene stored as a string. This must be a valid scene structure for this operation to work.",
-				"override_path (optional) -> (String) if provided, the file path to update a pre-existing scene with. Scene must be visible to the engine to be replaced. Defaults to ''",
-				"scene_file_path (optional) -> (String) if set, defines a specific path to save the scene to. If left blank, instead stores it in the Variable_Fetch cache with a random name. Defaults to ''",
-				"cache_scene (optional) -> (bool) whether to cache the file to prevent it from being garbage collected. Caching automatically happens if updating a file at override_path. Defaults to true."
-			],
-			"return":[
-				"If the scene data was valid, a PackedScene as the compiled scene, otherwise null."
-			]
 		},
 		"__replace_resource":{
 			"description":"Sets the path for a resource to a specific path, equivalent to the replaceScene methods from modmains.",
@@ -743,9 +669,6 @@ class DriverManagement:
 class Equipment:
 	const description = "Contains internal methods used for creating equipment scenes. Use at your own discretion"
 	const methods = {
-		"__make_upgrades_scene":{
-			"description":"Internal method that initializes and creates multiple scene and script handles, as well as data caches, all used by equipment-adjacent processes.",
-		},
 		"__make_equipment_for_scene":{
 			"description":"Internal method for creating a scene string for an equipment item to be added to an Upgrades.tscn scene package.",
 			"args":[
@@ -1064,19 +987,19 @@ class Keymapping:
 		"__string_to_scancode": {
 			"description": "Converts the provided input event into a formatted scancode with offsets for non-keyboard types. InputEventMouseButton has an offset of 10_000, InputEventJoypadButton has an offset of 11_000, and InputEventJoypadMotion has an offset of 12_000",
 			"args": [
-				"event -> (String) "
+				"event -> (String) Input event string"
 			],
 			"return": [
-				"int: "
+				"int: Scancode integer for the input event string."
 			]
 		},
-		"__string_to_scancode_type": {
+		"__scancode_type_from_string": {
 			"description": "Equivalent to __string_to_scancode, however inside a PoolIntArray with the second index marking the type. 0 is InputEventKey, 1 is InputEventMouseButton, 2 is InputEventJoypadButton, and 3 is InputEventJoypadMotion",
 			"args": [
-				"event -> (String) "
+				"event -> (String) Input event string"
 			],
 			"return": [
-				"PoolIntArray: "
+				"PoolIntArray: data for the input event string. idx 0 is the event's scancode, and idx 1 is the event type."
 			]
 		},
 		"__match_event_type": {
@@ -1300,7 +1223,7 @@ class ManifestV2:
 			]
 		},
 		"__check_complementary": {
-			"description": "Returns a dictionary of all complementary interactions between mods",
+			"description": "Returns a dictionary of all complementary interactions between installed mods",
 			"args": [
 				
 			],
@@ -1314,7 +1237,143 @@ class ManifestV2:
 				"mod_id -> (String) the mod's ID"
 			],
 			"return": [
-				"PoolStringArray: The mods that have complementary actions."
+				"PoolStringArray: All mods, with data depending on any that have complementary actions or not."
+			]
+		},
+		"__check_dependancies": {
+			"description": "Returns a dictionary of all mods with missing dependancies.",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: dict containing dependancy data."
+			]
+		},
+		"__check_mod_dependancies": {
+			"description": "Gets missing dependancies for a specific mod",
+			"args": [
+				"mod_id -> (String) the mod's ID"
+			],
+			"return": [
+				"PoolStringArray: the mods that are required but not installed."
+			]
+		},
+		"__check_conflicts": {
+			"description": "Returns a dictionary of all mods that conflict with other installed mods.",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: Dict containing conflict data."
+			]
+		},
+		"__check_mod_conflicts": {
+			"description": "Gets a list of conflicting installed mods for a specific mod.",
+			"args": [
+				"mod_id -> (String) the mod's ID"
+			],
+			"return": [
+				"PoolStringArray: the mods that are installed but marked as conflicting."
+			]
+		},
+		"__have_mods_updated": {
+			"description": "Returns a dictionary of mods that have updated",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: data for updated mods, containing 'name', 'version', 'path', and 'changelog'"
+			]
+		},
+		"__get_mod_versions": {
+			"description": "Gets information on mods, with name and version being matched to ID. This also checks for mods that have updated on first run.",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: mod information, with mod IDs being the keys and the data dictionaries being the values."
+			]
+		},
+		"__parse_changelogs": {
+			"description": "Parses a changelog file to a dictionary",
+			"args": [
+				"file_path -> (String) the changelog file's path"
+			],
+			"return": [
+				"Dictionary: changelog data, formatted as version -> entry -> entry text"
+			]
+		},
+		"__get_manifest_cache": {
+			"description": "Provides the current manifest cache. Note that this is mutatable.",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: the manifest cache dictionary. Manifest filepaths are the keys, and the manifest dictionaries are the values"
+			]
+		},
+		"__get_modmain_files": {
+			"description": "Provides all modmain file paths loaded by the game",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the modmain file paths"
+			]
+		},
+		"__get_all_modlets": {
+			"description": "Returns data for all modlets that have been detected.",
+			"args": [
+				"only_show_installed (optional) -> (bool) Whether disabled modlets should be omitted from the output. Defaults to true",
+				"recache (optional) -> (bool) Whether the modlet cache should be rebuilt. Defaults to false"
+			],
+			"return": [
+				"Dictionary: dict containing modlets."
+			]
+		},
+		"__get_modlet_files": {
+			"description": "Returns a list of manifest filepaths that are specifically modlets.",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: modlet filepaths"
+			]
+		},
+		"__get_mod_files": {
+			"description": "Returns all mod-specific files. This includes modmains, manifests, and valid icon files.",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: detected mod files"
+			]
+		},
+		"__get_manifest_files": {
+			"description": "Returns a list of all detected manifest files.",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the detected manifest files"
+			]
+		},
+		"__get_icon_files": {
+			"description": "Returns a list of all detected icon files bound to a mod or modlet",
+			"args": [
+				
+			],
+			"return": [
+				"PoolStringArray: the list of valid icons."
+			]
+		},
+		"__get_disabled_modlets": {
+			"description": "Returns data for all disabled modlets",
+			"args": [
+				
+			],
+			"return": [
+				"Dictionary: disabled modlets, with the manifest filepaths as the keys, and the mod data as the dictionary."
 			]
 		},
 		"__mod_exists":{
@@ -1330,155 +1389,19 @@ class ManifestV2:
 				"bool for whether the mod exists based on the provided criteria"
 			]
 		},
-		"__check_dependancies": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				
-			]
-		},
-		"__check_conflicts": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				
-			]
-		},
 		"__match_mod_file_path_to_id": {
-			"description": "",
+			"description": "Gets a mod ID from a mod's filepath",
 			"args": [
-				"file_path -> (String) "
+				"file_path -> (String) the mod's ID"
 			],
 			"return": [
-				"String: "
-			]
-		},
-		"__get_disabled_modlets": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"Dictionary: "
-			]
-		},
-		"__get_mod_versions": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"Dictionary: "
-			]
-		},
-		"__get_manifest_cache": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"Dictionary: "
-			]
-		},
-		"__get_manifest_files": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"PoolStringArray: "
-			]
-		},
-		"__get_all_modlets": {
-			"description": "",
-			"args": [
-				"only_show_installed (optional) -> (bool) . Defaults to true",
-				"recache (optional) -> (bool) . Defaults to false"
-			],
-			"return": [
-				"Dictionary: "
-			]
-		},
-		"__get_modlet_files": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"PoolStringArray: "
-			]
-		},
-		"__get_icon_files": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"PoolStringArray: "
-			]
-		},
-		"__get_modmain_files": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"PoolStringArray: "
-			]
-		},
-		"__have_mods_updated": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				"Dictionary: "
-			]
-		},
-		"__check_mod_dependancies": {
-			"description": "",
-			"args": [
-				"mod_id -> (String) "
-			],
-			"return": [
-				
-			]
-		},
-		"__check_mod_conflicts": {
-			"description": "",
-			"args": [
-				"mod_id -> (String) "
-			],
-			"return": [
-				"PoolStringArray: "
-			]
-		},
-		"__parse_changelogs": {
-			"description": "",
-			"args": [
-				"file_path -> (String) "
-			],
-			"return": [
-				
-			]
-		},
-		"__get_mod_files": {
-			"description": "",
-			"args": [
-				
-			],
-			"return": [
-				
+				"String: the mod's ID, or a blank string if the mod filepath didn't match a registered mod"
 			]
 		},
 	}
 
 class Math:
-	const description = ""
+	const description = "Methods intended to handle common mathematical operations"
 	const methods = {
 		"__rotate_point":{
 			"description":"Provides a Vector2 point after being rotated around (0,0)",
@@ -1509,6 +1432,41 @@ class Math:
 				"Array of PoolIntArrays for each pair."
 			]
 		},
+		"__mirror_vector": {
+			"description": "Mirrors a vec2 against an angle",
+			"args": [
+				"point -> (Vector2) The point to be mirrored",
+				"reflection_angle (optional) -> (float) the angle at which the point is mirrored against. Defaults to 0.0",
+				"use_degrees (optional) -> (bool) whether angles should be treated as degrees. Defaults to false",
+				"angle_offset (optional) -> (Vector2) the offset for the reflection line. Defaults to Vector2( 0, 0 )",
+				"scale (optional) -> (Vector2) the scale to treat the vector at. Defaults to Vector2( 1, 1 )"
+			],
+			"return": [
+				"Vector2: the mirrored point"
+			]
+		},
+		"__mirror_vector_array": {
+			"description": "Passes a PoolVectorArray through __mirror_vector",
+			"args": [
+				"points -> (PoolVector2Array) the array to pass through",
+				"reflection_angle (optional) -> (float) the angle at which the point is mirrored against. Defaults to 0.0",
+				"use_degrees (optional) -> (bool) whether angles should be treated as degrees. Defaults to false",
+				"angle_offset (optional) -> (Vector2) the offset for the reflection line. Defaults to Vector2( 0, 0 )",
+				"scale (optional) -> (Vector2) the scale to treat the vector at. Defaults to Vector2( 1, 1 )"
+			],
+			"return": [
+				"PoolVector2Array: the mirrored points"
+			]
+		},
+		"__rand_string": {
+			"description": "Creates a string of truly random characters. NOTE: this may produce characters that are not printable ASCII or UTF-8",
+			"args": [
+				"length (optional) -> (int) the number of characters to produce. Defaults to 16"
+			],
+			"return": [
+				"String: the output string"
+			]
+		},
 		"__convert_arr_to_vec2arr":{
 			"description":"Converts an array containing integers and/or floats into a PoolVector2Array",
 			"args":[
@@ -1519,13 +1477,134 @@ class Math:
 				"NOTE: If the input array has an odd length, or contains any variables that are not of int/float type, the returning PoolVector2Array will be empty."
 			]
 		},
-		"":{
-			"description":"",
-			"args":[
+		"__imax": {
+			"description": "Integer-safe equivalent to max()",
+			"args": [
+				"a -> (int) value 1",
+				"b -> (int) value 2"
+			],
+			"return": [
+				"int: the largest of the provided values"
+			]
+		},
+		"__imin": {
+			"description": "Integer-safe equivalent to min()",
+			"args": [
+				"a -> (int) value 1",
+				"b -> (int) value 2"
+			],
+			"return": [
+				"int: the smallest of the provided values"
+			]
+		},
+		"__iclamp": {
+			"description": "Integer-safe equivalent to clamp()",
+			"args": [
+				"value -> (int) the value to clamp",
+				"minimum -> (int) the minimum value",
+				"maximum -> (int) the maximum value"
+			],
+			"return": [
+				"int: value clamped between minimum and maximum"
+			]
+		},
+		"__idivide": {
+			"description": "Integer-safe division that doesn't produce errors. This is slower than regular division for numbers, but will only use the complex operation for values above 2^53",
+			"args": [
+				"num -> (int) the numerator",
+				"denom -> (int) the denomenator"
+			],
+			"return": [
+				"int: the divided value with the remainder removed"
+			]
+		},
+		"__is_float_integer_equivalent": {
+			"description": "Checks if a floating-point value can be accurately mapped to an integer (below 2^53 or not)",
+			"args": [
+				"num -> (float) the float to check"
+			],
+			"return": [
+				"bool: whether the value is small enough to be accurate."
+			]
+		},
+		"__are_float_operands_integer_equivalent": {
+			"description": "Two-operand equivalent of __is_float_integer_equivalent. Both must be below to mark as true",
+			"args": [
+				"a -> (int) float a to check.",
+				"b -> (int) float b to check."
+			],
+			"return": [
+				"bool: whether both values are below 2^53."
+			]
+		},
+		"__make_semicircle": {
+			"description": "Creates a semicircle with vectors. NOTE: This will break when at or above 360 degrees, prefer CircleShape2D as that is performant enough to not need to support full circles.",
+			"args": [
+				"radius -> (float) the radius of the circle",
+				"start -> (float) the starting angle for the semicircle",
+				"end -> (float) the ending angle for the semicircle",
+				"step -> (float) the angular distance between two points in the semicircle.",
+				"degrees (optional) -> (bool) Whether the angules provided should be treated as degrees. Defaults to true",
+				"anticlockwise (optional) -> (bool) whether the direction of the semicircle should head anticlockwise. Defaults to true",
+				"include_center (optional) -> (bool) whether to include a point at the circle's center to prevent weird inside shapes. Defaults to true"
+			],
+			"return": [
+				"PoolVector2Array: the vector array for the semicircle"
+			]
+		},
+		"__normalize_special_numbers": {
+			"description": "Checks a number for special numbers (INF, INF_NEG, NAN) and normalizes it if so. NAN converts to 0.0, and INF is converted into the nearest floating point to the s64 min/max value",
+			"args": [
+				"number -> (int/float) the value to check"
+			],
+			"return": [
+				"int/float: the provided value, or a normalized version for a special number."
+			]
+		},
+	}
+
+class NetIO:
+	const description = "Handles some more advanced networking capabilities."
+	const methods = {
+		"__parse_url": {
+			"description": "Handles an input URL and creates a dictionay that can be used for granular requests via HTTPClients",
+			"args": [
+				"url -> (String) The URL to process"
+			],
+			"return": [
+				"Dictionary: contains the `host`, `port`, `path`, and `use_ssl` properties of the URL"
+			]
+		},
+		"__resolve_url": {
+			"description": "This normalizes a url dictionary for handling redirects",
+			"args": [
+				"base -> (Dictionary) the base URL dictionary from __parse_url",
+				"location -> (String) the sub-location to resolve to"
+			],
+			"return": [
+				"Dictionary: the fixed url dictionary."
+			]
+		},
+		"__request_async": {
+			"description": "Makes a request through HevLib's connection pool. This handles most parts directly, including multithreading requests.",
+			"args": [
+				"url -> (String) The URL for the request",
+				"headers (optional) -> (Dictionary) All headers for the request, formatted as `{<header> : <content>}`. Defaults to Dictionary()",
+				"validate_ssl (optional) -> (bool) Whether to verify the SSL identity of the host. Defaults to true",
+				"method (optional) -> (int) The request method, using the HTTPClient.Method enumeration. Defaults to HTTPClient.METHOD_GET",
+				"body (optional) -> (PoolByteArray) Data to be sent to the host. This data will be unencrypted and sent as-is. Defaults to PoolByteArray()"
+			],
+			"return": [
+				"HevLibPointers._NetIO.Response: the response object"
+			]
+		},
+		"__get_net_client": {
+			"description": "Creates a NetClient object, similarly to what `__request_async` produces but hands total control to the programming. Unlike HTTPRequest nodes, this provides the option to keep the connection open with a host after a request.",
+			"args": [
 				
 			],
-			"return":[
-				
+			"return": [
+				"HevLibPointers._NetIO.NetClient: the NetClient object"
 			]
 		},
 	}
@@ -1533,49 +1612,351 @@ class Math:
 class NodeAccess:
 	const description = ""
 	const methods = {
-		
+		"__claim_child_ownership": {
+			"description": "Marks all children of the given node as owned by it",
+			"args": [
+				"node -> (Node) the node to set as parent"
+			],
+			"return": [
+				
+			]
+		},
+		"__is_instanced_from_scene": {
+			"description": "Checks if a node is instanced from somewhere",
+			"args": [
+				"node -> (Node) the node to check"
+			],
+			"return": [
+				
+			]
+		},
+		"__remove_scripts": {
+			"description": "Removes all scripts from a node and its children",
+			"args": [
+				"node -> (Node) the node to scan and remove scripts from."
+			],
+			"return": [
+				
+			]
+		},
+		"__exit": {
+			"description": "Handles a simple means of exiting the game.",
+			"args": [
+				"restart (optional) -> (bool) whether the game should be restarted. Defaults to false",
+				"exit_message (optional) -> (String) a message to log for the exit/restart. Defaults to ''",
+				"exit_header (optional) -> (String) a header string to use for the message log. Defaults to ''",
+				"delay (optional) -> (float) whether to delay exiting/restarting. Defaults to 0.0",
+				"exit_url (optional) -> (String) a URL to open upon exit. Defaults to ''",
+				"use_os_error_message (optional) -> (bool) whether to use the OS alert box right before exit/restart. Defaults to false"
+			],
+			"return": [
+				
+			]
+		},
+		"__save_node_to_scene": {
+			"description": "Saves a node to file. Note that the node must be owner of all children to save them.",
+			"args": [
+				"node -> (Node) the node to save",
+				"file_path -> (String) the filepath to save the PackedScene to"
+			],
+			"return": [
+				
+			]
+		},
 	}
 
 class RingInfo:
-	const description = ""
+	const description = "Provides methods that can get information regarding the ring"
 	const methods = {
-		
+		"__get_pixel_at": {
+			"description": "Gets a calculated ring pixel at a given ring position.",
+			"args": [
+				"pos -> (Vector2) the position to grab the data from."
+			],
+			"return": [
+				"Color: The calculated color data of the pixel."
+			]
+		},
+		"__get_vein_pixel_at": {
+			"description": "Gets the raw vein information at a ring position.",
+			"args": [
+				"pos -> (Vector2) the position to grab the data from."
+			],
+			"return": [
+				"Color: The calculated vein color data of the pixel."
+			]
+		},
+		"__get_vein_at": {
+			"description": "Gets a mineral from a ring position.",
+			"args": [
+				"pos -> (Vector2) the position to grab data from.",
+				"only_vanilla (optional) -> (bool) whether only vanilla minerals can be found. NOTE: having this disabled only can read MineralDriver-sourced minerals. Defaults to false"
+			],
+			"return": [
+				"String: the mineral identifier"
+			]
+		},
 	}
 
 class SafeMode:
-	const description = ""
+	const description = "Provides methods that help keep mod loading safe."
 	const methods = {
-		
+		"__check_file": {
+			"description": "Checks a file to see if it conflicts with a Vanilla script or resource",
+			"args": [
+				"file_path -> (String) the filepath to check",
+				"zip_path -> (String) the zip path the file is sourced from",
+				"crash (optional) -> (bool) whether a failure for this check should mark for exit. Defaults to true"
+			],
+			"return": [
+				
+			]
+		},
+		"__lookup_vanilla_file_dependancies": {
+			"description": "Fetches dependancies for a Vanilla file",
+			"args": [
+				"dependancy -> (String) the file to check"
+			],
+			"return": [
+				"PoolStringArray: list of all files that are dependancies"
+			]
+		},
+		"__lookup_file_dependancies": {
+			"description": "Fetches dependancies for any given file",
+			"args": [
+				"dependancy -> (String) the file to check"
+			],
+			"return": [
+				"PoolStringArray: list of all files that are dependancies"
+			]
+		},
+	}
+
+class Threading:
+	const description = "Provides methods that simplify multithreaded operations."
+	const methods = {
+		"__request_multiple_threads": {
+			"description": "Request a set of multiple operations and wait for them all to finish.",
+			"args": [
+				"operations -> (Array) Array of dictionaries for operations. Each dict must have an 'object' (the object to run functions from), 'method' (the function to call), and 'args' (Array of arguments to supply to the function)",
+				"log_info (optional) -> (bool) whether verbose logging should be enabled. Defaults to false",
+				"expect_value (optional) -> (bool) whether the functions are not expected to return null. Used to detect when something has gone wrong, as Godot does not use debugging tools in threads. Defaults to false"
+			],
+			"return": [
+				"Array: an array of the outputs of the threads (which will include null for void operations)"
+			]
+		},
+		"__request_single_thread": {
+			"description": "Request a single operation and wait for it to finish.",
+			"args": [
+				"operation -> (Dictionary) The dict must have an 'object' (the object to run functions from), 'method' (the function to call), and 'args' (Array of arguments to supply to the function)",
+				"log_info (optional) -> (bool) whether verbose logging should be enabled. Defaults to false",
+				"expect_value (optional) -> (bool) whether the functions are not expected to return null. Used to detect when something has gone wrong, as Godot does not use debugging tools in threads. Defaults to false"
+			],
+			"return": [
+				"Array: the output in an array (to normalize outputs with __request_multiple_threads). Index zero is the output"
+			]
+		},
+		"__run_multiple_async_operations": {
+			"description": "Sets several operations to run on threads and continue execution without it. Used if you need to execute thread-safe code as soon as possible. Useful for render or server facing code.",
+			"args": [
+				"operations -> (Array) Array of dictionaries for operations. Each dict must have an 'object' (the object to run functions from), 'method' (the function to call), and 'args' (Array of arguments to supply to the function)",
+				"log_info (optional) -> (bool) whether verbose logging should be enabled. Defaults to false"
+			],
+			"return": [
+				"int: Returns `ERR_UNCONFIGURED` if the thread queue has reached the max size in the config, and `OK` in every other instance."
+			]
+		},
+		"__run_single_async_operation": {
+			"description": "Set an operation to run on a thread and continue execution without it. Used if you need to execute thread-safe code as soon as possible. Useful for render or server facing code.",
+			"args": [
+				"operation -> (Dictionary) The dict must have an 'object' (the object to run functions from), 'method' (the function to call), and 'args' (Array of arguments to supply to the function)",
+				"log_info (optional) -> (bool) whether verbose logging should be enabled. Defaults to false"
+			],
+			"return": [
+				"int: Returns `ERR_UNCONFIGURED` if the thread queue has reached the max size in the config, and `OK` in every other instance."
+			]
+		},
 	}
 
 class TimeAccess:
-	const description = ""
+	const description = "Provides methods that help with time processing"
 	const methods = {
+		"__compare_dates": {
+			"description": "Checks two dates to see how they compare",
+			"args": [
+				"date -> (String) the date to check.",
+				"compare_to_this_date -> (String) the date to be compared to."
+			],
+			"return": [
+				"String: 'newer' if date is the newer date, 'older' if it is older, and 'equal' otherwise"
+			]
+		},
+		"__get_time_in_seconds": {
+			"description": "Roughly converts time into seconds. Months are always treated as 30 days, and years as 365 days.",
+			"args": [
+				"datetime_dict -> (Dictionary) the datetime dict to read time from."
+			],
+			"return": [
+				"int: the seconds passed"
+			]
+		},
 		"__get_dos_datetime":{
 			"description":"Converts a datetime dictionary into a dictionary containing DOS date and time values",
 			"args":[
 				"datetime (optional) -> (Dictionary) a date time dictionary. Defaults to Time.get_datetime_dict_from_system() for the current local timestamp."
 			],
 			"return":[
-				"Dictionary containing a 'time' and 'date' key/value pair."
+				"Dictionary: dict with a 'time' and 'date' key/value pair."
 			]
 		},
 	}
 
 class Translations:
-	const description = ""
+	const description = "Provides helper functions to aide with translations"
 	const methods = {
-		
-	}
-
-class WebTranslate:
-	const description = ""
-	const methods = {
-		
+		"__updateTL": {
+			"description": "Adds translations from a csv-formatted file.",
+			"args": [
+				"path -> (String) the filepath to load translations from.",
+				"delim (optional) -> (String) the delimiter used to separate translation lines. Defaults to '|'",
+				"fullLogging (optional) -> (bool) whether logging should be performed. Defaults to true"
+			],
+			"return": [
+				
+			]
+		},
+		"__updateTL_from_dictionary": {
+			"description": "Adds translations from a translation dictionary.",
+			"args": [
+				"dictionary -> (Dictionary) the translation dictionary. Formatted as locale -> translation identifier -> String/dict. Also accepts loading files through the 'file' locale",
+				"fullLogging (optional) -> (bool) whether logging should be performed. Defaults to true"
+			],
+			"return": [
+				
+			]
+		},
+		"__translation_file_to_dictionary": {
+			"description": "Converts a csv-formatted translation file into a translation dictionary.",
+			"args": [
+				"path -> (String) the filepath of the translation file.",
+				"delimiter (optional) -> (String) the delimiter used to separate translation lines. Defaults to '|'",
+				"fullLogging (optional) -> (bool) whether logging should be performed. Defaults to true"
+			],
+			"return": [
+				"Dictionary: the translation dictionary."
+			]
+		},
 	}
 
 class Zip:
-	const description = ""
+	const description = "Adds methods that extend ZIP and PCK functionality that is missing from Godot 3.x"
 	const methods = {
-		
+		"__load_pck": {
+			"description": "Reads the content of a PCK file",
+			"args": [
+				"file_path -> (String) the filepath of the PCK file",
+				"only_filenames (optional) -> (bool) whether only filenames in the PCK should be fetched. Defaults to false"
+			],
+			"return": [
+				"Dictionary/PoolStringArray: Dictionary containing the PCK's content, or a PoolStringArray of files if 'only_filenames' is enabled."
+			]
+		},
+		"__write_pck": {
+			"description": "Wrapper for the PCKPacker class to write files directly from a dictionary.",
+			"args": [
+				"file_path -> (String) the filepath to save the PCK to",
+				"files -> (Dictionary) the file content to save in the PCK. Filepaths are keys, and the values are PoolByteArrays for the data."
+			],
+			"return": [
+				"int: Error code for whether the file saved correctly or not."
+			]
+		},
+		"__get_zip_content": {
+			"description": "Fetches the list of files from a zip file.",
+			"args": [
+				"path -> (String) the filepath to the zip file"
+			],
+			"return": [
+				"PoolStringArray: the list of files relative to the zip root."
+			]
+		},
+		"__fetch_file_from_zip": {
+			"description": "Returns a desired set of files from a zip file",
+			"args": [
+				"path -> (String) the filepath to the zip file",
+				"desired_file_names -> (PoolStringArray) the list of desired filenames to fetch",
+				"output_directory -> (String) the directory to output the files to"
+			],
+			"return": [
+				"PoolStringArray: the list of raw filenames that were stored in the output directory."
+			]
+		},
+		"__get_miniz_object": {
+			"description": "Provides a copy of the MINIZ zip library. Equivalent to calling MINIZ.new()",
+			"args": [
+
+			],
+			"return": [
+				"MINIZ: the miniz object"
+			]
+		},
+		"__get_miniz_library": {
+			"description": "Fetches a new copy of the NativeScript library MINIZ uses",
+			"args": [
+
+			],
+			"return": [
+				"Reference: the miniz library"
+			]
+		},
+		"__extract_zip_to_dir": {
+			"description": "Extracts a zip file into a directory.",
+			"args": [
+				"zip_path -> (String) the filepath to the zip file",
+				"dir_path -> (String) the output directory path"
+			],
+			"return": [
+				
+			]
+		},
+		"__write_hlz": {
+			"description": "Stores data into a HLZ-formatted PoolByteArray. This is non-persistent data that is intended to break and need to be rebuilt across different game versions, library versions, and devices. It is recommended to not store a value as null, as this is typiclly used as a notification that the archive is old and is now broken. THIS BY DESIGN SHOULD NOT BE USED FOR IMPORTANT DATA",
+			"args": [
+				"data -> (Variant) the data to store.",
+				"salt (optional) -> (PoolByteArray) An optional salt if data needs to be more static or break under other specific conditions. Defaults to PoolByteArray()"
+			],
+			"return": [
+				"PoolByteArray: the compiled data for the HLZ format."
+			]
+		},
+		"__read_hlz": {
+			"description": "Reads HLZ data and returns it. NOTE: failing to read this will output null.",
+			"args": [
+				"data -> (PoolByteArray) the compiled HLZ data",
+				"permit_objects (optional) -> (bool) whether full objects can be extracted from HLZ. Defaults to false",
+				"salt (optional) -> (PoolByteArray) An optional salt if data needs to be more static or break under other specific conditions. Defaults to PoolByteArray()",
+			],
+			"return": [
+				"Variant: the output data."
+			]
+		},
+		"__recompile_mod_zip": {
+			"description": "Recompiles a mod zip with scripts and drivers compiled to their binary formats.",
+			"args": [
+				"zip_path -> (String) the filepath of the zip file"
+			],
+			"return": [
+				"bool: if the zip could be written"
+			]
+		},
+		"__recompile_mod_zip_async": {
+			"description": "An asynchronous version of __recompile_mod_zip",
+			"args": [
+				"zip_path -> (String) the filepath of the zip file"
+			],
+			"return": [
+				"GDScriptFunctionState: this function yields, so expect this value."
+			]
+		},
 	}
