@@ -35,7 +35,7 @@ class_name HevLibPointers
 var equipment_modmain : Node = null
 var webtranslate_modmain : Node = null
 
-var library_loader : _libdll = _libdll.new(self)
+var library_loader : _libll = _libll.new(self)
 
 var Achievements : _Achievements = _Achievements.new()
 var ConfigDriver : _ConfigDriver = _ConfigDriver.new()
@@ -124,6 +124,69 @@ func _init(e,v,w,cn,cd):
 	CLASS_DECAST_NAMES.append_array(cn)
 	CLASS_DECAST_REF.merge(cd)
 	
+	var prop_type : Dictionary = {
+		TYPE_AABB: "AABB",
+		TYPE_ARRAY: "Array",
+		TYPE_BASIS: "Basis",
+		TYPE_BOOL: "bool",
+		TYPE_COLOR: "Color",
+		TYPE_COLOR_ARRAY: "PoolColorArray",
+		TYPE_DICTIONARY: "Dictionary",
+		TYPE_INT: "int",
+		TYPE_INT_ARRAY: "PoolIntArray",
+		TYPE_NIL: "null",
+		TYPE_NODE_PATH: "NodePath",
+		TYPE_OBJECT: "Object",
+		TYPE_PLANE: "Plane",
+		TYPE_QUAT: "Quat",
+		TYPE_RAW_ARRAY: "PoolByteArray",
+		TYPE_REAL: "float",
+		TYPE_REAL_ARRAY: "PoolRealArray",
+		TYPE_RECT2: "Rect2",
+		TYPE_RID: "RID",
+		TYPE_STRING: "String",
+		TYPE_STRING_ARRAY: "PoolStringArray",
+		TYPE_TRANSFORM: "Transform",
+		TYPE_TRANSFORM2D: "Transform2D",
+		TYPE_VECTOR2: "Vector2",
+		TYPE_VECTOR2_ARRAY: "PoolVector2Array",
+		TYPE_VECTOR3: "Vector3",
+		TYPE_VECTOR3_ARRAY: "PoolVector3Array",
+	}
+	
+	var lib_dict : Dictionary = Dictionary()
+	var current_docs : Dictionary = load("res://HevLib/scripts/pointer_documentation.gd").get_script_constant_map()
+	for library in Classes.keys():
+		var cl : Reference = Classes[library]
+		var this_lib_dict : Dictionary = Dictionary()
+		for function in cl.get_method_list():
+			var extm = current_docs.get(library,Reference.new()).get("methods")
+			var existing_methods : Array = (extm if extm is Dictionary else Dictionary()).keys()
+			var funcname : String = function.name
+			if funcname.begins_with("__") and not funcname in existing_methods:
+				var func_data : Dictionary = {"description":"","args":Array(),"return":Array()}
+				for argument in function.args:
+					var type : int = argument.type
+					var type_string : String = (prop_type[type]) if (type != 17) else (argument["class_name"])
+					func_data.args.append("%s {is_optional}-> (%s) " % [argument.name, type_string])
+				var default_size : int = function.default_args.size()
+				var offset : int = function.args.size() - default_size
+				for i in offset:
+					func_data.args[i] = func_data.args[i].format({"is_optional":""})
+				for i in default_size:
+					var default : String = var2str(function.default_args[i]).replace("\"","'")
+					i += offset
+					func_data.args[i] = func_data.args[i].format({"is_optional":"(optional) "}) + ". Defaults to " + default
+				if function.return.type:
+					var type : int = function.return.type
+					var ret_data : Dictionary = function.return
+					func_data.return.append(((prop_type[type]) if (type != 17) else (ret_data["class_name"])) + ": ")
+				if func_data:
+					this_lib_dict[funcname] = func_data
+		if this_lib_dict:
+			lib_dict[library] = this_lib_dict
+	var data_str : String = JSON.print(lib_dict,"\t")
+	breakpoint
 	file.open("res://HevLib/scripts/driver_files.txt",File.READ)
 	SUPPORTED_DRIVER_FILES.append_array(str2var(file.get_as_text()))
 	file.close()
@@ -178,7 +241,7 @@ func _init(e,v,w,cn,cd):
 	if FileAccess.__load_precached_mods():
 		return
 	
-	ConfigDriver.__load_configs()
+	ConfigDriver.load_configs()
 	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons", self, "HevLib", "HEVLIB_CONFIG_SECTION_EQUIPMENT", "double_tap_weapons")
 	ConfigDriver.__store_value("HevLib", "HEVLIB_CONFIG_SECTION_EVENTS", "disabled_events", Array())
 	
@@ -923,8 +986,9 @@ class _Achievements:
 		}
 	
 	# Fetches data about a stat
+	# Returns data on the stat, or 0.0 if nothing is stored
 	static func __get_stat_data(stat : String) -> float:
-		return Achivements.achivements.get(stat if stat.begins_with("stat:") else ("stat:" + stat),0.0) # Returns data on the stat, or 0.0 if nothing is stored
+		return float(Achivements.achivements.get(stat if stat.begins_with("stat:") else ("stat:" + stat),0.0))
 	
 	# Fetches the completion percentage based on what's achieved within the achievement store file
 	func __get_achievement_percentage() -> float:
@@ -940,7 +1004,6 @@ class _Achievements:
 			pointers.l("Error loading achievements file",log_header)
 		
 		var count : int = 0
-		
 		for i in ach:
 			if i in achivements and achivements[i]:
 				count += 1
@@ -1260,14 +1323,14 @@ class _ConfigDriver:
 	
 	
 	# Called from the EquipmentDriver ModMain and initializes configs
-	static func __load_configs(cfg_filename : String = "Mod_Configurations" + ".cfg"):
+	static func load_configs():
 		# Fetches game default configs, including those in the config file
 		# Config-based inputs are defined as such
 		# Inputs added in future updates throw errors, and let me know to update it
 		var dir : Directory = Directory.new()
 		var c : ConfigFile = ConfigFile.new()
 		# Directory and file definitions
-		var cfg_file : String = "user://cfg/" + cfg_filename
+		var cfg_file : String = "user://cfg/Mod_Configurations.cfg"
 		var profiles_dir : String = "user://cfg/.profiles/"
 		var profiles_setter : String = profiles_dir + ".profiles.ini"
 		# Initializes profiles and keybind cache directories
@@ -1595,11 +1658,11 @@ class _ConfigDriver:
 					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
 	
 	static func set_button_focus(button,check_button):
-		var parent = button.get_parent()
-		var children = parent.get_children()
-		var pos = button.get_position_in_parent()
-		var icon_button
-		var reset_button
+		var parent : Node = button.get_parent()
+		var children : Array = parent.get_children()
+		var pos : int = button.get_position_in_parent()
+		var icon_button : Node = null
+		var reset_button : Node = null
 		if button.has_method("get_label"):
 			icon_button = button.get_label()
 		else: breakpoint
@@ -1620,8 +1683,8 @@ class _ConfigDriver:
 			icon_button.focus_neighbour_top = "."
 			reset_button.focus_neighbour_top = "."
 			check_button.focus_neighbour_top = "."
-			var direction = 1
-			var neighbour = parent.get_child(pos + direction)
+			var direction : int = 1
+			var neighbour : Node = parent.get_child(pos + direction)
 			var script : Script = neighbour.get_script()
 			if script != null:
 				if neighbour:
@@ -1641,8 +1704,8 @@ class _ConfigDriver:
 							check_button.focus_neighbour_bottom = check_button.get_path_to(focusable)
 					else: breakpoint
 		elif pos == children.size() - 1:
-			var direction = -1
-			var neighbour = parent.get_child(pos + direction)
+			var direction : int = -1
+			var neighbour : Node = parent.get_child(pos + direction)
 			var script : Script = neighbour.get_script()
 			if script != null:
 				if neighbour:
@@ -1662,8 +1725,8 @@ class _ConfigDriver:
 							check_button.focus_neighbour_top = check_button.get_path_to(focusable)
 					else: breakpoint
 		else:
-			var direction1 = -1
-			var neighbour1 = parent.get_child(pos + direction1)
+			var direction1 : int = -1
+			var neighbour1 : Node = parent.get_child(pos + direction1)
 			var script1 : Script = neighbour1.get_script()
 			if script1 != null:
 				if neighbour1:
@@ -1682,8 +1745,8 @@ class _ConfigDriver:
 						if focusable:
 							check_button.focus_neighbour_top = check_button.get_path_to(focusable)
 					else: breakpoint
-			var direction2 = 1
-			var neighbour2 = parent.get_child(pos + direction2)
+			var direction2 : int = 1
+			var neighbour2 : Node = parent.get_child(pos + direction2)
 			var script : Script = neighbour2.get_script()
 			if script != null:
 				if neighbour2:
@@ -2408,7 +2471,7 @@ class _DataFormat:
 	static func __is_valid_url(URL : String) -> bool:
 		return non_static["urlRegex"].search(URL) != null
 	
-	static func __ensure_string_is_url(URL : String):
+	static func __ensure_string_is_url(URL : String) -> String:
 		if URL and not __is_valid_url(URL):
 			if not URL.begins_with("https://"):
 				if not URL.begins_with("//"):
@@ -2678,40 +2741,34 @@ class _DataFormat:
 		return miniz.compress_zlib(data)
 	
 	static func __store_8_in_buffer(byte : int,buffer : PoolByteArray = PoolByteArray()) -> PoolByteArray:
-		buffer.append(byte % BITMASK_UINT8)
-		return buffer
+		if buffer:
+			buffer.append(byte % BITMASK_UINT8)
+			return buffer
+		return PoolByteArray([byte % BITMASK_UINT8])
 	
 	static func __store_16_in_buffer(byte : int,buffer : PoolByteArray = PoolByteArray(),little_endian : bool = true) -> PoolByteArray:
 		byte %= BITMASK_UINT16
 		var first : int = byte & BITMASK_BYTE_1
 		var second : int = (byte & BITMASK_BYTE_2) >> 8
-		if little_endian:
-			buffer.append(first)
-			buffer.append(second)
-		else:
-			buffer.append(second)
-			buffer.append(first)
-		return buffer
+		var bytes : PoolByteArray = PoolByteArray([first,second]) if little_endian else PoolByteArray([second,first])
+		if buffer:
+			buffer.append_array(bytes)
+			return buffer
+		return bytes
 	
-	static func __store_32_in_buffer(byte : int,buffer : PoolByteArray = PoolByteArray(),little_endian : bool = true) -> PoolByteArray:
+	static func __store_32_in_buffer(byte : int, buffer : PoolByteArray = PoolByteArray(), little_endian : bool = true) -> PoolByteArray:
 		byte %= BITMASK_UINT32
 		var first : int = byte & BITMASK_BYTE_1
 		var second : int = (byte & BITMASK_BYTE_2) >> 8
 		var third : int = (byte & BITMASK_BYTE_3) >> 16
 		var fourth : int = (byte & BITMASK_BYTE_4) >> 24
-		if little_endian:
-			buffer.append(first)
-			buffer.append(second)
-			buffer.append(third)
-			buffer.append(fourth)
-		else:
-			buffer.append(fourth)
-			buffer.append(third)
-			buffer.append(second)
-			buffer.append(first)
-		return buffer
+		var bytes : PoolByteArray = PoolByteArray([first,second,third,fourth]) if little_endian else PoolByteArray([fourth,third,second,first])
+		if buffer:
+			buffer.append_array(bytes)
+			return buffer
+		return bytes
 	
-	static func __store_64_in_buffer(byte : int,buffer : PoolByteArray = PoolByteArray(),little_endian : bool = true) -> PoolByteArray:
+	static func __store_64_in_buffer(byte : int, buffer : PoolByteArray = PoolByteArray(), little_endian : bool = true) -> PoolByteArray:
 		byte %= BITMASK_INT64
 		var first : int = byte & BITMASK_BYTE_1
 		var second : int = (byte & BITMASK_BYTE_2) >> 8
@@ -2721,25 +2778,11 @@ class _DataFormat:
 		var sixth : int = (byte & BITMASK_BYTE_6) >> 40
 		var seventh : int = (byte & BITMASK_BYTE_7) >> 48
 		var eighth : int = (byte & BITMASK_BYTE_8) >> 56
-		if little_endian:
-			buffer.append(first)
-			buffer.append(second)
-			buffer.append(third)
-			buffer.append(fourth)
-			buffer.append(fifth)
-			buffer.append(sixth)
-			buffer.append(seventh)
-			buffer.append(eighth)
-		else:
-			buffer.append(eighth)
-			buffer.append(seventh)
-			buffer.append(sixth)
-			buffer.append(fifth)
-			buffer.append(fourth)
-			buffer.append(third)
-			buffer.append(second)
-			buffer.append(first)
-		return buffer
+		var bytes : PoolByteArray = PoolByteArray([first, second, third, fourth, fifth, sixth, seventh, eighth]) if little_endian else PoolByteArray([eighth,seventh,sixth,fifth,fourth,third,second,first])
+		if buffer:
+			buffer.append_array(bytes)
+			return buffer
+		return bytes
 
 class _DriverManagement:
 	const driver_get_cache = Dictionary()
@@ -10121,7 +10164,7 @@ func _notification(what):
 			l("Exiting game regularly","pointers")
 			storeLogCache()
 
-class _libdll:
+class _libll:
 	var file : File = File.new()
 	var data_store : Dictionary = Dictionary()
 	
