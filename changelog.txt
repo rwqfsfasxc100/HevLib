@@ -16,6 +16,8 @@
 4=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
 5=* Better typed numerous scripts and several less common functions in the pointers script.
 6=* Finished documentation for the pointers script, and can be found in the documentation directory.
+7=* Achievements menu now only rebuilds when the modmenu is opened and doubled the delay between the construction of achievement and stat entries
+8=* Achievements menu button now uses the proper tooltip
 
 [1.18.17]
 

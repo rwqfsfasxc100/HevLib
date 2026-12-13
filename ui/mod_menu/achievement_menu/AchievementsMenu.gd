@@ -59,13 +59,14 @@ onready var achievement_count_label_animator : AnimationPlayer = $base/Achieveme
 
 var completed_achievement_count : int = 0
 func redisplay_boxes():
-	if is_visible_in_tree():
+	if mod_menu.is_visible_in_tree():
 		set_process(true)
 		var num_achievements : int = achievement_names.size()
 		completed_achievement_count = 0
 		for i in achievement_boxes:
 			i.update_data()
 			achievement_count_label.text = "%d / %d" % [completed_achievement_count,num_achievements]
+			yield(self,"tick")
 			yield(self,"tick")
 		set_process(false)
 		if completed_achievement_count == num_achievements:
@@ -79,6 +80,7 @@ func redisplay_boxes():
 				if icon.value > 0 and icon.value < icon.max_value:
 					cc.append(i)
 			for ir in range(cc.size(),0,-1):
+				yield(self,"tick")
 				achievement_list.move_child(cc[ir - 1],completed_achievement_count)
 			achievement_count_label_animator.play("RESET")
 	else:
@@ -102,12 +104,13 @@ func _ready():
 			box.stat_id = i
 			stat_boxes.append(box)
 			stats_list.add_child(box)
-	connect("visibility_changed",self,"redisplay_boxes")
-	connect("visibility_changed",self,"redisplay_stats")
+	mod_menu.connect("visibility_changed",self,"redisplay_boxes")
+	mod_menu.connect("visibility_changed",self,"redisplay_stats")
 
 func redisplay_stats():
 	for i in stat_boxes:
 		i.update_data()
+		yield(self,"tick")
 		yield(self,"tick")
 
 func _about_to_show():

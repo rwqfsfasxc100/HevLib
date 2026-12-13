@@ -343,7 +343,7 @@ margin_left = 355.0
 margin_right = 420.0
 margin_bottom = 65.0
 rect_min_size = Vector2( 65, 65 )
-hint_tooltip = "MODMENU_GET_NEW_MODS"
+hint_tooltip = "MODMENU_ACHIEVEMENT_MENU"
 
 [node name="TextureRect" type="TextureRect" parent="base/PanelContainer/VBoxContainer/ModContainer/SPLIT/ListHeader/OptionButtonBox/ACHIEVEMENTS"]
 margin_right = 55.0
