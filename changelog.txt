@@ -6,11 +6,14 @@
 1.2.1=* It has been functionally replaced with the `get_library_information` function in the base script.
 1.3=* Moved `__load_inputs_from_string_array` from `ConfigDriver` to `Keymapping`
 1.4=* Removed `ManifestV2`.`__compare_versions` as it is redundant considering the existence of an equivalent in `DataFormat`
-1.5=* Removed `format_to_manifest_version` from `ManifestV2`.`__parse_file_as_manifest` as disabling it was just a more expensive equivalent of `ConfigDriver`.`__config_parse`
-1.6=* Removed `ManifestV2`.`__get_mods_and_tags_from_tag` due to redundancy from other functions and general lack of use cases
-1.7=* Removed WebTranslate class as it's been defunct for a long time at this point. Its functionality may return, but is not going to be prioritized until backlog is cleared.
+1.5=* Removed various helpers that were previously used for modlet loading, but have become obsolete considering load ordering has been solved for a while now.
+1.6=* Removed `format_to_manifest_version` from `ManifestV2`.`__parse_file_as_manifest` as disabling it was just a more expensive equivalent of `ConfigDriver`.`__config_parse`
+1.7=* Removed `ManifestV2`.`__get_mods_and_tags_from_tag` due to redundancy from other functions and general lack of use cases
+1.8=* Removed WebTranslate class as it's been defunct for a long time at this point. Its functionality may return, but is not going to be prioritized until backlog is cleared.
 2=* Modpacks now use UpdateDB downloads due to the removal of the GitHub class.
 3=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
+4=* Better typed numerous scripts and several less common functions in the pointers script.
+5=* Optimized scrapwright extensions.
 
 [1.18.17]
 
