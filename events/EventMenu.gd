@@ -31,17 +31,14 @@
 
 extends CanvasLayer
 
-var selected_events:Dictionary = Dictionary()
+var selected_events : Dictionary = Dictionary()
 
 func _ready():
 	visible = false
-	var margins:Node = get_node("NoMargins")
-	margins.rect_position = get_viewport().size - margins.rect_size
-	
-	
-	
+	var margins : MarginContainer = $NoMargins
+	margins.rect_position = get_viewport().size - (margins.rect_size / 2.0)
 
-func _input(event):
+func _input(event : InputEvent):
 	if event.is_action_pressed("hl_open_debug_event_menu"):
 		visible = not visible
 		CurrentGame.in_hevlib_menu = visible

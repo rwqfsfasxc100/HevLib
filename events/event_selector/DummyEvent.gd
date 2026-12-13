@@ -31,14 +31,14 @@
 
 extends Node
 
-var ncount = 0
-var format = "_%d"
+var ncount : int = 0
+var format : String = "_%d"
 
-var obj = RigidBody2D.new()
+var obj : RigidBody2D = RigidBody2D.new()
 func _ready():
 	name = format % ncount
 
-func canBeAt(pos):
+func canBeAt(pos : Vector2):
 	ncount += 1
 	name = format % ncount
 	Tool.remove(obj)
@@ -47,5 +47,6 @@ func canBeAt(pos):
 	Debug.l("EventDriver: Dummy event selected and returning blank object, presumably playlist is empty")
 	return true
 
-func makeAt(pos):
+func makeAt(pos : Vector2):
 	return obj
+	

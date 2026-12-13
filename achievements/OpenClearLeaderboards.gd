@@ -32,6 +32,6 @@
 extends Node
 
 func _open():
-	var item:Node = load("res://HevLib/achievements/ClearLeaderboards.tscn").instance()
+	var item : Popup = load("res://HevLib/achievements/ClearLeaderboards.tscn").instance()
 	add_child(item)
 	item.show_menu()

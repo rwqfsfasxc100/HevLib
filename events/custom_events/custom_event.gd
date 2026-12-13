@@ -75,48 +75,48 @@ export (float, 0, 1, 0.05) var min_density = 1.0
 
 # Used to determine if a specific crew agenda must be onboard for the event to happen
 export (bool) var require_crew_agenda = false				# Whether this should be a factor used when deciding if an event can spawn
-export  var agenda = "AGENDA_LOOKING_FOR_SIBLING"	# The agenda required to be on board to pass this check
+export (String) var agenda = "AGENDA_LOOKING_FOR_SIBLING"	# The agenda required to be on board to pass this check
 
 # Used to determine damage performed on ships with the extra_damage tag set to true
 # Initial point of damage is calculated with the following equation: Vector2(randf() - 0.5, randf() - 0.5).normalized()
-export  var gauss = 2					# The power to set a random value from 0-1. The result of this is used to multiply the initial point of damage value, as well as the extra_kinetic and extra_emp damage values.
-export  var extra_kinetic = 100000.0	# Used for a base kinetic damage dealt to be randomly set to, this is multiplied by the previous value's resulting formula. 
-export  var extra_emp = 100000.0		# Used for a base EMP damage dealt to be randomly set to, this is multiplied by the previous value's resulting formula.
-export  var extra_radius = 100			# Used to multiply the initial point of damage value by itself to provide the resultant damage radius range. Calculated after the gauss equation.
+export (float) var gauss = 2.0								# The power to set a random value from 0-1. The result of this is used to multiply the initial point of damage value, as well as the extra_kinetic and extra_emp damage values.
+export (float) var extra_kinetic = 100000.0					# Used for a base kinetic damage dealt to be randomly set to, this is multiplied by the previous value's resulting formula. 
+export (float) var extra_emp = 100000.0						# Used for a base EMP damage dealt to be randomly set to, this is multiplied by the previous value's resulting formula.
+export (float) var extra_radius = 100.0						# Used to multiply the initial point of damage value by itself to provide the resultant damage radius range. Calculated after the gauss equation.
 
 # Used to spawn asteroids as a part of the event spawn
-export (bool) var spawn_asteroids = false	# Used to determine if asteroids should be spawned as part of the event
-export  var asteroid_number = 1				# The number of asteroids to spawn with the event
-export  var asteroid_angular = 1.0			# The factor used to multiply the angular velocity by, which by default is ±0.5 rad/s (about ±29 deg/s)
-export  var asteroid_aim = true				# Whether the asteroid should be aimed at your ship's current position
-export  var asteroid_velocity = 250			# The velocity the asteroids should be set to. This is measured in 10 cm per unit (50 m/s = 500)
-export  var asteroid_clump = false			# Whether the asteroids should have their velocity vector cause all asteroids to clump towards the target position
+export (bool) var spawn_asteroids = false					# Used to determine if asteroids should be spawned as part of the event
+export (int) var asteroid_number = 1						# The number of asteroids to spawn with the event
+export (float) var asteroid_angular = 1.0					# The factor used to multiply the angular velocity by, which by default is ±0.5 rad/s (about ±29 deg/s)
+export (bool) var asteroid_aim = true						# Whether the asteroid should be aimed at your ship's current position
+export (float) var asteroid_velocity = 250.0				# The velocity the asteroids should be set to. This is measured in 10 cm per unit (50 m/s = 500)
+export (bool) var asteroid_clump = false					# Whether the asteroids should have their velocity vector cause all asteroids to clump towards the target position
 
 # Used to set the types of asteroids that can spawn within the asteroid part of the event
-export  var include_class_1_asteroids = false	# Class 1 asteroids, the largest asteroids
-export  var include_class_2_asteroids = false	# Class 2 asteroids
-export  var include_class_3_asteroids = false	# Class 3 asteroids
-export  var include_class_4_asteroids = false	# Class 4 asteroids
-export  var include_class_5_asteroids = false	# Class 5 asteroids, the smallest asteroids
+export (bool) var include_class_1_asteroids = false			# Class 1 asteroids, the largest asteroids
+export (bool) var include_class_2_asteroids = false			# Class 2 asteroids
+export (bool) var include_class_3_asteroids = false			# Class 3 asteroids
+export (bool) var include_class_4_asteroids = false			# Class 4 asteroids
+export (bool) var include_class_5_asteroids = false			# Class 5 asteroids, the smallest asteroids
 
 # Used to spawn shower asteroids as part of the event
-export (bool) var spawn_shower_asteroids = false	# Used to determine if a shower of asteroids should be spawned as part of the event
-export  var shower_velocity = 2000					# 
-export  var shower_random_velocity = 100			# 
-export  var shower_angular = 5.0					# 
-export  var shower_number = 20						# 
+export (bool) var spawn_shower_asteroids = false			# Used to determine if a shower of asteroids should be spawned as part of the event
+export (float) var shower_velocity = 2000.0					# 
+export (float) var shower_random_velocity = 100.0			# 
+export (float) var shower_angular = 5.0						# 
+export (int) var shower_number = 20							# 
 
 # Used to set the types of asteroids that can spawn within the asteroid shower part of the event
-export  var include_class_1_asteroids_shower = false	# Class 1 asteroids, the largest asteroids
-export  var include_class_2_asteroids_shower = false	# Class 2 asteroids
-export  var include_class_3_asteroids_shower = false	# Class 3 asteroids
-export  var include_class_4_asteroids_shower = false	# Class 4 asteroids
-export  var include_class_5_asteroids_shower = false	# Class 5 asteroids, the smallest asteroids
+export (bool) var include_class_1_asteroids_shower = false	# Class 1 asteroids, the largest asteroids
+export (bool) var include_class_2_asteroids_shower = false	# Class 2 asteroids
+export (bool) var include_class_3_asteroids_shower = false	# Class 3 asteroids
+export (bool) var include_class_4_asteroids_shower = false	# Class 4 asteroids
+export (bool) var include_class_5_asteroids_shower = false	# Class 5 asteroids, the smallest asteroids
 
 
 # Example dictionary used in variables needing a ship
 # This contains all variables needed to properly setup a ship
-var example_ship_dict = {
+var example_ship_dict : Dictionary = {
 	"model":"AT225-R", # Ship model, references a ship instanced in Shipyard.gd
 	"booted_up":false, # Whether the ship's reactor should be automatically online and producing when the ship is instanced
 	"empty":false, # Whether the ship will be empty of propellant or not
@@ -154,11 +154,11 @@ enum AI{
 }
 
 const asteroids_1 = [
-		preload("res://asteroids/class-11.tscn"), 
-		preload("res://asteroids/class-12.tscn"), 
-		preload("res://asteroids/class-13.tscn")
-	]
-	
+	preload("res://asteroids/class-11.tscn"), 
+	preload("res://asteroids/class-12.tscn"), 
+	preload("res://asteroids/class-13.tscn")
+]
+
 const asteroids_2 = [
 		preload("res://asteroids/class-21.tscn"), 
 		preload("res://asteroids/class-22.tscn"), 
@@ -169,68 +169,66 @@ const asteroids_2 = [
 		preload("res://asteroids/class-27.tscn"), 
 	]
 const asteroids_3 = [
-		preload("res://asteroids/class-31.tscn"), 
-		preload("res://asteroids/class-32.tscn"), 
-		preload("res://asteroids/class-33.tscn"), 
-		preload("res://asteroids/class-34.tscn"), 
-		preload("res://asteroids/class-35.tscn"), 
-		preload("res://asteroids/class-36.tscn"), 
-		preload("res://asteroids/class-37.tscn"), 
-		preload("res://asteroids/class-38.tscn"), 
-		preload("res://asteroids/class-39.tscn"), 
-	]
+	preload("res://asteroids/class-31.tscn"), 
+	preload("res://asteroids/class-32.tscn"), 
+	preload("res://asteroids/class-33.tscn"), 
+	preload("res://asteroids/class-34.tscn"), 
+	preload("res://asteroids/class-35.tscn"), 
+	preload("res://asteroids/class-36.tscn"), 
+	preload("res://asteroids/class-37.tscn"), 
+	preload("res://asteroids/class-38.tscn"), 
+	preload("res://asteroids/class-39.tscn"), 
+]
 const asteroids_4 = [
-		preload("res://asteroids/class-41.tscn"), 
-		preload("res://asteroids/class-42.tscn"), 
-		preload("res://asteroids/class-43.tscn"), 
-		preload("res://asteroids/class-44.tscn"), 
-		preload("res://asteroids/class-45.tscn"), 
-		preload("res://asteroids/class-46.tscn"), 
-		preload("res://asteroids/class-47.tscn"), 
-		preload("res://asteroids/class-48.tscn"), 
-		preload("res://asteroids/class-49.tscn"), 
-	]
+	preload("res://asteroids/class-41.tscn"), 
+	preload("res://asteroids/class-42.tscn"), 
+	preload("res://asteroids/class-43.tscn"), 
+	preload("res://asteroids/class-44.tscn"), 
+	preload("res://asteroids/class-45.tscn"), 
+	preload("res://asteroids/class-46.tscn"), 
+	preload("res://asteroids/class-47.tscn"), 
+	preload("res://asteroids/class-48.tscn"), 
+	preload("res://asteroids/class-49.tscn"), 
+]
 const asteroids_5 = [
-		preload("res://asteroids/class-51.tscn"), 
-		preload("res://asteroids/class-52.tscn"), 
-		preload("res://asteroids/class-53.tscn"), 
-		preload("res://asteroids/class-54.tscn"), 
-		preload("res://asteroids/class-55.tscn"), 
-		preload("res://asteroids/class-56.tscn"), 
-		preload("res://asteroids/class-57.tscn"), 
-		preload("res://asteroids/class-58.tscn"), 
-		preload("res://asteroids/class-59.tscn"), 
-	]
+	preload("res://asteroids/class-51.tscn"), 
+	preload("res://asteroids/class-52.tscn"), 
+	preload("res://asteroids/class-53.tscn"), 
+	preload("res://asteroids/class-54.tscn"), 
+	preload("res://asteroids/class-55.tscn"), 
+	preload("res://asteroids/class-56.tscn"), 
+	preload("res://asteroids/class-57.tscn"), 
+	preload("res://asteroids/class-58.tscn"), 
+	preload("res://asteroids/class-59.tscn"), 
+]
 
 
-var aimerAsteroids = []
-var showerAsteroids = []
+var aimerAsteroids : Array = Array()
+var showerAsteroids : Array = Array()
 func _exit_tree():
 	aimerAsteroids.clear()
 	showerAsteroids.clear()
 
-func make_ship(ship_dict):
-	var model = ship_dict.get("model",null)
-	var bootedUp = ship_dict.get("booted_up",true)
-	var empty = ship_dict.get("empty",false)
-	var imperative = ship_dict.get("imperative",10)
-	var imperativeStrength = ship_dict.get("imperative_strength",20)
-	var damageShip = ship_dict.get("damage_ship",false)
-	var conv = ship_dict.get("custom_conversation_path","")
-	var conversation
-	if conv:
-		conversation = load(conv)
-	var extraDamage = ship_dict.get("extra_damage",false)
-	var agenda = ship_dict.get("agenda","")
-	var agenda_ship_name = ship_dict.get("agenda_ship_name","")
-	var custom_ship_name_literal = ship_dict.get("specific_ship_name","{agenda/ship/0/shipname}")
-	var faction = ship_dict.get("faction","civilian")
-	var newShip = ship_dict.get("new_ship",false)
+func make_ship(ship_dict : Dictionary):
+	var model : String = ship_dict.get("model","TRTL")
+	var bootedUp : bool = ship_dict.get("booted_up",true)
+	var empty : bool = ship_dict.get("empty",false)
+	var imperative : int = ship_dict.get("imperative",10)
+	var imperativeStrength : int = ship_dict.get("imperative_strength",20)
+	var damageShip : bool = ship_dict.get("damage_ship",false)
+	var conv : String = ship_dict.get("custom_conversation_path","")
+	var conversation : PackedScene = load(conv) if conv else load("res://comms/conversation/DerelictConversation.tscn")
+	var extraDamage : bool = ship_dict.get("extra_damage", false)
+	var agenda : String = ship_dict.get("agenda", "")
+	var agenda_ship_name : String = ship_dict.get("agenda_ship_name", "")
+	var custom_ship_name_literal : String = ship_dict.get("specific_ship_name", "{agenda/ship/0/shipname}")
+	var faction : String = ship_dict.get("faction", "civilian")
+	var newShip : bool = ship_dict.get("new_ship", false)
 	
 	
 	
 	
-	var ship = Shipyard.createShipBuildByName(model, faction, newShip)
+	var ship : RigidBody2D = Shipyard.createShipBuildByName(model, faction, newShip)
 	if bootedUp:
 		ship.preheat = true
 		ship.setReactorState(true)
@@ -238,9 +236,7 @@ func make_ship(ship_dict):
 		ship.setReactorState(false)
 	
 	if agenda and agenda_ship_name:
-		var member = CurrentGame.getAgendaMember(agenda)
-		var dict = Tool.getTranslationDictionary(null, null, member, "")
-		ship.setShipName(agenda_ship_name.format(dict))
+		ship.setShipName(agenda_ship_name.format(Tool.getTranslationDictionary(null, null, CurrentGame.getAgendaMember(agenda), "")))
 	elif custom_ship_name_literal:
 		ship.setShipName(custom_ship_name_literal)
 	
@@ -265,21 +261,21 @@ func make_ship(ship_dict):
 	if damageShip:
 		ship.damageLimit = 1
 	if conversation:
-		var dci = conversation.instance()
+		var dci : Conversation = conversation.instance()
 		ship.add_child(dci)
 		ship.dialogTree = ship.get_path_to(dci)
 	if extraDamage:
 		ship.connect("setup", self, "applyExtraDamage", [ship])
 	return ship
 
-func applyExtraDamage(to):
+func applyExtraDamage(to : RigidBody2D):
 	Debug.l("Applying extra damage to %s" % [to])
-	var point = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * extra_radius
+	var point : Vector2 = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * extra_radius
 	to.applyKineticDamage(pow(randf(), gauss) * extra_kinetic, point)
 	to.applyEmpDamage(pow(randf(), gauss) * extra_emp, point, 1.0 / 60.0)
 
-func make_asteroids(pos):
-	var out = []
+func make_asteroids(pos : Vector2):
+	var out : Array = Array()
 	if include_class_1_asteroids:
 		aimerAsteroids.append_array(asteroids_1)
 	if include_class_2_asteroids:
@@ -290,15 +286,14 @@ func make_asteroids(pos):
 		aimerAsteroids.append_array(asteroids_4)
 	if include_class_5_asteroids:
 		aimerAsteroids.append_array(asteroids_5)
-	var player = CurrentGame.getPlayerShip()
+	var player : RigidBody2D = CurrentGame.getPlayerShip()
 	for i in asteroid_number:
-		var bp = aimerAsteroids[randi() % aimerAsteroids.size()]
-		var a = bp.instance()
+		var a : RigidBody2D = aimerAsteroids[randi() % aimerAsteroids.size()].instance()
 		if asteroid_aim:
 			Debug.l("Aimer asteroid %s spawned" % a)
-			var pc = CurrentGame.globalCoords(player.position)
-			var target = (pc - pos).normalized()
-			var tv = target * asteroid_velocity + player.linear_velocity
+			var pc : Vector2 = CurrentGame.globalCoords(player.position)
+			var target : Vector2 = (pc - pos).normalized()
+			var tv : Vector2 = target * asteroid_velocity + player.linear_velocity
 			Debug.l("Aiming %s to %s is %s = %s " % [pos, pc, target, tv])
 			a.linear_velocity = tv
 		if asteroid_clump:
@@ -307,15 +302,12 @@ func make_asteroids(pos):
 		out.append(a)
 	return out
 
-func doClump(what, towards):
+func doClump(what : RigidBody2D, towards : Vector2):
 	Debug.l("Clumping asteroid %s towards %s" % [what, towards])
-	var pos = CurrentGame.globalCoords(what.position)
-	var target = (towards - pos).normalized()
-	var tv = target * asteroid_velocity
-	what.linear_velocity = tv
+	what.linear_velocity = (towards - CurrentGame.globalCoords(what.position)).normalized() * asteroid_velocity
 
-func make_shower(pos):
-	var out = []
+func make_shower(pos : Vector2):
+	var out : Array = Array()
 	if include_class_1_asteroids_shower:
 		showerAsteroids.append_array(asteroids_1)
 	if include_class_2_asteroids_shower:
@@ -328,13 +320,9 @@ func make_shower(pos):
 		showerAsteroids.append_array(asteroids_5)
 	var player = CurrentGame.getPlayerShip()
 	for i in shower_number:
-		var bp = showerAsteroids[randi() % showerAsteroids.size()]
-		var a = bp.instance()
-		var pc = CurrentGame.globalCoords(player.position)
-		var target = (pc - pos).normalized()
-		var tv = target * shower_velocity + player.linear_velocity + Vector2(randf() - 0.5, randf() - 0.5).normalized() * randf() * shower_random_velocity
+		var a : RigidBody2D = showerAsteroids[randi() % showerAsteroids.size()].instance()
+		a.linear_velocity = (CurrentGame.globalCoords(player.position) - pos).normalized() * shower_velocity + player.linear_velocity + Vector2(randf() - 0.5, randf() - 0.5).normalized() * randf() * shower_random_velocity
 		a.asteroidClass = 4
-		a.linear_velocity = tv
 		a.angular_velocity = (randf() - 0.5) * shower_angular
 		out.append(a)
 	

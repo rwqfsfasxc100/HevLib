@@ -41,11 +41,11 @@ const leaderboards = [
 	"total_money",
 ]
 
-var current_stat:String = ""
+var current_stat : String = ""
 
-onready var warning:Node = $PanelContainer/Control/WipeStatConfirm
+onready var warning : Node = $PanelContainer/Control/WipeStatConfirm
 
-var steamNode = null
+var steamNode : Node = null
 
 func _ready():
 	for i in Achivements.get_children():
@@ -54,19 +54,12 @@ func _ready():
 	if steamNode == null:
 		for i in $PanelContainer/VBoxContainer/VBoxContainer.get_children():
 			i.visible = false
-		var label = Label.new()
+		var label : Label = Label.new()
 		label.name = "HEVLIB_NOSTEAM"
 		label.text = "HEVLIB_NOSTEAM"
 		$PanelContainer/VBoxContainer/VBoxContainer.add_child(label)
 
-
-
-
-
-
-
-
-func _unhandled_input(event):
+func _unhandled_input(event : InputEvent):
 	if visible and Input.is_action_just_pressed("ui_cancel"):
 		if warning.visible:
 			warning.hide()
@@ -74,7 +67,7 @@ func _unhandled_input(event):
 			cancel()
 		get_tree().set_input_as_handled()
 
-var lastFocus = null
+var lastFocus : Control = null
 func refocus():
 	if lastFocus and lastFocus.has_method("grab_focus"):
 		lastFocus.grab_focus()
@@ -91,15 +84,15 @@ func cancel():
 
 func _about_to_show():
 	lastFocus = get_focus_owner()
-	var firstBTN = get_node_or_null("PanelContainer/VBoxContainer/VBoxContainer/best_haul/Button")
-	var closeBTN = get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Button")
+	var firstBTN : Button = get_node_or_null("PanelContainer/VBoxContainer/VBoxContainer/best_haul/Button")
+	var closeBTN : Button = get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Button")
 	if firstBTN.visible:
 		firstBTN.grab_focus()
 	else:
 		closeBTN.grab_focus()
 	
 
-func showWarning(stat):
+func showWarning(stat : String):
 	current_stat = stat
 	warning.dialog_text = TranslationServer.translate("HEVLIB_WIPE_STAT_ARE_YOU_SURE") % stat
 	warning.popup_centered()

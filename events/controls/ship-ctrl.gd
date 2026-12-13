@@ -34,9 +34,9 @@ extends "res://ships/ship-ctrl.gd"
 func _ready():
 	CurrentGame.connect("eventDriverVisibilityChanged",self,"_eventdriver_visibility_changed")
 
-var in_hevlib_menu = false
+var in_hevlib_menu : bool = false
 
-func _eventdriver_visibility_changed(how):
+func _eventdriver_visibility_changed(how : bool):
 	in_hevlib_menu = how
 
 func manualControl(delta):

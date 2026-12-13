@@ -31,32 +31,32 @@
 
 extends OptionButton
 
-onready var ring:Node = get_node("/root/Game/TheRing")
+onready var ring : Node = get_node("/root/Game/TheRing")
 
-var eventNames:Dictionary = {0:"none"}
-var justEvents:Array = Array()
-var cnode:String = ""
+var eventNames : Dictionary = {0 : "none"}
+var justEvents : Array = Array()
+var cnode : String = ""
 
-var defaultOdditiesEvery:float = 450
-var defaultTestSpecificStoryElement:String = ""
+var defaultOdditiesEvery : float = 450.0
+var defaultTestSpecificStoryElement : String = ""
 
-var busy:bool = false
+var busy : bool = false
 
-var focusObject
+var focusObject : RigidBody2D = null
 
-var use_legacy:bool = false
-var use_inject:bool = false
+var use_legacy : bool = false
+var use_inject : bool = false
 
-var clear_related_poi:bool = true
-var clear_in_cargo:bool = false
+var clear_related_poi : bool = true
+var clear_in_cargo : bool = false
 
 func _on_SpawnNow_pressed():
-	var ev:String = cnode
+	var ev : String = cnode
 	Debug.l("EventDriver: forcing spawn of %s; parameters: legacy [%s]" % [ev,"true" if use_legacy else "false"])
 	if ev == "none" or ev == "":
 		ev = justEvents[randi() % justEvents.size()]
 		Debug.l("EventDriver: random event, selecting %s" % ev)
-	var params:Dictionary = {
+	var params : Dictionary = {
 #		"oddity_spawn_radius_min":6000,
 #		"oddity_spawn_radius_max":12000,
 	}
@@ -66,24 +66,24 @@ func _on_SpawnNow_pressed():
 		params["spawn_now"] = true
 	pointers.Events.__spawn_event(ev,ring,params)
 
-var spawnDirectionScale:float = 0.75
-var odditySpawnRadiusMin:float = 24000
-var odditySpawnRadiusMinCutscene:float = 6000
-var odditySpawnRadiusMax:float = 38000
-var odditySpawnRadiusSafemax:float = 80000
-var odditySpawnFailures:float = 0
-var odditySpawnRadiusSafemaxSteps:float = 40
+var spawnDirectionScale : float = 0.75
+var odditySpawnRadiusMin : float = 24000
+var odditySpawnRadiusMinCutscene : float = 6000
+var odditySpawnRadiusMax : float = 38000
+var odditySpawnRadiusSafemax : float = 80000
+var odditySpawnFailures : float = 0
+var odditySpawnRadiusSafemaxSteps : float = 40
 
 func getPos():
 	if Tool.claim(focusObject):
-		var cutscene:bool = ("cutscene" in focusObject and focusObject.cutscene) and ("fastTravelDirection" in focusObject and focusObject.fastTravelDirection < 0)
-		var focusPoint:Vector2 = focusObject.global_position
-		var randomVector:Vector2 = Vector2(rand_range( - 1, 1), rand_range( - 1, 1)).normalized()
-		var directionVector:Vector2 = focusObject.linear_velocity.normalized() * spawnDirectionScale
-		var dirvec:Vector2 = (randomVector + directionVector).normalized()
+		var cutscene : bool = ("cutscene" in focusObject and focusObject.cutscene) and ("fastTravelDirection" in focusObject and focusObject.fastTravelDirection < 0)
+		var focusPoint : Vector2 = focusObject.global_position
+		var randomVector : Vector2 = Vector2(rand_range( - 1, 1), rand_range( - 1, 1)).normalized()
+		var directionVector : Vector2 = focusObject.linear_velocity.normalized() * spawnDirectionScale
+		var dirvec : Vector2 = (randomVector + directionVector).normalized()
 		if dirvec.length() < 0.9:
 			dirvec = randomVector
-		var oddityFocusOffset:Vector2 = dirvec * rand_range(odditySpawnRadiusMin if not cutscene else odditySpawnRadiusMinCutscene, lerp(odditySpawnRadiusMax, odditySpawnRadiusSafemax, clamp(float(odditySpawnFailures) / float(odditySpawnRadiusSafemaxSteps), 0, 1)))
+		var oddityFocusOffset : Vector2 = dirvec * rand_range(odditySpawnRadiusMin if not cutscene else odditySpawnRadiusMinCutscene, lerp(odditySpawnRadiusMax, odditySpawnRadiusSafemax, clamp(float(odditySpawnFailures) / float(odditySpawnRadiusSafemaxSteps), 0, 1)))
 		
 		Tool.release(focusObject)
 		return CurrentGame.globalCoords(focusPoint + oddityFocusOffset)

@@ -31,7 +31,7 @@
 
 extends "res://TheRing.gd"
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 var current_event_log : Dictionary = Dictionary()
 
@@ -43,15 +43,15 @@ var mod_request_log : Dictionary = Dictionary()
 
 var base_playlist : Array = Array()
 var disabled_events : Array = Array()
-onready var dummy_event:Node = load("res://HevLib/events/event_selector/DummyEvent.gd").new()
+onready var dummy_event : Node = load("res://HevLib/events/event_selector/DummyEvent.gd").new()
 func hl_thering_UV():
 	if pointers:
 		base_playlist = Array()
 		disabled_events = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
-		var write_events:bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","write_events",true)
+		var write_events : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","write_events",true)
 		var string : Dictionary = Dictionary()
 		for i in get_children():
-			var event:String = i.name
+			var event : String = i.name
 			base_playlist.append(event)
 			string[event] = not event in disabled_events
 		if write_events:
@@ -73,7 +73,7 @@ func forcedOddityConfirmed(which):
 	unspawnedOdditiesLocation.erase(which)
 	Debug.l("forced oddity %s confirmed (somehow)" % [which])
 
-func request_event(oddity,event):
+func request_event(oddity, event : String):
 	mod_requested_events.append(oddity)
 	Debug.l("HevLib Event Driver: event %s requested" % event)
 	if oddity is Array:
@@ -87,17 +87,17 @@ func request_event(oddity,event):
 			group[event] = Array()
 		group[event].append(oddity)
 		all_oddities.append(oddity)
-	var id:int = hash(oddity)
+	var id : int = hash(oddity)
 	if not event in mod_request_log.keys():
-		mod_request_log[event] = {id:Dictionary()}
+		mod_request_log[event] = {id : Dictionary()}
 	elif not id in mod_request_log[event].keys():
 		mod_request_log[event][id] = Dictionary()
 	mod_request_log[event][id]["enter_time"] = Time.get_datetime_string_from_system(true)
 	file.open(mod_request_file,File.WRITE)
-	file.store_string(JSON.print(mod_request_log,"\t"))
+	file.store_string(JSON.print(mod_request_log, "\t"))
 	file.close()
 
-func getOddityAt(pos: Vector2):
+func getOddityAt(pos : Vector2):
 	if mod_requested_events:
 		return mod_requested_events.pop_front()
 	return .getOddityAt(pos)
@@ -106,7 +106,7 @@ func addNearbyOddity(nearby, oddity, pos: Vector2):
 	oddity_spawning(nearby, oddity)
 	.addNearbyOddity(nearby, oddity, pos)
 
-func oddity_spawning(nearby, oddity):
+func oddity_spawning(nearby : String, oddity):
 	if oddity is Array:
 		for o in oddity:
 			if not nearby in group:
@@ -123,9 +123,9 @@ func oddity_spawning(nearby, oddity):
 		if not oddity in all_oddities:
 			all_oddities.append(oddity)
 
-func enterNearby(what, id):
+func enterNearby(what : String, id):
 	if not what in current_event_log:
-		current_event_log[what] = {id:Dictionary()}
+		current_event_log[what] = {id : Dictionary()}
 	elif not id in current_event_log[what].keys():
 		current_event_log[what][id] = Dictionary()
 	var ctime : float = Time.get_unix_time_from_system()
@@ -152,9 +152,9 @@ const latest_event_file : String = "user://cache/Event_Driver/latest_event.txt"
 const mod_request_file : String = "user://cache/Event_Driver/requested_events_from_mods.txt"
 func _exit_tree():
 	if current_event_log:
-		Debug.l("Ring exiting tree, active events log:\n\n%s\n" % [JSON.print(current_event_log,"\t")])
+		Debug.l("Ring exiting tree, active events log:\n\n%s\n" % [JSON.print(current_event_log, "\t")])
 	
-var file:File = File.new()
+var file : File = File.new()
 func logEvents():
 	file.open(event_log_file,File.WRITE)
 	file.store_string(JSON.print(current_event_log,"\t"))
@@ -162,11 +162,11 @@ func logEvents():
 	var current_events : Array = Array()
 	var active_events : String = ""
 	var latest_event : String = ""
-	var latest_event_time:float = 0.0
+	var latest_event_time : float = 0.0
 	for eventType in current_event_log:
 		var evt : Dictionary = current_event_log[eventType]
 		for id in evt:
-			var entries:Dictionary = evt[id]
+			var entries : Dictionary = evt[id]
 			if not "exit_time" in entries and not eventType in current_events:
 				current_events.append(eventType)
 				var time : float = entries.get("enter_time",0.0)
@@ -174,15 +174,15 @@ func logEvents():
 					if time > latest_event_time:
 						latest_event_time = time
 						latest_event = eventType
-	file.open(latest_event_file,File.READ)
+	file.open(latest_event_file, File.READ)
 	var currentLatest : String = file.get_as_text()
 	file.close()
 	if latest_event != currentLatest:
-		file.open(latest_event_file,File.WRITE)
+		file.open(latest_event_file, File.WRITE)
 		file.store_string(latest_event)
 		file.close()
 	for event in current_events:
-		active_events = active_events + event + "\n"
+		active_events += event + "\n"
 	file.open(active_events_file,File.WRITE)
 	file.store_string(active_events)
 	file.close()

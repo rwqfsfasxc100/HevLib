@@ -31,16 +31,16 @@
 
 extends CheckButton
 
-var event:String = ""
+var event : String = ""
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
-var isEnabled:bool = true
+var isEnabled : bool = true
 
-onready var is_ready:bool = true
-func _toggled(button_pressed):
+onready var is_ready : bool = true
+func _toggled(button_pressed : bool):
 	if is_ready:
-		var disabled_events:Array = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
+		var disabled_events : Array = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
 		if button_pressed:
 			if not event in disabled_events:
 				disabled_events.append(event)
