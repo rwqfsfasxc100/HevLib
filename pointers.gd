@@ -2337,7 +2337,6 @@ class _DataFormat:
 					URL = "https" + URL
 		return URL
 	
-	
 	static func __split_array_by_length(arr,length : int,specific_section : int = -1) -> Array:
 		var out : Array = Array()
 		var arrType : int = typeof(arr)

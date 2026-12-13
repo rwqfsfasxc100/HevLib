@@ -10,10 +10,12 @@
 1.6=* Removed `format_to_manifest_version` from `ManifestV2`.`__parse_file_as_manifest` as disabling it was just a more expensive equivalent of `ConfigDriver`.`__config_parse`
 1.7=* Removed `ManifestV2`.`__get_mods_and_tags_from_tag` due to redundancy from other functions and general lack of use cases
 1.8=* Removed WebTranslate class as it's been defunct for a long time at this point. Its functionality may return, but is not going to be prioritized until backlog is cleared.
-2=* Modpacks now use UpdateDB downloads due to the removal of the GitHub class.
-3=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
-4=* Better typed numerous scripts and several less common functions in the pointers script.
-5=* Optimized scrapwright extensions.
+1.9=* Removed pointers-specific Tokenizer class as it was causing unnecessary shadowing over the original and caused issues with type-casting.
+2=* Optimized scrapwright extensions.
+3=* Modpacks now use UpdateDB downloads due to the removal of the GitHub class.
+4=* Optimized `DataFormat`.`__store_XX_in_buffer` functions
+5=* Better typed numerous scripts and several less common functions in the pointers script.
+6=* Finished documentation for the pointers script, and can be found in the documentation directory.
 
 [1.18.17]
 
