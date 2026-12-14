@@ -570,9 +570,7 @@ const VANILLA_MOD_ENTRY_DATA = {
 	"mod_type":"mod",
 	"enabled":true,
 }
-
-# These achievements aren't marked as needing stats in the achievement file, but need them anyway
-const ANNOYING_AS_FUCK_ACHIEVEMENTS = {
+const ANNOYING_AS_FUCK_ACHIEVEMENTS = { # These achievements aren't marked as needing stats in the achievement file, but need them anyway
 	"DIVER_10" : 10,
 	"DIVER_50" : 50,
 	"DIVER_ENCKE" : 3000,
@@ -604,47 +602,39 @@ const SPOILER_ACHIEVEMENTS = PoolStringArray([
 	"STORY_LOTR_DESTROYED",
 	"STORY_INFILTRATE"
 ])
-
 const INCORRECT_MOD_PATH_ERR = "The following mod(s) expect a specific file path, however are located at a different resource path than what it expects:\n\n%s\n\nPlease make sure you have downloaded the mod(s) correctly, and restart the game. If you have any further issues, please ask in the ∆V Discord [https://discord.gg/dv]"
 const INCOMPATIBLE_MOD_ERR = "The following mods have issues with the currently installed mods and are unable to run as a result. This can be due to incorrect/out-of-date mod versions, missing mods, or mods that aren't compatible.\n%s\nPlease ensure all requirements are met before being able to launch the game."
-
-const BITMASK_UINT8 = 0xFF
-const BITMASK_INT8 = 0x7F
-const BITMASK_UINT16 = 0xFFFF
-const BITMASK_INT16 = 0x7FFF
-const BITMASK_UINT32 = 0xFFFFFFFF
-const BITMASK_INT32 = 0x7FFFFFFF
-const BITMASK_INT64 = 0x7FFFFFFFFFFFFFFF
-
-const BITMASK_BYTE_1 = 0x00000000000000FF
-const BITMASK_BYTE_2 = 0x000000000000FF00
-const BITMASK_BYTE_3 = 0x0000000000FF0000
-const BITMASK_BYTE_4 = 0x00000000FF000000
-const BITMASK_BYTE_5 = 0x000000FF00000000
-const BITMASK_BYTE_6 = 0x0000FF0000000000
-const BITMASK_BYTE_7 = 0x00FF000000000000
-const BITMASK_BYTE_8 = 0x7F00000000000000
-
+enum{
+	BITMASK_UINT8 = 0xFF
+	BITMASK_INT8 = 0x7F
+	BITMASK_UINT16 = 0xFFFF
+	BITMASK_INT16 = 0x7FFF
+	BITMASK_UINT32 = 0xFFFFFFFF
+	BITMASK_INT32 = 0x7FFFFFFF
+	BITMASK_INT64 = 0x7FFFFFFFFFFFFFFF
+	
+	BITMASK_BYTE_1 = 0x00000000000000FF
+	BITMASK_BYTE_2 = 0x000000000000FF00
+	BITMASK_BYTE_3 = 0x0000000000FF0000
+	BITMASK_BYTE_4 = 0x00000000FF000000
+	BITMASK_BYTE_5 = 0x000000FF00000000
+	BITMASK_BYTE_6 = 0x0000FF0000000000
+	BITMASK_BYTE_7 = 0x00FF000000000000
+	BITMASK_BYTE_8 = 0x7F00000000000000
+}
 const VANILLA_VERSION = PoolIntArray([1,0,0])
-
 const SCRIPT_FUNCTION_PREFIXES = PoolStringArray(["func ","static func ","remote func ","master func ","puppet func ","remotesync func ","mastersync func ","puppetsync func ","sync func "])
 const ALL_SCRIPT_PREFIXES = PoolStringArray(["func ","static func ","remote func ","master func ","puppet func ","remotesync func ","mastersync func ","puppetsync func ","sync func ","onready ","var ","signal ","const ","export ","extends "])
-
 const ARRAY_TYPES = PoolIntArray([TYPE_ARRAY,TYPE_COLOR_ARRAY,TYPE_INT_ARRAY,TYPE_RAW_ARRAY,TYPE_REAL_ARRAY,TYPE_STRING_ARRAY,TYPE_VECTOR2_ARRAY,TYPE_VECTOR3_ARRAY])
-
 const identifier_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-
 const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_EQUIPMENT_DRIVER_TAGS/",
 	"HEVLIB_MENU/",
 	"HEVLIB_MINERAL_DRIVER_TAGS/",
 	"HEVLIB_DRIVERS/",
 ])
-
 const COMPILED_DRIVER_DIRECTORY = ".HEVLIB_DRIVER_AUTOCONVERT/"
-
 const SUPPORTED_DRIVER_FILES = PoolStringArray()
-
 const VANILLA_SLOT_TYPES = {
 	"MainWeaponSlot" : "weaponSlot.main.type",
 	"MainLowWeaponSlot" : "weaponSlot.mainLow.type",
@@ -679,9 +669,7 @@ const VANILLA_SLOT_TYPES = {
 	"Lidar" : "lidar.type",
 	"ReconDrone" : "drone.scanner"
 }
-
 const SHIP_BUILD_MODIFY_OPERATIONS = PoolStringArray(["if_equipment_in_slot","if_tag_in_slot","random","if_equipment","if_tag","check_numerics","config"])
-
 const NOZZLE_TEMPLATE = {
 	"peak_temperature" : 2500.0,
 	"cool_time" : 4.0,
@@ -719,33 +707,23 @@ const NOZZLE_TEMPLATE = {
 	"heat_rotation" : 0,
 	"heat_scale" : Vector2.ONE,
 }
-
 const SUPPORTED_IMAGE_EXTENSIONS = PoolStringArray(["png","stex","jpg","jpeg","bmp","webp"])
 const STEX_HEADER = PoolByteArray([0x47, 0x44, 0x53, 0x54])
 const PNG_HEADER = PoolByteArray([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
 const BMP_HEADER = PoolByteArray([0x42, 0x4D])
 const JPG_HEADERS = [PoolByteArray([0xFF, 0xD8, 0xFF, 0xDB]),PoolByteArray([0xFF, 0xD8, 0xFF, 0xE0]),PoolByteArray([0xFF, 0xD8, 0xFF, 0xE1]),PoolByteArray([0xFF, 0xD8, 0xFF, 0xEE])]
 const WEBP_HEADERS = [PoolByteArray([0x42, 0x49, 0x46, 0x46]),PoolByteArray([0x57, 0x45, 0x42, 0x50])]
-
 const UPDATE_CACHE_FILE_PATH = "user://cache/updates/mods_to_update.dat"
-
 const BYTE_TEMPLATE_EMPTY_ARRAY = PoolByteArray([19, 0, 0, 0, 0, 0, 0, 0])
-
 const MOD_CACHE_PATH = "user://cache/updates/zip_cache"
-
 const THRUSTER_BASE_TYPES = PoolStringArray(["THRUSTER","RCS","TORCH","MAIN_PROPULSION"])
-
 const FOUND_PRECACHED_MODS_LOG = "new mods found, attempting to copy"
 const PRECACHED_MODS_REBOOT_LOG = "new and/or updated mods detected, rebooting game"
-
 const FILE_EXT_FOR_DEEP_DEP_SEARCH = PoolStringArray(["tres","tscn","gd","res"])
 const RES_HEX_ENCODED = "7265733a2f2f" # "res://".to_ascii().hex_encode()
-
 const VANILLA_BINDS_PATH = "user://cfg/Vanilla_Binds.cfg"
-
 const MOD_HASH_PATH = "user://cache/updates/mod_data_hash.txt"
 const MOD_STATE_HASH_PATH = "user://cache/updates/mod_zip_hash.txt"
-
 const BASE_MANIFEST_TEMPLATE = {
 	"mod_information" :{
 		"name" : "",
@@ -762,18 +740,10 @@ const BASE_MANIFEST_TEMPLATE = {
 		"version_metadata" : "",
 		"version_string" : "1.0.0"
 	},
-	"tags" : {
-
-	},
-	"links" : {
-
-	},
-	"configs" : {
-
-	},
-	"languages" : {
-
-	},
+	"tags" : Dictionary(),
+	"links" : Dictionary(),
+	"configs" : Dictionary(),
+	"languages" : Dictionary(),
 	"library" : {
 		"is_library" : false,
 		"always_display" : false,
@@ -792,22 +762,18 @@ const BASE_MANIFEST_TEMPLATE = {
 	}
 }
 const DO_TEST_MOD_UPDATES = false
-
 const LAST_LAUNCH_MODS_PATH = "user://cache/mods_on_last_launch.dat"
-
-const INT64_MAX = (1 << 62) - 1 + (1 << 62)
-const INT64_MIN = -INT64_MAX - 1
+enum{
+	INT64_MAX = (1 << 62) - 1 + (1 << 62)
+	INT64_MIN = -INT64_MAX - 1
+	FLOAT_TO_INT_PRECISION_LIMIT = 1 << 53
+}
 const INT64_MAX_FLOAT = 9223372036854775808.0
 const INT64_MIN_FLOAT = -9223372036854775808.0
-
 const DIV_ZERO_ERR = "Division by zero error"
 const INT_OVERFLOW_ERR = "Integer overflow error"
-
-const FLOAT_TO_INT_PRECISION_LIMIT = 1 << 53
-
 const RING_IMAGE_STORE = Dictionary()
 const RING_ORE_DISTRIB_SEEDS_NOT_RANDOM = PoolIntArray([1337,1776,2014,1384,2684,842,2802,1597,2116,755,1596,2661,1928,-1861,-2531,-1337,-1776,-2014,-1384,-2684,-842,-2802,-1597,-2116,-755,-1596,-2661,-1928,1861,-2531,1337,-1776,2014,-1384,2684,-842,2802,-1597,2116,-755,1596,-2661,1928,1861,-2531,1337,-1776,2014,-1384,2684,-842,2802,-1597,2116,-755,1596,-2661,1928])
-
 const RPC_VALID_SHIPS = PoolStringArray([
 	"SHIP_TRTL",
 	"SHIP_AT225",
@@ -850,12 +816,9 @@ const RPC_VALID_SHIP_ICONS = PoolStringArray([
 	"modded_oberon",
 	"bbw",
 ])
-
 const SAFEMODE_PATH = "user://cache/SafeMode/"
 const SAFEMODE_DATA_PATH = SAFEMODE_PATH + "pck.dat"
-
 const SAFEMODE_BINARY_CHECK = PoolStringArray(["tres","tscn","gd","material"])
-
 const MINERALDRIVER_DIRECTORY_STRUCTURE = "user://cache/Minerals/%s-%d%d%d/"
 const MINERALDRIVER_CONTENT_STRUCTURE = "\n\tif not \"%s\" in objectClass[- 1]:\n\t\tobjectClass[- 1][\"%s\"] = %s"
 const MINERALDRIVER_TRACE_STRUCTURE = "\n\tif not \"%s\" in traceMinerals:\n\t\ttraceMinerals.append(\"%s\")"
@@ -884,21 +847,93 @@ load("%s"),
 load("%s"),
 load("%s")
 ]"""
-
 const THREADING_MULTIREQUEST_SINGLETHREAD_LOG = "[%d] Requesting mutltiple thread operations, but using main thread"
 const THREADING_SINGLEREQUEST_SINGLETHREAD_LOG = "[%d] Requesting single thread operation, but using main thread"
 const THREADING_NULL_OBJ_ERR_LOG = "Attempting to call thread with invalid object or function name"
 const THREADING_MULTIREQUEST_NULL_RETURN_ERR_LOG = "[%d] %d/%d threads returned null when expecting an output @ [%s]"
 const THREADING_MULTIREQUEST_REQUEST_LOG = "[%d] Requesting multiple thread operations under request @ %d"
 const THREADING_MULTIREQUEST_ASYNC_REQUEST_LOG = "[%d] Requesting multiple async thread operations under request @ %d"
-
 const THREADING_SINGLEREQUEST_NULL_RETURN_ERR_LOG = "[%d] Thread returned null when expecting an output @ %s"
 const THREADING_SINGLEREQUEST_REQUEST_LOG = "[%d] Requesting single thread operation under request @ %d"
 const THREADING_SINGLEREQUEST_ASYNC_REQUEST_LOG = "[%d] Requesting single async thread operation under request @ %d"
-
 const TEXT_RESOURCE_EXT = PoolStringArray(["tscn","tres","gdshader","shader"])
-const CACHED_TRES_PATH : String = VARIABLE_FETCH_DIR + "text_resource.tres"
-const CACHED_RES_PATH : String = VARIABLE_FETCH_DIR + "resource.res"
+const CACHED_TRES_PATH = VARIABLE_FETCH_DIR + "text_resource.tres"
+const CACHED_RES_PATH = VARIABLE_FETCH_DIR + "resource.res"
+const ACHIEVEMENTS_COMPLETION_CACHE = Dictionary()
+const ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE = Dictionary()
+const DF_COMPILED_SCRIPT_CACHE = Dictionary()
+const DF_COMPILED_SCRIPT_CACHE_KEYS = PoolIntArray()
+const DF_COMPILED_SCRIPT_OBJ_CACHE = Dictionary()
+const DF_COMPILED_SCRIPT_OBJ_CACHE_KEYS = PoolStringArray()
+const DF_VARIANT_CONVERT_CACHE = Dictionary()
+const DF_VARIANT_CONVERT_CACHE_KEYS = PoolIntArray()
+const DF_LAST_LOAD = [Dictionary(),null]
+const DM_DRIVER_CACHE = Dictionary()
+const DM_DRIVER_CACHE_KEYS = PoolStringArray()
+const DM_DRIVER_TYPE_CACHE = Dictionary()
+const DM_DRIVER_TYPE_CACHE_KEYS = PoolStringArray()
+const NOZZLE_TEMPLATE_KEYS = PoolStringArray()
+const EVENT_BUSY = [false,null]
+const FA_FOLDER_STRUCTURE_CACHE = Dictionary()
+const KM_INPUT_CACHE = Dictionary()
+const KM_FORMATTED_VANBINDS_CACHE = Dictionary()
+const KM_BASE_ACTION_LIST = PoolStringArray()
+const MV2_MOD_ZIP_CACHE = Dictionary()
+const MV2_MOD_DATA_CACHE = Dictionary()
+const MV2_MOD_DATA_CACHE_KEYS = PoolStringArray()
+const MV2_MOD_STATISTICS_CACHE = Dictionary()
+const MV2_MOD_FILE_CACHE = PoolStringArray()
+const MV2_MOD_FILE_TO_ID_CACHE = Dictionary()
+const MV2_MOD_FILE_LOWERCASE_CACHE = Dictionary()
+const MV2_DISABLED_MODLET_CACHE = Dictionary()
+const MV2_ICON_FILENAME_CACHE = PoolStringArray()
+const MV2_MANIFEST_FILENAME_CACHE = PoolStringArray()
+const MV2_MOD_FILENAME_CACHE = PoolStringArray()
+const MV2_MANIFEST_CACHE = Dictionary()
+const MV2_MANIFEST_CACHE_KEYS = PoolStringArray()
+const MV2_MOD_CHANGE_CACHE = Dictionary()
+const MV2_TAG_DATA_CACHE = Dictionary()
+const MV2_MODMAIN_FILENAME_CACHE = PoolStringArray()
+const MV2_ACTIVE_MODLET_LIST_CACHE = PoolStringArray()
+const MV2_ALL_MODLET_LIST_CACHE = PoolStringArray()
+const MV2_MODLET_DATA_CACHE = Dictionary()
+const MV2_MOD_ID_CACHE = PoolStringArray()
+const RING_CALCULATED_PIXEL_VALUES = PoolIntArray()
+const RPC_STACK = PoolStringArray(["","","",""])
+const RPC_DATA_DICT = {
+	"current_icon" : "empty",
+	"current_icon_text" : "",
+	"current_small_icon" : "icon",
+	"current_small_icon_text" : "",
+	"start_timer" : 0,
+	"end_timer" : 0,
+	"current_state" : "",
+	"current_details" : "HEVLIB_DISCORDRPC_TITLE_SCREEN",
+	"secondary_state_index" : 0,
+	"secondary_states" : Array(),
+	"absolute_state" : "",
+	"loaded" : false,
+	"update_wait_time" : 4.5,
+	"reconnect_wait_time" : 3.0,
+	"err_update_wait_time" : 60.0,
+	"err_reconnect_wait_time" : 60.0,
+	"update_delay" : 4.5,
+	"reconnect_delay" : 3.0,
+	"update_timer" : null,
+	"discord" : null,
+	"activity" : null,
+	"currentStack" : 0,
+	"err_count" : 0,
+}
+const SM_PCK_NAMES = PoolStringArray()
+const SM_OFFENDING_FILE_PATHS = Dictionary()
+const SM_DEPENDANCY_DICT_CACHE = Dictionary()
+const SM_DEPENDANCY_DICT_CACHE_KEYS = Array()
+const SM_DEPENDANCY_LOOKUP_CACHE = Dictionary()
+const SM_DEPENDANCY_LOOKUP_CACHE_KEYS = Array()
+const SM_VANILLA_LOAD_ORDER_CACHE = Array()
+const SM_ORDER_TREE = Dictionary()
+const SM_PROCESSED_DEPENDANCY_CACHE = PoolStringArray()
 
 class _Achievements:
 	func ready():
@@ -909,12 +944,6 @@ class _Achievements:
 	var steam_singleton = null
 	
 	var pointers : HevLibPointers = non_static["pointers"]
-	
-	const completionCache : Dictionary = Dictionary()
-	const currentAchievementCache : Dictionary = Dictionary()
-	const cached_playtime_ach_and_data : Array = Array()
-	
-	const log_header = "pointers.Achievements"
 	
 	# Fetches data from a specific achievement.
 	static func __get_achievement_data(achievementID : String) -> Dictionary:
@@ -973,7 +1002,7 @@ class _Achievements:
 		
 		return {
 			"name" : achievementID, # achievement ID
-			"isUnlocked" : achievementID in currentAchievementCache.get("unlockedAchievements",Array()), # if the achievement has been unlocked
+			"isUnlocked" : achievementID in ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE.get("unlockedAchievements",Array()), # if the achievement has been unlocked
 			"stat" : stat, # related stat if applicable
 			"limit" : limit, # related stat limit if applicable
 			"data" : additional_stat_data, # additional data
@@ -997,7 +1026,7 @@ class _Achievements:
 			achivements = parse_json(file.get_line())
 			file.close()
 		else:
-			pointers.l("Error loading achievements file",log_header)
+			pointers.l("Error loading achievements file", "pointers.Achievements")
 		
 		var count : int = 0
 		for i in ach:
@@ -1008,11 +1037,11 @@ class _Achievements:
 	
 	# Fetches the current cache for achievements
 	static func __get_current_achievements() -> Dictionary:
-		return currentAchievementCache
+		return ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE
 	
 	# Fetches the current completion percentages fetched from Steam
 	static func __get_steam_achievement_percentages() -> Dictionary:
-		return completionCache
+		return ACHIEVEMENTS_COMPLETION_CACHE
 	
 	# Caches achievement data
 	static func get_current_achievements():
@@ -1037,10 +1066,10 @@ class _Achievements:
 			for f in allAchievements:
 				if not f in unlockedAchievements:
 					lockedAchievements.append(f)
-		currentAchievementCache["allAchievements"] = allAchievements
-		currentAchievementCache["unlockedAchievements"] = unlockedAchievements
-		currentAchievementCache["lockedAchievements"] = lockedAchievements
-		currentAchievementCache["stats"] = stats
+		ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE["allAchievements"] = allAchievements
+		ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE["unlockedAchievements"] = unlockedAchievements
+		ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE["lockedAchievements"] = lockedAchievements
+		ACHIEVEMENTS_CURRENT_ACHIEVEMENTS_CACHE["stats"] = stats
 	
 	# Gets the Steam singleton node
 	func getSteamNode():
@@ -1052,16 +1081,14 @@ class _Achievements:
 		var data : HevLibPointers._NetIO.Response = yield(pointers.NetIO.__request_async("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=846030"),"completed")
 		if data.successful():
 			for dic in JSON.parse(data.body.get_string_from_utf8()).result.achievementpercentages.achievements:
-				completionCache[dic.name] = dic.percent
+				ACHIEVEMENTS_COMPLETION_CACHE[dic.name] = dic.percent
 		pointers.Scripting.log_essential_info_for_bugreports()
 		if Engine.has_singleton("Steam"):
 			# If the game is running with Steam, get Steam singleton
 			getSteamNode()
 
 class _ConfigDriver:
-	const log_header = "pointers.ConfigDriver"
-	
-	# Signals used for
+	# Signals used for changes
 	signal cd_config_changed()
 	signal cd_input_changed()
 	
@@ -1196,7 +1223,7 @@ class _ConfigDriver:
 			var error : int = cfg.load("user://cfg/" + cfg_filename)
 			if error != OK:
 				# File probably doesn't exist, aborting
-				pointers.l("HevLib Config File: Error loading settings %s" % error, log_header)
+				pointers.l("HevLib Config File: Error loading settings %s" % error, "pointers.ConfigDriver")
 				return Dictionary()
 			for section in cfg.get_sections():
 				var split : PoolStringArray = section.split("/")
@@ -1230,7 +1257,7 @@ class _ConfigDriver:
 			var error : int = cfg.load("user://cfg/"+cfg_filename)
 			if error != OK:
 				# File probably doesn't exist, aborting
-				pointers.l("HevLib Config File: Error loading settings %s" % error,log_header)
+				pointers.l("HevLib Config File: Error loading settings %s" % error, "pointers.ConfigDriver")
 				return default
 			
 			if cfg.has_section(full):
@@ -1249,18 +1276,18 @@ class _ConfigDriver:
 					if not base.is_connected("cd_config_changed",node,method):
 						base.connect("cd_config_changed",node,method)
 					else:
-						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
+						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method], "pointers.ConfigDriver")
 			# Emitted only when configs of input type change
 			"input":
 				if node.has_method(method):
 					if not base.is_connected("cd_input_changed",node,method):
 						base.connect("cd_input_changed",node,method)
 					else:
-						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
+						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method], "pointers.ConfigDriver")
 			# Connects two methods within the object to the 'config' and 'input' types respectively
 			# 'input_method' should at least be defined when calling this to help readability
 			"both":
@@ -1268,16 +1295,16 @@ class _ConfigDriver:
 					if not base.is_connected("cd_input_changed",node,input_method):
 						base.connect("cd_input_changed",node,input_method)
 					else:
-						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
+						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),input_method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),input_method], "pointers.ConfigDriver")
 				if node.has_method(method):
 					if not base.is_connected("cd_config_changed",node,method):
 						base.connect("cd_config_changed",node,method)
 					else:
-						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method],log_header)
+						pointers.l("node %s already connected with the method '%s', connect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot connect" % [str(node),method], "pointers.ConfigDriver")
 	
 	# Inverse method to __establish connection
 	# See that method for comments, as this just disconnects those connections
@@ -1290,32 +1317,32 @@ class _ConfigDriver:
 					if base.is_connected("cd_config_changed",node,method):
 						base.disconnect("cd_config_changed",node,method)
 					else:
-						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
+						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method], "pointers.ConfigDriver")
 			"input":
 				if node.has_method(method):
 					if base.is_connected("cd_input_changed",node,method):
 						base.disconnect("cd_input_changed",node,method)
 					else:
-						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
+						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method], "pointers.ConfigDriver")
 			"both":
 				if node.has_method(input_method):
 					if base.is_connected("cd_input_changed",node,input_method):
 						base.disconnect("cd_input_changed",node,input_method)
 					else:
-						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
+						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),input_method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),input_method], "pointers.ConfigDriver")
 				if node.has_method(method):
 					if base.is_connected("cd_config_changed",node,method):
 						base.disconnect("cd_config_changed",node,method)
 					else:
-						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method],log_header)
+						pointers.l("node %s not connected with the method '%s', disconnect failed" % [str(node),method], "pointers.ConfigDriver")
 				else:
-					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method],log_header)
+					pointers.l("node %s does not have the method '%s', cannot disconnect" % [str(node),method], "pointers.ConfigDriver")
 	
 	
 	# Called from the EquipmentDriver ModMain and initializes configs
@@ -1384,7 +1411,7 @@ class _ConfigDriver:
 		
 		# Gets all mod data
 		var mod_entries : Dictionary = pointers.ManifestV2.__get_mod_data().duplicate(true)
-		pointers.l("[%s] mod entries found" % mod_entries.size(),log_header)
+		pointers.l("[%s] mod entries found" % mod_entries.size(), "pointers.ConfigDriver")
 		# Fetches disabled modlets
 		# This is not used here, but lets me log
 		# what it finds and ensure the cache exists
@@ -1392,7 +1419,7 @@ class _ConfigDriver:
 		var DMIDs : PoolStringArray = PoolStringArray()
 		for i in disabled_modlets:
 			DMIDs.append(disabled_modlets[i])
-		pointers.l("[%s] disabled modlets found: [%s]" % [disabled_modlets.size(),",".join(DMIDs)],log_header)
+		pointers.l("[%s] disabled modlets found: [%s]" % [disabled_modlets.size(),",".join(DMIDs)], "pointers.ConfigDriver")
 		# Store for the raw config information
 		var configs : Dictionary = Dictionary()
 		var current_config : Dictionary = __config_parse(cfg_file)
@@ -1416,9 +1443,9 @@ class _ConfigDriver:
 					var min_ver : PoolIntArray = PoolIntArray(MD["minimum_game_version"])
 					var max_ver : PoolIntArray = PoolIntArray(MD["maximum_game_version"])
 					if min_ver != VANILLA_VERSION and min_ver.size() > 2 and (min_ver[0] > 0 or min_ver[1] > 0 or min_ver[2] > 0) and pointers.DataFormat.__compare_version_arrays(min_ver,VANILLA_VERSION):
-						pointers.NodeAccess.__exit(false,TranslationServer.translate("HEVLIB_MOD_NEEDS_NEWER_GAME_VERSION") % [modName,min_ver[0],min_ver[1],min_ver[2],VANILLA_VERSION[0],VANILLA_VERSION[1],VANILLA_VERSION[2]],log_header,0.0,"",true)
+						pointers.NodeAccess.__exit(false,TranslationServer.translate("HEVLIB_MOD_NEEDS_NEWER_GAME_VERSION") % [modName, min_ver[0], min_ver[1], min_ver[2], VANILLA_VERSION[0], VANILLA_VERSION[1], VANILLA_VERSION[2]], "pointers.ConfigDriver", 0.0, "", true)
 					if max_ver != VANILLA_VERSION and max_ver.size() > 2 and(max_ver[0] > 0 or max_ver[1] > 0 or max_ver[2] > 0) and not pointers.DataFormat.__compare_version_arrays(max_ver,VANILLA_VERSION):
-						pointers.NodeAccess.__exit(false,TranslationServer.translate("HEVLIB_MOD_NEEDS_OLDER_GAME_VERSION") % [modName,max_ver[0],max_ver[1],max_ver[2],VANILLA_VERSION[0],VANILLA_VERSION[1],VANILLA_VERSION[2]],log_header,0.0,"",true)
+						pointers.NodeAccess.__exit(false,TranslationServer.translate("HEVLIB_MOD_NEEDS_OLDER_GAME_VERSION") % [modName, max_ver[0], max_ver[1], max_ver[2], VANILLA_VERSION[0], VANILLA_VERSION[1], VANILLA_VERSION[2]], "pointers.ConfigDriver", 0.0, "", true)
 				var expected_path : String = MD["expected_manifest_path"]
 				var actual_path : String = manifest["manifest_file_path"]
 				if expected_path and expected_path.to_lower() != actual_path.to_lower():
@@ -1469,7 +1496,7 @@ class _ConfigDriver:
 		# If incorrectly placed mods are found
 		if incorrect_paths:
 			# Throws an error box and exits the game to let the user know that their mod(s) are broken.
-			pointers.NodeAccess.__exit(false,INCORRECT_MOD_PATH_ERR % incorrect_paths.join("\n\n"),log_header,0.0,"",true)
+			pointers.NodeAccess.__exit(false, INCORRECT_MOD_PATH_ERR % incorrect_paths.join("\n\n"), "pointers.ConfigDriver", 0.0, "", true)
 		# If any blocking conflicts or missing requirements exist
 		if problematic_mods:
 			var mod_concat : String = ""
@@ -1485,20 +1512,20 @@ class _ConfigDriver:
 					mod_concat += "\tIncompatible mods:\n"
 					for i in incompatible_mods:
 						mod_concat += "\t -> %s\n" % i
-			pointers.NodeAccess.__exit(false,INCOMPATIBLE_MOD_ERR % mod_concat,log_header,0.0,"",true)
-		pointers.l("config contains [%s] mods" % configs.size(),log_header)
+			pointers.NodeAccess.__exit(false, INCOMPATIBLE_MOD_ERR % mod_concat, "pointers.ConfigDriver", 0.0, "", true)
+		pointers.l("config contains [%s] mods" % configs.size(), "pointers.ConfigDriver")
 		var bind_add_queue : Array = Array()
 		var actionList : Array = InputMap.get_actions()
 		for mod in configs.keys():
 			var data : Dictionary = configs[mod]
-			pointers.l("Inspecting %s's config - found [%d] user-facing sections" % [mod,data.size()],log_header)
+			pointers.l("Inspecting %s's config - found [%d] user-facing sections" % [mod,data.size()], "pointers.ConfigDriver")
 			mod = __truncate_mod_id(mod)
 			for section in data.keys():
 				var sectData : Dictionary = data[section]
 				var sect : String = mod + "/" + __truncate_section(section)
 				if not sect in current_config.keys():
 					current_config[sect] = Dictionary()
-				pointers.l("\tInspecting section [%s]" % section,log_header)
+				pointers.l("\tInspecting section [%s]" % section, "pointers.ConfigDriver")
 				for key in sectData.keys():
 					var key_data : Dictionary = sectData[key]
 					var type : String = key_data.get("type","").to_lower()
@@ -1518,9 +1545,9 @@ class _ConfigDriver:
 								InputMap.add_action(key,float(key_data.get("deadzone",0.5)))
 								actionList.append(key)
 							bind_add_queue.append([key,val,key_data])
-							pointers.l("\t\tFound existing input config [%s]: value %s, add action event [%s]" % [key,val,logtxt],log_header)
+							pointers.l("\t\tFound existing input config [%s]: value %s, add action event [%s]" % [key, val, logtxt], "pointers.ConfigDriver")
 						else:
-							pointers.l("\t\tFound existing entry [%s] of type [%s] with a value of [%s]" % [key,type,current_config[sect][key]],log_header)
+							pointers.l("\t\tFound existing entry [%s] of type [%s] with a value of [%s]" % [key, type, current_config[sect][key]], "pointers.ConfigDriver")
 					else:
 						if type == "input":
 							var d : Array = key_data.get("default",Array())
@@ -1536,12 +1563,12 @@ class _ConfigDriver:
 								InputMap.add_action(key,float(key_data.get("deadzone",0.5)))
 								actionList.append(key)
 							bind_add_queue.append([key,p,key_data])
-							pointers.l("\t\tFound new input config [%s]: value %s, default %s, add action event [%s]" % [key,p,d,logtxt],log_header)
+							pointers.l("\t\tFound new input config [%s]: value %s, default %s, add action event [%s]" % [key, p, d, logtxt], "pointers.ConfigDriver")
 						else:
 							var default = key_data.get("default",null)
-							pointers.l("\t\tFound new entry [%s] of type [%s] with a default of [%s]" % [key,type,default],log_header)
+							pointers.l("\t\tFound new entry [%s] of type [%s] with a default of [%s]" % [key, type, default],"pointers.ConfigDriver")
 							current_config[sect][key] = default
-		pointers.l("Processing input additions",log_header)
+		pointers.l("Processing input additions", "pointers.ConfigDriver")
 		for i in bind_add_queue:
 			pointers.Keymapping.__load_input_data(i[0],i[1],pointers.Keymapping.__get_opts_from_key_data(i[2]))
 		
@@ -1556,7 +1583,7 @@ class _ConfigDriver:
 		__change_made()
 		c.save(cfg_file)
 		c.save(profiles_dir + current_config.get("HevLib/HEVLIB_CONFIG_SECTION_DRIVERS",Dictionary()).get("profile_name","Default") + ".cfg")
-		pointers.l("Loaded [%s] mod configurations" % configs.size(),log_header)
+		pointers.l("Loaded [%s] mod configurations" % configs.size(), "pointers.ConfigDriver")
 		pointers.ManifestV2.__get_mod_versions()
 	
 	static func __get_minmax_string_from_dict(requirement : Dictionary) -> String:
@@ -1904,10 +1931,8 @@ class _ConfigDriver:
 
 
 class _DataFormat:
-	const log_header = "pointers.DataFormat"
-	
 	func _init():
-		last_load[1] = Mutex.new()
+		DF_LAST_LOAD[1] = Mutex.new()
 	
 	static func __array_to_string(arr : Array) -> String:
 		return "".join(PoolStringArray(arr))
@@ -2220,24 +2245,19 @@ class _DataFormat:
 			concat = reconcat
 		return [concat if concat else "extends Node",var_names,const_names,signal_names,method_names,signal_values,method_values,method_output_type]
 	
-	const compiled_scripts = Dictionary()
-	const csk = Array()
-	const compiled_script_object_storage = Dictionary()
-	const csosk = Array()
-	
-	static func __compile_script(source_code : String,use_cache : bool = true) -> Script:
+	static func __compile_script(source_code : String, use_cache : bool = true) -> Script:
 		var shash : int = hash(source_code)
 		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("Compiling script resource [%d]" % shash,log_header)
-		if use_cache and shash in csk:
-			pointers.l("Fetching from cache",log_header)
-			return compiled_scripts[shash]
+		pointers.l("Compiling script resource [%d]" % shash, "pointers.DataFormat")
+		if use_cache and shash in DF_COMPILED_SCRIPT_CACHE_KEYS:
+			pointers.l("Fetching from cache", "pointers.DataFormat")
+			return DF_COMPILED_SCRIPT_CACHE[shash]
 		var out : GDScript = GDScript.new()
 		out.set_source_code(source_code)
 		out.reload()
 		if use_cache:
-			compiled_scripts[shash] = out
-			csk.append(shash)
+			DF_COMPILED_SCRIPT_CACHE[shash] = out
+			DF_COMPILED_SCRIPT_CACHE_KEYS.append(shash)
 		return out
 	
 	static func __compile_script_object(source_code : String, params = Array(),new_object : bool = false,use_cache : bool = true) -> Object:
@@ -2245,30 +2265,30 @@ class _DataFormat:
 			params = [params]
 		var pointers : HevLibPointers = non_static["pointers"]
 		var shash : String = "%d_%d"% [hash(source_code),params.hash()]
-		pointers.l("Compiling script as object @ [%s]; parameters: %s, new object: %s" % [shash,params,new_object],log_header)
-		if (use_cache or not new_object) and shash in csosk:
-			pointers.l("Fetching from cache",log_header)
-			return compiled_script_object_storage[shash]
+		pointers.l("Compiling script as object @ [%s]; parameters: %s, new object: %s" % [shash, params, new_object], "pointers.DataFormat")
+		if (use_cache or not new_object) and shash in DF_COMPILED_SCRIPT_OBJ_CACHE_KEYS:
+			pointers.l("Fetching from cache", "pointers.DataFormat")
+			return DF_COMPILED_SCRIPT_OBJ_CACHE[shash]
 		var gd : GDScript = GDScript.new()
 		gd.set_source_code(source_code)
 		gd.reload()
 		var out : Object = gd.callv("new",params)
 		if use_cache:
-			compiled_script_object_storage[shash] = out
-			csosk.append(shash)
+			DF_COMPILED_SCRIPT_OBJ_CACHE[shash] = out
+			DF_COMPILED_SCRIPT_OBJ_CACHE_KEYS.append(shash)
 		return out
 	
 	static func __extend_script(file_path : String,pointers : HevLibPointers = non_static["pointers"]):
-		pointers.l("Attempting to install script extension at [%s]" % file_path,log_header)
+		pointers.l("Attempting to install script extension at [%s]" % file_path, "pointers.DataFormat")
 		if __load_if_can(file_path,"Script"):
 			var sc : Script = __get_load()
-			pointers.l("Installing script extension with script %s" % str(sc),log_header)
+			pointers.l("Installing script extension with script %s" % str(sc), "pointers.DataFormat")
 			var parentPath : String = sc.get_base_script().resource_path
 			sc.take_over_path(parentPath)
 			_savedObjects.append(sc)
 	
 	static func __override_script(script_path : String, original_path : String, pointers : HevLibPointers = non_static["pointers"]):
-		pointers.l("Installing script override @ [%s], overwriting [%s]" % [script_path,original_path],log_header)
+		pointers.l("Installing script override @ [%s], overwriting [%s]" % [script_path, original_path], "pointers.DataFormat")
 		if __load_if_can(script_path,"Script"):
 			var sc : Script = __get_load()
 			sc.take_over_path(original_path)
@@ -2276,51 +2296,48 @@ class _DataFormat:
 	
 	static func __replace_resource(resource_path : String, original_path : String,pointers : HevLibPointers = non_static["pointers"]):
 		if not (ResourceLoader.exists(resource_path) or File.new().file_exists(original_path)):
-			pointers.l("Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path,log_header)
+			pointers.l("Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path, "pointers.DataFormat")
 			return
-		pointers.l("Replacing object resources @ [%s] with [%s]" % [original_path,resource_path],log_header)
+		pointers.l("Replacing object resources @ [%s] with [%s]" % [original_path, resource_path], "pointers.DataFormat")
 		var scene : Resource = load(resource_path)
 		scene.take_over_path(original_path)
 		_savedObjects.append(scene)
 	
-	const var_hash = Dictionary()
-	const vhk = Array()
 	static func __convert_var_from_string(string : String, constant : bool = true):
 		var shash : int = hash(string + str(constant))
-		if shash in vhk:
-			return var_hash[shash]
+		if shash in DF_VARIANT_CONVERT_CACHE_KEYS:
+			return DF_VARIANT_CONVERT_CACHE[shash]
 		var variable = __compile_script_object(("extends Reference\nconst VARIABLE = " if constant else "extends Reference\nvar VARIABLE = ") + string,Array(),false,false).VARIABLE
-		var_hash[shash] = variable
-		vhk.append(shash)
+		DF_VARIANT_CONVERT_CACHE[shash] = variable
+		DF_VARIANT_CONVERT_CACHE_KEYS.append(shash)
 		return variable
 	
 	
-	const last_load = [Dictionary(),null]
 	
 	static func __load_if_can(filepath : String, type_hint : String = "", override_cache : bool = false) -> bool:
 		var TID : int = OS.get_thread_caller_id()
-		last_load[1].lock()
+		DF_LAST_LOAD[1].lock()
 		if not (filepath or non_static["pointers"].FileAccess.__file_exists(filepath)):
-			last_load[0][TID] = null
-			last_load[1].unlock()
+			DF_LAST_LOAD[0][TID] = null
+			DF_LAST_LOAD[1].unlock()
 			return false
 		var obj = ResourceLoader.load(filepath,type_hint,override_cache)
 		if obj:
-			last_load[0][TID] = obj
-			last_load[1].unlock()
+			DF_LAST_LOAD[0][TID] = obj
+			DF_LAST_LOAD[1].unlock()
 			return true
-		last_load[0][TID] = null
-		last_load[1].unlock()
+		DF_LAST_LOAD[0][TID] = null
+		DF_LAST_LOAD[1].unlock()
 		return false
 	
 	static func __get_load() -> Object:
 		var TID : int = OS.get_thread_caller_id()
-		last_load[1].lock()
-		var ll = last_load[0].get(TID,null)
-		last_load[0].erase(TID)
+		DF_LAST_LOAD[1].lock()
+		var ll : Resource = DF_LAST_LOAD[0].get(TID,null)
+		DF_LAST_LOAD[0].erase(TID)
 		if not Tool.ovnolock(ll):
 			ll = null
-		last_load[1].unlock()
+		DF_LAST_LOAD[1].unlock()
 		return ll
 	
 	static func __is_valid_url(URL : String) -> bool:
@@ -2639,11 +2656,6 @@ class _DataFormat:
 		return bytes
 
 class _DriverManagement:
-	const driver_get_cache = Dictionary()
-	const dgck = PoolStringArray()
-	const driver_type_cache = Dictionary()
-	const dtck = PoolStringArray()
-	
 	static func __get_drivers(get_ids : Array = Array()) -> Array:
 		var driver_store : Array = Array()
 		var pointers : HevLibPointers = non_static["pointers"]
@@ -2669,8 +2681,8 @@ class _DriverManagement:
 		return driver_store
 	
 	static func __get_specific_driver_type(desired_driver : String) -> Array:
-		if desired_driver in dtck:
-			return driver_type_cache[desired_driver].duplicate(true)
+		if desired_driver in DM_DRIVER_TYPE_CACHE_KEYS:
+			return DM_DRIVER_TYPE_CACHE[desired_driver].duplicate(true)
 		return Array()
 	
 	static func compare_driver_dictionaries(a, b) -> bool:
@@ -2685,7 +2697,7 @@ class _DriverManagement:
 		return false
 	
 	static func __get_drivers_from_modmain_path(file_path : String) -> Dictionary:
-		if not file_path in dgck:
+		if not file_path in DM_DRIVER_CACHE_KEYS:
 			var this_mod_data : Dictionary = Dictionary()
 			var pointers : HevLibPointers = non_static["pointers"]
 			var folder_path : String = file_path.get_base_dir() + "/"
@@ -2696,11 +2708,11 @@ class _DriverManagement:
 					var driver_data : Dictionary = __decompile_driver(compiled_filepath + driver)
 					var actual_driver_type : String = driver.get_basename() + ".gd"
 					this_mod_data[actual_driver_type] = driver_data
-					if actual_driver_type in driver_type_cache:
-						driver_type_cache[actual_driver_type].append(driver_data)
+					if actual_driver_type in DM_DRIVER_TYPE_CACHE_KEYS:
+						DM_DRIVER_TYPE_CACHE[actual_driver_type].append(driver_data)
 					else:
-						driver_type_cache[actual_driver_type] = [driver_data]
-						dtck.append(actual_driver_type)
+						DM_DRIVER_TYPE_CACHE[actual_driver_type] = [driver_data]
+						DM_DRIVER_TYPE_CACHE_KEYS.append(actual_driver_type)
 			else:
 				for driverDir in SUPPORTED_DRIVER_DIRS:
 					if driverDir in folderCheck:
@@ -2710,14 +2722,14 @@ class _DriverManagement:
 							if __is_driver_file(driver_filepath):
 								var driver_data : Dictionary = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
 								this_mod_data[driver] = driver_data
-								if driver in driver_type_cache:
-									driver_type_cache[driver].append(driver_data)
+								if driver in DM_DRIVER_TYPE_CACHE_KEYS:
+									DM_DRIVER_TYPE_CACHE[driver].append(driver_data)
 								else:
-									driver_type_cache[driver] = [driver_data]
-									dtck.append(driver)
-			driver_get_cache[file_path] = this_mod_data
-			dgck.append(file_path)
-		return driver_get_cache[file_path].duplicate(true)
+									DM_DRIVER_TYPE_CACHE[driver] = [driver_data]
+									DM_DRIVER_TYPE_CACHE_KEYS.append(driver)
+			DM_DRIVER_CACHE[file_path] = this_mod_data
+			DM_DRIVER_CACHE_KEYS.append(file_path)
+		return DM_DRIVER_CACHE[file_path].duplicate(true)
 	
 	static func __is_driver_file(file_path : String) -> bool:
 		return (file_path.get_extension() == "gd" and file_path.get_base_dir().split("/")[-1] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
@@ -2754,9 +2766,9 @@ class _DriverManagement:
 		var base : HevLibPointers._DriverManagement = pointers.DriverManagement
 		for i in SUPPORTED_DRIVER_FILES:
 			i += ".gd"
-			dtck.append(i)
-			driver_type_cache[i] = []
-		dgck.append_array(driver_files)
+			DM_DRIVER_TYPE_CACHE_KEYS.append(i)
+			DM_DRIVER_TYPE_CACHE[i] = []
+		DM_DRIVER_CACHE_KEYS.append_array(driver_files)
 		var queue : Array = Array()
 		for driver in driver_files:
 			queue.append({
@@ -2767,9 +2779,9 @@ class _DriverManagement:
 		for output in pointers.Threading.__request_multiple_threads(queue,true,true):
 			var data : Dictionary = output[1]
 			for driver in data.keys():
-				if driver in dtck:
-					driver_type_cache[driver].append(data[driver])
-			driver_get_cache[output[0]] = data
+				if driver in DM_DRIVER_TYPE_CACHE_KEYS:
+					DM_DRIVER_TYPE_CACHE[driver].append(data[driver])
+			DM_DRIVER_CACHE[output[0]] = data
 	
 	static func thread_driver_processing(file_path : String, pointers : HevLibPointers):
 		var this_mod_data : Dictionary = Dictionary()
@@ -2804,7 +2816,7 @@ class _Equipment:
 	var file : File = File.new()
 	
 	func _init():
-		nozKeys.append_array(NOZZLE_TEMPLATE.keys())
+		NOZZLE_TEMPLATE_KEYS.append_array(NOZZLE_TEMPLATE.keys())
 	
 	# DATA SERIALIZATION STORAGE
 	var ship_equipment_template_internals : Dictionary = Dictionary()
@@ -2855,14 +2867,8 @@ class _Equipment:
 	
 	var needs_autoload_funcref : Dictionary = Dictionary()
 	
-	
-	
-	
-	
-	const log_header = "pointers.Equipment"
-	
 	func make_upgrades_scene():
-		pointers.l("observed game version of %d.%d.%d" % Array(VANILLA_VERSION),log_header)
+		pointers.l("observed game version of %d.%d.%d" % Array(VANILLA_VERSION), "pointers.Equipment")
 		var all_slot_node_names : PoolStringArray = PoolStringArray(VANILLA_SLOT_TYPES.keys())
 		
 		var drivers : Dictionary = Dictionary()
@@ -4248,12 +4254,10 @@ script = ExtResource( 4 )"""
 		
 		return [nozzle_vars,current_ext,ext_entries]
 	
-	
-	const nozKeys = PoolStringArray()
 	static func convert_to_nozzle(noz : Dictionary):
 		var nk : Array = noz.keys()
 		var nozzle : Dictionary = NOZZLE_TEMPLATE.duplicate(true)
-		for i in nozKeys:
+		for i in NOZZLE_TEMPLATE_KEYS:
 			if i in nk and match_array_to_vector_or_rect(nozzle[i],noz[i]):
 				nozzle[i] = set_array_to_vector_or_rect(nozzle[i],noz[i])
 		return nozzle
@@ -4336,13 +4340,13 @@ script = ExtResource( 4 )"""
 					if data[2] <= VANILLA_VERSION[2]:
 						pass
 					else:
-						pointers.l(failtext,log_header)
+						pointers.l(failtext, "pointers.Equipment")
 						return false
 				else:
-					pointers.l(failtext,log_header)
+					pointers.l(failtext, "pointers.Equipment")
 					return false
 			else:
-				pointers.l(failtext,log_header)
+				pointers.l(failtext, "pointers.Equipment")
 				return false
 		
 		
@@ -4555,20 +4559,17 @@ script = ExtResource( 4 )"""
 		write_rpc_sensor_items()
 
 class _Events:
-	const log_header = "pointers.EventDriver"
-	
-	const busy = [false,null]
 	static func __spawn_event(event : String,ring : Node,parameters : Dictionary = Dictionary(),delay_seconds : float = 0.0):
-		if not busy[0]:
+		if not EVENT_BUSY[0]:
 			var pointers : HevLibPointers = non_static["pointers"]
 			if (not ring) or (not ring.has_method("hl_thering_UV")):
-				pointers.l("No ring object specified, returning",log_header)
+				pointers.l("No ring object specified, returning", "pointers.EventDriver")
 				return
 			if delay_seconds > 0.0:
-				pointers.l("Delaying event spawn by %0.1f seconds" % delay_seconds,log_header)
+				pointers.l("Delaying event spawn by %0.1f seconds" % delay_seconds, "pointers.EventDriver")
 				yield(CurrentGame.get_tree().create_timer(delay_seconds),"timeout")
 			if parameters.get("legacy",false):
-				busy[0] = true
+				EVENT_BUSY[0] = true
 				var counter : float = ring.oddityCounter
 				ring.oddityCounter = 0x0FFFFFFF
 				ring.testSpecificStoryElement = event
@@ -4588,10 +4589,10 @@ class _Events:
 						if oddity and ring.has_method("request_event"):
 							ring.request_event(oddity, event)
 							pointers.n("injecting oddity %s" % event,"pointers.EventDriver")
-				busy[1] = focusObject
+				EVENT_BUSY[1] = focusObject
 			else:
 				var focusObject : RigidBody2D = CurrentGame.getPlayerShip()
-				busy[1] = focusObject
+				EVENT_BUSY[1] = focusObject
 				if focusObject and focusObject.zone == "rings":
 					var tree : SceneTree = ring.get_tree()
 					var event_node : Node = ring.get_node_or_null(event)
@@ -4609,18 +4610,17 @@ class _Events:
 								oddity.connect("tree_entered", ring, "forcedOddityConfirmed", [randomOddityKey])
 							ring.unspawnedOddities[randomOddityKey] = oddity
 							ring.unspawnedOdditiesLocation[randomOddityKey] = pos
-							pointers.n("force spawning oddity %s" % event,log_header)
-			
-			busy[0] = false
+							pointers.n("force spawning oddity %s" % event, "pointers.EventDriver")
+			EVENT_BUSY[0] = false
 	
 	static func __clear_event(event : String, ring, clear_related_poi : bool = true,clear_in_cargo : bool = false,delay_seconds : float = 0.0):
 		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.n("clearing oddities %s" % event,log_header)
+		pointers.n("clearing oddities %s" % event, "pointers.EventDriver")
 		if (not ring) or (not ring.has_method("hl_thering_UV")):
-			pointers.l("No ring object specified, returning",log_header)
+			pointers.l("No ring object specified, returning", "pointers.EventDriver")
 			return
 		if delay_seconds > 0.0:
-			pointers.l("Delaying event clear by %0.1f seconds" % delay_seconds,log_header)
+			pointers.l("Delaying event clear by %0.1f seconds" % delay_seconds, "pointers.EventDriver")
 			yield(CurrentGame.get_tree().create_timer(delay_seconds),"timeout")
 		if !event or event == "none":
 			var events : Array = ring.all_oddities
@@ -4653,7 +4653,7 @@ class _Events:
 		var odditySpawnRadiusSafemax : float = params.get("oddity_spawn_radius_safe_max",80000)
 		var odditySpawnFailures : float = params.get("oddity_spawn_failures",0)
 		var odditySpawnRadiusSafemaxSteps : float = params.get("oddity_spawn_radius_safe_max_steps",40)
-		var focusObject : RigidBody2D = busy[1]
+		var focusObject : RigidBody2D = EVENT_BUSY[1]
 		if Tool.claim(focusObject):
 			var cutscene : bool = ("cutscene" in focusObject and focusObject.cutscene) and ("fastTravelDirection" in focusObject and focusObject.fastTravelDirection < 0)
 			var focusPoint : Vector2 = focusObject.global_position
@@ -4687,8 +4687,6 @@ class _Events:
 			nearby = CurrentGame.getEventNear(CurrentGame.globalCoords(globalPos))
 
 class _FileAccess:
-	const log_header = "pointers.FileAccess"
-	
 	static func __get_file_content(file_path : String) -> String:
 		var file : File = File.new()
 		file.open(file_path, File.READ)
@@ -4801,14 +4799,14 @@ class _FileAccess:
 			if files_to_copy:
 				print(FOUND_PRECACHED_MODS_LOG)
 				var pointers : HevLibPointers = non_static["pointers"]
-				pointers.l(FOUND_PRECACHED_MODS_LOG,log_header)
+				pointers.l(FOUND_PRECACHED_MODS_LOG, "pointers.FileAccess")
 				for mod in files_to_copy:
 					if file.file_exists(mod) and __copy_file(mod,modPathPrefix) == OK:
 						var newmodmsg : String = "copied new mod %s" % mod.get_file()
 						print(newmodmsg)
-						pointers.l(newmodmsg,log_header)
+						pointers.l(newmodmsg, "pointers.FileAccess")
 				print(PRECACHED_MODS_REBOOT_LOG)
-				pointers.NodeAccess.__exit(true,PRECACHED_MODS_REBOOT_LOG,log_header)
+				pointers.NodeAccess.__exit(true, PRECACHED_MODS_REBOOT_LOG, "pointers.FileAccess")
 				return true
 		else:
 			file.open(UPDATE_CACHE_FILE_PATH,File.WRITE)
@@ -4864,7 +4862,7 @@ class _FileAccess:
 			return content.to_utf8()
 		elif content is PoolStringArray:
 			return content
-		non_static["pointers"].l("ERROR: content must be a String or PoolByteArray to be converted to buffer, is of type %d" % typeof(content),log_header)
+		non_static["pointers"].l("ERROR: content must be a String or PoolByteArray to be converted to buffer, is of type %d" % typeof(content), "pointers.FileAccess")
 		return PoolByteArray()
 	
 	static func __file_exists(file_path : String) -> bool:
@@ -4971,10 +4969,8 @@ class _FolderAccess:
 		if fileList: return fileList[0]
 		else: return ""
 	
-	const folderStructureCache = Dictionary()
-	
 	static func __get_folder_structure(folder : String,store_file_content : bool = false, recache : bool = true):
-		if (not folder in folderStructureCache) or recache:
+		if (not folder in FA_FOLDER_STRUCTURE_CACHE) or recache:
 			var folder_structure : Dictionary = Dictionary()
 			var files : Array = __fetch_folder_files(folder,true,false)
 			var treeSearchWithThreads : Array = Array()
@@ -4996,8 +4992,8 @@ class _FolderAccess:
 						folder_structure[object] = "FILE"
 			for f in non_static["pointers"].Threading.__request_multiple_threads(treeSearchWithThreads,true,true):
 				folder_structure[f[1].split("/",false)[-1] + "/"] = f[0]
-			folderStructureCache[folder] = folder_structure
-		return folderStructureCache[folder].duplicate(true)
+			FA_FOLDER_STRUCTURE_CACHE[folder] = folder_structure
+		return FA_FOLDER_STRUCTURE_CACHE[folder].duplicate(true)
 	
 	static func gfs(folder : String,store_file_content : bool) -> Array:
 		var folder_structure : Dictionary = Dictionary()
@@ -5068,8 +5064,6 @@ class _FolderAccess:
 			return PoolStringArray()
 
 class _Keymapping:
-	const log_header = "pointers.Keymapping"
-	
 	static func __load_inputs_from_string_array(key : String, strings : PoolStringArray):
 		var pointers : HevLibPointers = non_static["pointers"]
 		for i in strings:
@@ -5077,18 +5071,18 @@ class _Keymapping:
 				var event : InputEventMouseButton = InputEventMouseButton.new()
 				event.button_index = int(i.get_slice("Mouse ",1))
 				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key], "pointers.Keymapping")
 			if i.begins_with("JoyButton "):
 				var event : InputEventJoypadButton = InputEventJoypadButton.new()
 				event.button_index = int(i.get_slice("JoyButton ",1))
 				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key], "pointers.Keymapping")
 			if i.begins_with("JoyAxis "):
 				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
 				var axis_str : String = i.get_slice("JoyAxis ",1)
@@ -5098,18 +5092,18 @@ class _Keymapping:
 				else:
 					event.axis_value = 1.0
 				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key], "pointers.Keymapping")
 			else:
 				var event : InputEventKey = InputEventKey.new()
 				event.scancode = OS.find_scancode_from_string(i)
 				if not InputMap.action_has_event(key,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,key],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,key], "pointers.Keymapping")
 	
 	func __load_input_data(input_action : String, controls : Array, opts : Dictionary):
 		non_static["pointers"].defined_control_configs[input_action] = {"controls" : controls, "opts" : opts}
@@ -5124,18 +5118,18 @@ class _Keymapping:
 				var event : InputEventMouseButton = InputEventMouseButton.new()
 				event.button_index = int(i.get_slice("Mouse ",1))
 				if not InputMap.action_has_event(input_action,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action], "pointers.Keymapping")
 			elif i.begins_with("JoyButton "):
 				var event : InputEventJoypadButton = InputEventJoypadButton.new()
 				event.button_index = int(i.get_slice("JoyButton ",1))
 				if not InputMap.action_has_event(input_action,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action], "pointers.Keymapping")
 			elif i.begins_with("JoyAxis "):
 				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
 				var axis_str : String = i.get_slice("JoyAxis ",1)
@@ -5145,36 +5139,32 @@ class _Keymapping:
 				else:
 					event.axis_value = 1.0
 				if not InputMap.action_has_event(input_action,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action], "pointers.Keymapping")
 			else:
 				var event : InputEventKey = InputEventKey.new()
 				event.scancode = OS.find_scancode_from_string(i)
 				if not InputMap.action_has_event(input_action,event):
-					pointers.l("Adding input event [%s] for [%s]" % [i,input_action],log_header)
+					pointers.l("Adding input event [%s] for [%s]" % [i,input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action],log_header)
-		
-	const input_cache = Dictionary()
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i,input_action], "pointers.Keymapping")
 	
 	static func __define_vanilla_binds() -> Dictionary:
-		if not input_cache:
+		if not KM_INPUT_CACHE:
 			for ie in __get_vanilla_action_list():
 				var collection : PoolStringArray = PoolStringArray()
 				for event in InputMap.get_action_list(ie):
 					var ev : String = __event_to_string(event)
 					if not ev in collection:
 						collection.append(ev)
-				input_cache[ie] = collection
-		return input_cache.duplicate(true)
-	
-	const formatted_vanilla_binds_store = Dictionary()
+				KM_INPUT_CACHE[ie] = collection
+		return KM_INPUT_CACHE.duplicate(true)
 	
 	static func __get_formatted_vanilla_binds() -> Dictionary:
-		if not formatted_vanilla_binds_store:
+		if not KM_FORMATTED_VANBINDS_CACHE:
 			var bound : Dictionary = Dictionary()
 			var current : Dictionary = Dictionary()
 			var file : File = File.new()
@@ -5188,7 +5178,7 @@ class _Keymapping:
 			var missing : String = ""
 			for ie in vanilla_binds.keys():
 				if ie in current:
-					formatted_vanilla_binds_store[ie] = current[ie]
+					KM_FORMATTED_VANBINDS_CACHE[ie] = current[ie]
 				else:
 					var sect : Dictionary = {"can_be_rebound" : false,"inputs" : Array(),"opts" : Dictionary()}
 					if ie in vopts:
@@ -5202,11 +5192,11 @@ class _Keymapping:
 						if action is String:
 							action = PoolStringArray([action])
 						sect.inputs.append(action)
-					formatted_vanilla_binds_store[ie] = sect
+					KM_FORMATTED_VANBINDS_CACHE[ie] = sect
 			if missing:
 				printerr(missing)
-			pointers.ConfigDriver.__config_store(formatted_vanilla_binds_store,VANILLA_BINDS_PATH)
-		return formatted_vanilla_binds_store.duplicate(true)
+			pointers.ConfigDriver.__config_store(KM_FORMATTED_VANBINDS_CACHE, VANILLA_BINDS_PATH)
+		return KM_FORMATTED_VANBINDS_CACHE.duplicate(true)
 	
 	static func __event_to_string(event : InputEvent) -> String:
 		if event is InputEventKey:
@@ -5299,14 +5289,12 @@ class _Keymapping:
 		else:
 			Input.action_release(action)
 	
-	const base_action_list = PoolStringArray()
-	
 	static func __get_vanilla_action_list() -> PoolStringArray:
-		if not base_action_list:
+		if not KM_BASE_ACTION_LIST:
 			for setting in ProjectSettings.get_property_list():
 				if setting.name.begins_with('input/'):
-					base_action_list.append(setting.name.get_slice("/",1))
-		return base_action_list
+					KM_BASE_ACTION_LIST.append(setting.name.get_slice("/",1))
+		return KM_BASE_ACTION_LIST
 	
 	static func __get_built_in_action_list() -> PoolStringArray:
 		return PoolStringArray([
@@ -5416,12 +5404,6 @@ class _Keymapping:
 							InputMap.action_add_event(action,ie)
 
 class _ManifestV2:
-	const zip_ref_store = Dictionary()
-	const cached_mod_list = Dictionary()
-	const cached_mod_statistics = Dictionary()
-	const cached_mod_keys = PoolStringArray()
-	const modFiles = PoolStringArray()
-	
 	var haveModsChanged : bool = false
 	var currentModHash : int = 0
 	var lastModHash : int = 0
@@ -5430,19 +5412,12 @@ class _ManifestV2:
 	var currentModStateHash : int = 0
 	var lastModStateHash : int = 0
 	
-	
-	
-	const mod_file_to_id_cache = Dictionary()
-	const get_mod_path_from_lowercase_path = Dictionary()
-	
-	const log_header = "pointers.ManifestV2"
-	
 	static func __get_mod_data() -> Dictionary:
-		if not cached_mod_list:
+		if not MV2_MOD_DATA_CACHE:
 			var pointers : HevLibPointers = non_static["pointers"]
 			var base : _ManifestV2 = pointers.ManifestV2
 			var file : File = File.new()
-			pointers.l("Fetching mods from file",log_header)
+			pointers.l("Fetching mods from file", "pointers.ManifestV2")
 			# Read zips for mod association
 			var gameInstallDirectory : String = OS.get_executable_path().get_base_dir()
 			if OS.get_name() == "OSX":
@@ -5454,15 +5429,15 @@ class _ManifestV2:
 			var modmain_files : PoolStringArray = __get_modmain_files()
 			var manifests_and_icons : PoolStringArray = (__get_manifest_files() + __get_icon_files())
 			var modlet_files : PoolStringArray = __get_modlet_files()
-			pointers.l("found [%s] modmain files" % modmain_files.size(),log_header)
+			pointers.l("found [%s] modmain files" % modmain_files.size(), "pointers.ManifestV2")
 			for item in modmain_files:
-				modFiles.append(item.to_lower())
-				pointers.l("registering ModMain %s" % item,log_header)
+				MV2_MOD_FILE_CACHE.append(item.to_lower())
+				pointers.l("registering ModMain %s" % item, "pointers.ManifestV2")
 				all_mod_files.append({"object" : base,"method" : "compile_mod_data_from_path","args" : [item,manifests_and_icons,modlet_files]})
-			pointers.l("found [%s] modlet files" % modlet_files.size(),log_header)
+			pointers.l("found [%s] modlet files" % modlet_files.size(), "pointers.ManifestV2")
 			for item in modlet_files:
-				modFiles.append(item.to_lower())
-				pointers.l("registering Modlet %s" % item,log_header)
+				MV2_MOD_FILE_CACHE.append(item.to_lower())
+				pointers.l("registering Modlet %s" % item, "pointers.ManifestV2")
 				all_mod_files.append({"object" : base,"method" : "compile_mod_data_from_path","args" : [item,manifests_and_icons,modlet_files]})
 			# Initialize drivers state
 			pointers.DriverManagement.init_drivers(modmain_files + modlet_files)
@@ -5471,7 +5446,7 @@ class _ManifestV2:
 			pointers.SafeMode.ready()
 			var dir : Directory = Directory.new()
 			if dir.open(modPathPrefix) + dir.list_dir_begin(): # If non-zero, then an error code has been emitted
-				pointers.l("ERROR: Cannot open zip directory",log_header)
+				pointers.l("ERROR: Cannot open zip directory", "pointers.ManifestV2")
 			else:
 				var modZipProcessing : Array = Array()
 				while true:
@@ -5485,28 +5460,28 @@ class _ManifestV2:
 						modZipProcessing.append({"object" : base,"method" : "get_mod_zip_content","args" : [modFSPath,pointers]})
 				dir.list_dir_end()
 				for i in pointers.Threading.__request_multiple_threads(modZipProcessing,true,true):
-					zip_ref_store[i[0]] = i[1]
+					MV2_MOD_ZIP_CACHE[i[0]] = i[1]
 				var hls : String = __match_mod_path_to_zip("res://HevLib/ModMain.gd")
 				if hls and hls.get_file() != "HevLib.zip":
-					pointers.l("WARNING: HevLib zip filename not using standard name, incorrect file likely.",log_header)
+					pointers.l("WARNING: HevLib zip filename not using standard name, incorrect file likely.", "pointers.ManifestV2")
 			var manifest_count : int = 0
 			var library_count : int = 0
 			var non_library_count : int = 0
 			var modListArr : Array = pointers.Threading.__request_multiple_threads(all_mod_files,true,true)
 			var total_mod_count : int = modListArr.size()
-			pointers.l("solved [%s] mod-definition files [%s ModMains / %s Modlets]" % [total_mod_count,modmain_files.size(),modlet_files.size()],log_header)
+			pointers.l("solved [%s] mod-definition files [%s ModMains / %s Modlets]" % [total_mod_count, modmain_files.size(), modlet_files.size()], "pointers.ManifestV2")
 			modListArr.sort_custom(non_static["pointers"].ManifestV2,"sortModList")
 			var stat_tags : Dictionary = Dictionary()
 			for mod_entry in modListArr:
 				var mdsc : String = mod_entry.get("file_path","")
-				cached_mod_list[mdsc] = mod_entry
+				MV2_MOD_DATA_CACHE[mdsc] = mod_entry
 				if mod_entry["manifest"]["has_manifest"]:
 					manifest_count += 1
 					var md : Dictionary = mod_entry["manifest"]["manifest_data"]
 					var mid : String = md["mod_information"].get("id","")
 					if mid:
-						mod_file_to_id_cache[mdsc.to_lower()] = mid
-						get_mod_path_from_lowercase_path[mdsc.to_lower()] = mdsc
+						MV2_MOD_FILE_TO_ID_CACHE[mdsc.to_lower()] = mid
+						MV2_MOD_FILE_LOWERCASE_CACHE[mdsc.to_lower()] = mdsc
 						if "tags" in md.keys():
 							for tag in md["tags"]:
 								if tag in stat_tags:
@@ -5517,10 +5492,10 @@ class _ManifestV2:
 					library_count += 1
 				else:
 					non_library_count += 1
-			cached_mod_keys.append_array(cached_mod_list.keys())
+			MV2_MOD_DATA_CACHE_KEYS.append_array(MV2_MOD_DATA_CACHE.keys())
 			pointers.SafeMode.handle_exit_for_file_checks()
 			
-			if not ("res://HevLib/ModMain.gd" in cached_mod_keys and ResourceLoader.exists("res://HevLib/pointers.gd")):
+			if not ("res://HevLib/ModMain.gd" in MV2_MOD_DATA_CACHE_KEYS and ResourceLoader.exists("res://HevLib/pointers.gd")):
 				pointers.NodeAccess.__exit(
 					false,
 					"Mod data was not successfully fetched, assuming that a severe bug with HevLib filesystem querying on non-editor builds has occurred. You will need to manually update due to an issue of this severity.\n\nClosing this popup will crash the game & open Hev's bug report form so the issue can be addressed.",
@@ -5529,14 +5504,14 @@ class _ManifestV2:
 					"https://forms.gle/RmC4Zgonp6frFgnK7",
 					true
 				)
-			cached_mod_statistics["counts"] = {"total_mod_count" : total_mod_count,"mods_using_manifests" : manifest_count,"mods" : non_library_count,"libraries" : library_count}
-			cached_mod_statistics["tags"] = stat_tags
+			MV2_MOD_STATISTICS_CACHE["counts"] = {"total_mod_count" : total_mod_count,"mods_using_manifests" : manifest_count,"mods" : non_library_count,"libraries" : library_count}
+			MV2_MOD_STATISTICS_CACHE["tags"] = stat_tags
 			if not base.currentModHash:
 				if file.file_exists(MOD_HASH_PATH):
 					file.open(MOD_HASH_PATH,File.READ)
 					base.lastModHash = file.get_32()
 					file.close()
-				base.currentModHash = cached_mod_list.hash()
+				base.currentModHash = MV2_MOD_DATA_CACHE.hash()
 				file.open(MOD_HASH_PATH,File.WRITE)
 				file.store_32(base.currentModHash)
 				file.close()
@@ -5557,7 +5532,7 @@ class _ManifestV2:
 				file.close()
 				if base.currentModStateHash != base.lastModStateHash:
 					base.hasModStateChanged = true
-		return cached_mod_list
+		return MV2_MOD_DATA_CACHE
 	
 	static func compile_mod_data_from_path(script_path : String,manifests_and_icons : PoolStringArray,modlet_files : PoolStringArray) -> Dictionary:
 		var pointers : HevLibPointers = non_static["pointers"]
@@ -5865,19 +5840,19 @@ class _ManifestV2:
 			var modGlobalPath : String = "res://" + modEntryPath
 			if not modGlobalPath.ends_with("/"):
 				pointers.SafeMode.__check_file(modGlobalPath,modFSPath)
-				if modGlobalPath.to_lower() in modFiles:
+				if modGlobalPath.to_lower() in MV2_MOD_FILE_CACHE:
 					out = [modGlobalPath,modFSPath]
 		return out
 	
 	static func __get_mod_list_keys() -> PoolStringArray:
-		if not cached_mod_keys:
+		if not MV2_MOD_DATA_CACHE_KEYS:
 			__get_mod_data()
-		return cached_mod_keys
+		return MV2_MOD_DATA_CACHE_KEYS
 	
 	static func __get_mod_statistics() -> Dictionary:
-		if not cached_mod_statistics:
+		if not MV2_MOD_STATISTICS_CACHE:
 			__get_mod_data()
-		return cached_mod_statistics.duplicate(true)
+		return MV2_MOD_STATISTICS_CACHE.duplicate(true)
 	
 	static func ovs(a : Dictionary,b : Dictionary) -> bool:
 		if "id" in a and not "id" in b: return true
@@ -5900,7 +5875,7 @@ class _ManifestV2:
 		return false
 	
 	static func __match_mod_path_to_zip(mod_main_path : String) -> String:
-		return zip_ref_store.get(mod_main_path,"")
+		return MV2_MOD_ZIP_CACHE.get(mod_main_path,"")
 	
 	static func sortModList(a : Dictionary,b : Dictionary):
 		var c1 : int = a["priority"]
@@ -6168,13 +6143,8 @@ class _ManifestV2:
 			}
 		}}
 	
-	const cached_manifests = Dictionary()
-	const cachedManifestKeys = Array()
-	
-	
-	
 	static func __parse_file_as_manifest(file_path : String) -> Dictionary:
-		if not file_path in cachedManifestKeys:
+		if not file_path in MV2_MANIFEST_CACHE_KEYS:
 			var pointers : HevLibPointers = non_static["pointers"]
 			var manifest_data : Dictionary = pointers.ConfigDriver.__config_parse(file_path)
 			var manifest_version : float = 1.0
@@ -6388,18 +6358,18 @@ class _ManifestV2:
 								var cfdata : Dictionary = sec_data[cfname]
 								var type : String = cfdata.get("type","")
 								if cfdata.get("disabled",false):
-									pointers.l("Config %s/%s is disabled, skipping" % [section,cfname],log_header)
+									pointers.l("Config %s/%s is disabled, skipping" % [section, cfname], "pointers.ManifestV2")
 								elif not (type or type is String):
-									var err : String = "Config %s @ %s does not define a type, skipping" % [cfname,section]
+									var err : String = "Config %s @ %s does not define a type, skipping" % [cfname, section]
 									printerr(err)
-									pointers.l(err,log_header)
+									pointers.l(err, "pointers.ManifestV2")
 								else:
 									if not section in ovConfigs.keys():
 										ovConfigs[section] = {cfname:cfdata}
 									else:
 										ovConfigs[section][cfname] = cfdata
 						if ovConfigs:
-							pointers.l("Parsed configs for %s, has disabled configs: [%s]" % [file_path,configs.hash() != ovConfigs.hash()],log_header)
+							pointers.l("Parsed configs for %s, has disabled configs: [%s]" % [file_path, configs.hash() != ovConfigs.hash()], "pointers.ManifestV2")
 							dict_template["configs"] = ovConfigs
 			
 			var version_metadata : String = dict_template["version"]["version_metadata"]
@@ -6407,15 +6377,15 @@ class _ManifestV2:
 			if version_metadata:
 				version_string += "-" + version_metadata
 			dict_template["version"]["version_string"] = version_string
-			cached_manifests[file_path] = dict_template
-			cachedManifestKeys.append(file_path)
-		return cached_manifests[file_path].duplicate(true)
+			MV2_MANIFEST_CACHE[file_path] = dict_template
+			MV2_MANIFEST_CACHE_KEYS.append(file_path)
+		return MV2_MANIFEST_CACHE[file_path].duplicate(true)
 	
 	static func __get_mod_by_id(id : String, case_sensitive : bool = true) -> Dictionary:
 		var path : String = ""
 		var pathSplit : PoolStringArray = PoolStringArray()
 		var pthSize : int = 0
-		for i in modFiles:
+		for i in MV2_MOD_FILE_CACHE:
 			if __match_mod_file_path_to_id(i) == id:
 				if path:
 					var split : PoolStringArray = i.split("/",false)
@@ -6433,13 +6403,12 @@ class _ManifestV2:
 					pathSplit = i.split("/",false)
 					pthSize = pathSplit.size()
 		if path:
-			return __get_mod_data()[get_mod_path_from_lowercase_path[path]].duplicate(true)
+			return __get_mod_data()[MV2_MOD_FILE_LOWERCASE_CACHE[path]].duplicate(true)
 		return Dictionary()
 	
-	const tag_data_cache = Dictionary()
 	
 	static func __get_tags() -> Dictionary:
-		if not tag_data_cache:
+		if not MV2_TAG_DATA_CACHE:
 			var mods : Dictionary = __get_mod_data()
 			for mod in __get_mod_list_keys():
 				if mods[mod]["manifest"]["has_manifest"]:
@@ -6448,13 +6417,13 @@ class _ManifestV2:
 					if id:
 						var tags : Dictionary = md.get("tags",Dictionary())
 						for tag in tags.keys():
-							if not tag in tag_data_cache:
-								tag_data_cache[tag] = Dictionary()
+							if not tag in MV2_TAG_DATA_CACHE:
+								MV2_TAG_DATA_CACHE[tag] = Dictionary()
 							if tags[tag] is Dictionary:
 								var td : Dictionary = tags[tag].duplicate(true)
 								if "value" in td and "type" in td and td.type is String:
-									tag_data_cache[tag][id] = td["value"]
-		return tag_data_cache.duplicate(true)
+									MV2_TAG_DATA_CACHE[tag][id] = td["value"]
+		return MV2_TAG_DATA_CACHE.duplicate(true)
 	
 	static func __get_mod_tags(mod_id : String) -> Dictionary:
 		var tag_dict : Dictionary = Dictionary()
@@ -6537,18 +6506,16 @@ class _ManifestV2:
 						else:
 							dict[id] = entry
 			return dict
-		
 	
-	const caches_mod_ids = PoolStringArray()
 	var needs_mod_id_cache : bool = true
 	static func __get_mod_ids() -> PoolStringArray:
-		if not caches_mod_ids:
+		if not MV2_MOD_ID_CACHE:
 			var mod_data : Dictionary = __get_mod_data()
 			for mod in __get_mod_list_keys():
 				var data : Dictionary = mod_data[mod]["manifest"]["manifest_data"]
 				if "mod_information" in data.keys():
-					caches_mod_ids.append(data["mod_information"]["id"])
-		return caches_mod_ids
+					MV2_MOD_ID_CACHE.append(data["mod_information"]["id"])
+		return MV2_MOD_ID_CACHE
 	
 	static func __check_complementary() -> Dictionary:
 		var tags : Dictionary = __get_manifest_entry("manifest_definitions","complementary_mod_ids")
@@ -6648,10 +6615,7 @@ class _ManifestV2:
 			return out
 		if not non_static["pointers"].ManifestV2.haveModsChanged:
 			return Dictionary()
-		return mod_changes_cache.duplicate(true)
-	
-	const mod_changes_cache = Dictionary()
-	
+		return MV2_MOD_CHANGE_CACHE.duplicate(true)
 	
 	static func __get_mod_versions() -> Dictionary:
 		var last : Dictionary = Dictionary()
@@ -6675,7 +6639,7 @@ class _ManifestV2:
 					 or 
 					(version["version_bugfix"] != last[id]["version"]["bugfix"])
 				)):
-					mod_changes_cache[id] = {
+					MV2_MOD_CHANGE_CACHE[id] = {
 						"name" : info["name"],
 						"version" : {
 							"major" : version["version_major"],
@@ -6784,34 +6748,28 @@ class _ManifestV2:
 		return keys
 	
 	static func __get_manifest_cache() -> Dictionary:
-		if not cached_manifests:
+		if not MV2_MANIFEST_CACHE:
 			__get_mod_files()
-		return cached_manifests
+		return MV2_MANIFEST_CACHE
 	
 	var need_modmain_file_cache : bool = true
-	const modmain_file_list = PoolStringArray()
+	
 	static func __get_modmain_files() -> PoolStringArray:
-		if not modmain_file_list:
+		if not MV2_MODMAIN_FILENAME_CACHE:
 			__get_mod_files()
-		return modmain_file_list
-	
-	const active_modlet_file_list = PoolStringArray()
-	const all_modlet_file_list = PoolStringArray()
-	const all_modlet_definitions = Dictionary()
-	
-	const cached_modlets = Dictionary()
+		return MV2_MODMAIN_FILENAME_CACHE
 	
 	static func __get_all_modlets(only_show_installed : bool = true,recache : bool = false) -> Dictionary:
 		var pointers : HevLibPointers = non_static["pointers"]
 		var ConfigDriver : HevLibPointers._ConfigDriver = pointers.ConfigDriver
-		if cached_modlets:
+		if MV2_MODLET_DATA_CACHE:
 			var modletCheck : Dictionary = ConfigDriver.__get_value("HevLib","modlets","seen_modlets",Dictionary())
 			for modlet in modletCheck.keys():
-				if modletCheck[modlet] != cached_modlets[modlet]:
+				if modletCheck[modlet] != MV2_MODLET_DATA_CACHE[modlet]:
 					recache = true
 					break
 		if recache:
-			if not all_modlet_file_list:
+			if not MV2_ALL_MODLET_LIST_CACHE:
 				var manifests : PoolStringArray = __get_manifest_files()
 				var manifest_checks : Array = Array()
 				for i in manifests:
@@ -6828,23 +6786,23 @@ class _ManifestV2:
 					if i.to_lower() in manifest_checks:
 						ov.append(i)
 				ov.sort_custom(pointers.ManifestV2,"sort_modlet_files")
-				all_modlet_file_list.clear()
-				all_modlet_file_list.append_array(PoolStringArray(ov))
-			cached_modlets.clear()
+				MV2_ALL_MODLET_LIST_CACHE.clear()
+				MV2_ALL_MODLET_LIST_CACHE.append_array(PoolStringArray(ov))
+			MV2_MODLET_DATA_CACHE.clear()
 			var allowed_modlets : Dictionary = ConfigDriver.__get_value("HevLib","modlets","seen_modlets",Dictionary())
-			active_modlet_file_list.clear()
-			for mod in all_modlet_file_list:
+			MV2_ACTIVE_MODLET_LIST_CACHE.clear()
+			for mod in MV2_ALL_MODLET_LIST_CACHE:
 				if not mod in allowed_modlets:
 					allowed_modlets[mod] = true
 				if allowed_modlets[mod]:
-					active_modlet_file_list.append(mod)
+					MV2_ACTIVE_MODLET_LIST_CACHE.append(mod)
 			ConfigDriver.__store_value("HevLib","modlets","seen_modlets",allowed_modlets)
-			cached_modlets.clear()
-			cached_modlets.merge(allowed_modlets)
-		var out : Dictionary = cached_modlets.duplicate(true)
+			MV2_MODLET_DATA_CACHE.clear()
+			MV2_MODLET_DATA_CACHE.merge(allowed_modlets)
+		var out : Dictionary = MV2_MODLET_DATA_CACHE.duplicate(true)
 		if only_show_installed:
-			for mod in cached_modlets:
-				if not mod in active_modlet_file_list:
+			for mod in MV2_MODLET_DATA_CACHE:
+				if not mod in MV2_ACTIVE_MODLET_LIST_CACHE:
 					out.erase(mod)
 		return out
 	
@@ -6859,11 +6817,10 @@ class _ManifestV2:
 	
 	static func __get_modlet_files() -> PoolStringArray:
 		__get_all_modlets()
-		return active_modlet_file_list
+		return MV2_ACTIVE_MODLET_LIST_CACHE
 	
-	const cached_mod_files = PoolStringArray()
 	static func __get_mod_files() -> PoolStringArray:
-		if not cached_mod_files:
+		if not MV2_MOD_FILENAME_CACHE:
 			var restrict_to_modmains : PoolStringArray = PoolStringArray()
 			var pointers : HevLibPointers = non_static["pointers"]
 			if pointers.is_editor:
@@ -6906,28 +6863,28 @@ class _ManifestV2:
 						if not can.can_instance():
 							var vdir : String = i.get_base_dir()
 							excludeDirs.append(vdir.to_lower())
-							pointers.l("Excluding mod directoy %s due to malformatted mod main" % vdir,log_header)
+							pointers.l("Excluding mod directoy %s due to malformatted mod main" % vdir, "pointers.ManifestV2")
 				if excludeDirs:
 					for file in arr1:
 						var vr : String = file.get_base_dir().to_lower()
 						if not vr in excludeDirs:
 							arr2.append(file)
-					cached_mod_files.append_array(arr2)
+					MV2_MOD_FILENAME_CACHE.append_array(arr2)
 				else:
-					cached_mod_files.append_array(arr1)
+					MV2_MOD_FILENAME_CACHE.append_array(arr1)
 			else:
-				cached_mod_files.append_array(arr1)
-			for r in cached_mod_files:
+				MV2_MOD_FILENAME_CACHE.append_array(arr1)
+			for r in MV2_MOD_FILENAME_CACHE:
 				var i : String = r.get_file().to_lower()
 				var ext : String = i.get_extension()
 				if ext == "manifest" and i.begins_with("mod"):
 					__parse_file_as_manifest(r)
-					cached_manifest_files.append(r)
+					MV2_MANIFEST_FILENAME_CACHE.append(r)
 				elif ext == "gd" and i.begins_with("modmain"):
-					modmain_file_list.append(r)
+					MV2_MODMAIN_FILENAME_CACHE.append(r)
 				elif ext in non_static["pointers"].SUPPORTED_IMAGE_EXTENSIONS and i.begins_with("icon"):
-					cached_icon_files.append(r)
-		return cached_mod_files
+					MV2_ICON_FILENAME_CACHE.append(r)
+		return MV2_MOD_FILENAME_CACHE
 	
 	static func siftFolderStructureForModFiles(restrictions : PoolStringArray, path : String = "res://") -> PoolStringArray:
 		var out : PoolStringArray = PoolStringArray()
@@ -6948,17 +6905,15 @@ class _ManifestV2:
 			dir.list_dir_end()
 		return out
 	
-	const cached_manifest_files = PoolStringArray()
 	static func __get_manifest_files() -> PoolStringArray:
-		if not cached_manifest_files:
+		if not MV2_MANIFEST_FILENAME_CACHE:
 			__get_mod_files()
-		return cached_manifest_files
+		return MV2_MANIFEST_FILENAME_CACHE
 	
-	const cached_icon_files = PoolStringArray()
 	static func __get_icon_files() -> PoolStringArray:
-		if not cached_icon_files:
+		if not MV2_ICON_FILENAME_CACHE:
 			__get_mod_files()
-		return cached_icon_files
+		return MV2_ICON_FILENAME_CACHE
 	
 	static func load_modlets() -> void:
 		var pointers : HevLibPointers = non_static["pointers"]
@@ -7063,7 +7018,7 @@ class _ManifestV2:
 				ovk.append(extra)
 			else:
 				ovr[extra].append(f)
-		var LO : Array = pointers.SafeMode.vanilla_load_order
+		var LO : Array = SM_VANILLA_LOAD_ORDER_CACHE
 		var order : Array = Array()
 		var no_order : Array = Array()
 		for i in ovk:
@@ -7084,10 +7039,10 @@ class _ManifestV2:
 			{"object":base,"method":"load_resource_as","args":[order,order_size,offset + no_order_size,"Ordered loading:"]},
 		])
 		var ts : String = Debug.timeString()
-		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
-		pointers.l(logs[1].join("\n[" + ("%s %s]: " % [ts,log_header])),log_header)
+		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts, "pointers.ManifestV2"])), "pointers.ManifestV2")
+		pointers.l(logs[1].join("\n[" + ("%s %s]: " % [ts, "pointers.ManifestV2"])), "pointers.ManifestV2")
 		pointers.Equipment.post_load_handling()
-		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size,no_order_size],"pointers.SafeMode")
+		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size, no_order_size],"pointers.SafeMode")
 	
 	static func load_resource_as(order : Array, size : int, offset : int, header_log : String):
 		var logs : PoolStringArray = PoolStringArray([header_log])
@@ -7146,15 +7101,14 @@ class _ManifestV2:
 		var ob : float = b[1]
 		return oa < ob if (oa != ob) else (a[2].to_ascii() < b[2].to_ascii())
 	
-	const disabledModletCache = Dictionary()
 	
 	static func __get_disabled_modlets() -> Dictionary:
-		if not disabledModletCache:
+		if not MV2_DISABLED_MODLET_CACHE:
 			var all_modlets : Dictionary = __get_all_modlets(false)
 			for modlet in all_modlets.keys():
 				if not all_modlets[modlet] and non_static["pointers"].FileAccess.__file_exists(modlet):
-					disabledModletCache[modlet] = __parse_file_as_manifest(modlet).get("mod_information",Dictionary()).get("id","%s_MISSING_ID" % modlet)
-		return disabledModletCache.duplicate(true)
+					MV2_DISABLED_MODLET_CACHE[modlet] = __parse_file_as_manifest(modlet).get("mod_information",Dictionary()).get("id","%s_MISSING_ID" % modlet)
+		return MV2_DISABLED_MODLET_CACHE.duplicate(true)
 	
 	static func __mod_exists(check_data) -> bool:
 		var has : bool = false
@@ -7232,13 +7186,11 @@ class _ManifestV2:
 		return has
 	
 	static func __match_mod_file_path_to_id(file_path : String) -> String:
-		if not mod_file_to_id_cache:
+		if not MV2_MOD_FILE_TO_ID_CACHE:
 			__get_mod_data()
-		return mod_file_to_id_cache.get(file_path.to_lower(),"")
+		return MV2_MOD_FILE_TO_ID_CACHE.get(file_path.to_lower(),"")
 
 class _Math:
-	const log_header = "pointers.Math"
-	
 	static func __rotate_point(point : Vector2, angle : float, degrees : bool = true) -> Vector2:
 		if degrees:angle = deg2rad(angle)
 		return Vector2((point.x * cos(-angle)) - (point.y * sin(-angle)), (point.y * cos(-angle)) + (point.x * sin(-angle)))
@@ -7312,7 +7264,7 @@ class _Math:
 	
 	static func __idivide(num : int,denom : int) -> int:
 		if denom == 0:
-			non_static["pointers"].l(DIV_ZERO_ERR,log_header)
+			non_static["pointers"].l(DIV_ZERO_ERR, "pointers.Math")
 			printerr(DIV_ZERO_ERR)
 			return 0
 		if __are_float_operands_integer_equivalent(num,denom):
@@ -7321,7 +7273,7 @@ class _Math:
 			return num
 		elif denom == -1:
 			if num == INT64_MIN:
-				non_static["pointers"].l(INT_OVERFLOW_ERR,log_header)
+				non_static["pointers"].l(INT_OVERFLOW_ERR, "pointers.Math")
 				printerr(INT_OVERFLOW_ERR)
 				return INT64_MAX
 			return -num
@@ -7933,8 +7885,6 @@ class _NetIO:
 	
 
 class _NodeAccess:
-	const log_header = "pointers.NodeAccess"
-	
 	static func __claim_child_ownership(node : Node):
 		for child in node.get_children():
 			setOwnership(child, node)
@@ -7974,11 +7924,11 @@ class _NodeAccess:
 	static func __exit(restart : bool = false, exit_message : String = "", exit_header : String = "", delay : float = 0.0,exit_url : String = "",use_os_error_message : bool = false):
 		var pointers : HevLibPointers = non_static["pointers"]
 		if restart:
-			pointers.l(("restarting with message: %s" % exit_message) if exit_message else "exiting with restart",(exit_header) if (exit_header) else log_header)
+			pointers.l(("restarting with message: %s" % exit_message) if exit_message else "exiting with restart",(exit_header) if (exit_header) else "pointers.NodeAccess")
 		else:
-			pointers.l(("exiting with message: %s" % exit_message) if exit_message else "exiting",(exit_header) if (exit_header) else log_header)
+			pointers.l(("exiting with message: %s" % exit_message) if exit_message else "exiting",(exit_header) if (exit_header) else "pointers.NodeAccess")
 		if delay > 0.0 and pointers.is_inside_tree():
-			pointers.get_tree().create_timer(delay).connect("timeout",pointers.NodeAccess,"__exit",[restart,exit_message,exit_header,0.0,exit_url,use_os_error_message])
+			pointers.get_tree().create_timer(delay).connect("timeout",pointers.NodeAccess,"__exit",[restart, exit_message, exit_header, 0.0, exit_url, use_os_error_message])
 			return
 		if use_os_error_message and exit_message:
 			OS.alert(exit_message,exit_header)
@@ -8073,27 +8023,25 @@ class _RingInfo:
 	static func get_chaos_at(pos : Vector2) -> float:
 		return __get_pixel_at(pos).r
 	
-	const pix_values = PoolIntArray()
-	
 	static func get_pixel_values(pos : Vector2) -> PoolRealArray:
-		if not pix_values:
+		if not RING_CALCULATED_PIXEL_VALUES:
 			var mineral_size : int = int(CurrentGame.traceMinerals.size() / 4.0) - 1
-			pix_values.resize(2 + mineral_size)
-			pix_values[0] = 1861.0
-			pix_values[1] = - 2531.0
+			RING_CALCULATED_PIXEL_VALUES.resize(2 + mineral_size)
+			RING_CALCULATED_PIXEL_VALUES[0] = 1861.0
+			RING_CALCULATED_PIXEL_VALUES[1] = - 2531.0
 			if mineral_size:
 				var random : bool = ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","randomize_minerals",false)
 				var nsi : int = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM.size()
 				for i in mineral_size:
 					if random:
-						pix_values[2 + i] = ((randi() % 2250) + 750) * sign(randf() - 0.5)
+						RING_CALCULATED_PIXEL_VALUES[2 + i] = ((randi() % 2250) + 750) * sign(randf() - 0.5)
 					else:
-						pix_values[2 + i] = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM[i%nsi]
-		var pxSize : int = pix_values.size()
+						RING_CALCULATED_PIXEL_VALUES[2 + i] = RING_ORE_DISTRIB_SEEDS_NOT_RANDOM[i%nsi]
+		var pxSize : int = RING_CALCULATED_PIXEL_VALUES.size()
 		var out : PoolRealArray = PoolRealArray()
 		out.resize(pxSize * 4)
 		for i in pxSize:
-			var pixel : Color = __get_vein_pixel_at(pos / pix_values[i])
+			var pixel : Color = __get_vein_pixel_at(pos / RING_CALCULATED_PIXEL_VALUES[i])
 			var offset : int = i * 4
 			out[offset] = pixel.r
 			out[offset + 1] = pixel.g
@@ -8106,12 +8054,10 @@ class _RingInfo:
 
 class _RPC:
 	func _init():
-		rpc_data["pointers"] = non_static["pointers"]
-		rpc_data["self"] = self
-		rpc_data["start_timer"] = OS.get_unix_time()
-		rpc_data["update_timer"] = Timer.new()
-	
-	const log_header = "pointers.RPC"
+		RPC_DATA_DICT["pointers"] = non_static["pointers"]
+		RPC_DATA_DICT["self"] = self
+		RPC_DATA_DICT["start_timer"] = OS.get_unix_time()
+		RPC_DATA_DICT["update_timer"] = Timer.new()
 	
 	# RPC CALLABLE FUNCTIONS
 	
@@ -8132,21 +8078,21 @@ class _RPC:
 						icon = "enceladus_prime"
 					_:
 						icon = "unknown"
-		if icon != rpc_data["current_icon"]:
-			rpc_data["pointers"].l("Changing large icon from %s to %s" % [rpc_data["current_icon"],icon],log_header)
+		if icon != RPC_DATA_DICT["current_icon"]:
+			RPC_DATA_DICT["pointers"].l("Changing large icon from %s to %s" % [RPC_DATA_DICT["current_icon"],icon], "pointers.RPC")
 			if not icon:
 				icon = "empty"
-			rpc_data["current_icon"] = icon
+			RPC_DATA_DICT["current_icon"] = icon
 	
 	static func set_icon_text(text : String):
-		if text != rpc_data["current_icon_text"]:
-			rpc_data["pointers"].l("Changing large icon text from %s to %s" % [rpc_data["current_icon_text"],text],log_header)
-			rpc_data["current_icon_text"] = text
+		if text != RPC_DATA_DICT["current_icon_text"]:
+			RPC_DATA_DICT["pointers"].l("Changing large icon text from %s to %s" % [RPC_DATA_DICT["current_icon_text"],text], "pointers.RPC")
+			RPC_DATA_DICT["current_icon_text"] = text
 	
 	static func set_small_icon_text(text : String):
-		if text != rpc_data["current_small_icon_text"]:
-			rpc_data["pointers"].l("Changing small icon text from %s to %s" % [rpc_data["current_small_icon_text"],text],log_header)
-			rpc_data["current_small_icon_text"] = text
+		if text != RPC_DATA_DICT["current_small_icon_text"]:
+			RPC_DATA_DICT["pointers"].l("Changing small icon text from %s to %s" % [RPC_DATA_DICT["current_small_icon_text"],text], "pointers.RPC")
+			RPC_DATA_DICT["current_small_icon_text"] = text
 	
 	static func set_small_icon(how : String,force_this_icon : bool = false):
 		var icon : String = "None"
@@ -8155,104 +8101,76 @@ class _RPC:
 		else:
 			if how:
 				icon = "icon"
-		if icon != rpc_data["current_small_icon"]:
-			rpc_data["pointers"].l("Changing small icon from %s to %s" % [rpc_data["current_small_icon"],icon],log_header)
-			rpc_data["current_small_icon"] = icon
+		if icon != RPC_DATA_DICT["current_small_icon"]:
+			RPC_DATA_DICT["pointers"].l("Changing small icon from %s to %s" % [RPC_DATA_DICT["current_small_icon"],icon], "pointers.RPC")
+			RPC_DATA_DICT["current_small_icon"] = icon
 	
 	static func set_start_timer(time : int = OS.get_unix_time()):
-		if time != rpc_data["start_timer"]:
-			rpc_data["pointers"].l("Changing start time from %d to %d" % [rpc_data["start_timer"],time],log_header)
-			rpc_data["start_timer"] = time
+		if time != RPC_DATA_DICT["start_timer"]:
+			RPC_DATA_DICT["pointers"].l("Changing start time from %d to %d" % [RPC_DATA_DICT["start_timer"],time], "pointers.RPC")
+			RPC_DATA_DICT["start_timer"] = time
 	
 	static func set_end_timer(time : int = 0):
-		if time != rpc_data["end_timer"]:
-			rpc_data["pointers"].l("Changing end time from %d to %d" % [rpc_data["end_timer"],time],log_header)
-			rpc_data["end_timer"] = time
+		if time != RPC_DATA_DICT["end_timer"]:
+			RPC_DATA_DICT["pointers"].l("Changing end time from %d to %d" % [RPC_DATA_DICT["end_timer"],time], "pointers.RPC")
+			RPC_DATA_DICT["end_timer"] = time
 	
 	static func set_state(text : String):
-		if text != rpc_data["current_state"]:
-			rpc_data["pointers"].l("Changing state from %s to %s" % [rpc_data["current_state"],text],log_header)
-			rpc_data["current_state"] = text
+		if text != RPC_DATA_DICT["current_state"]:
+			RPC_DATA_DICT["pointers"].l("Changing state from %s to %s" % [RPC_DATA_DICT["current_state"],text], "pointers.RPC")
+			RPC_DATA_DICT["current_state"] = text
 	
 	static func set_details(text : String):
-		if text != rpc_data["current_details"]:
-			rpc_data["pointers"].l("Changing details from %s to %s" % [rpc_data["current_details"],text],log_header)
-			rpc_data["current_details"] = text
+		if text != RPC_DATA_DICT["current_details"]:
+			RPC_DATA_DICT["pointers"].l("Changing details from %s to %s" % [RPC_DATA_DICT["current_details"],text], "pointers.RPC")
+			RPC_DATA_DICT["current_details"] = text
 	
 	# RPC INTERNALS
 	
 	signal update_activity()
 	signal rpc_timer_complete()
 	
-	const rpc_data = {
-		"current_icon" : "empty",
-		"current_icon_text" : "",
-		"current_small_icon" : "icon",
-		"current_small_icon_text" : "",
-		"start_timer" : 0,
-		"end_timer" : 0,
-		"current_state" : "",
-		"current_details" : "HEVLIB_DISCORDRPC_TITLE_SCREEN",
-		"secondary_state_index" : 0,
-		"secondary_states" : Array(),
-		"absolute_state" : "",
-		"loaded" : false,
-		"update_wait_time" : 4.5,
-		"reconnect_wait_time" : 3.0,
-		"err_update_wait_time" : 60.0,
-		"err_reconnect_wait_time" : 60.0,
-		"update_delay" : 4.5,
-		"reconnect_delay" : 3.0,
-		"update_timer" : null,
-		"discord" : null,
-		"activity" : null,
-		"currentStack" : 0,
-		"err_count" : 0,
-	}
-	
 	static func ready():
 		var discord_script : String = "res://HevLib Discord RPC/lib/discord.gd"
-		var pointers : HevLibPointers = rpc_data["pointers"]
+		var pointers : HevLibPointers = RPC_DATA_DICT["pointers"]
 		if File.new().file_exists(discord_script) and pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","discord_rpc_enabled",true):
 			var discord = load(discord_script).new()
-			rpc_data["activity"] = discord.Activity.new()
-			rpc_data["loaded"] = true
-			rpc_data["discord"] = discord
-			pointers.add_child(rpc_data["discord"])
-			var base : _RPC = rpc_data["self"]
+			RPC_DATA_DICT["activity"] = discord.Activity.new()
+			RPC_DATA_DICT["loaded"] = true
+			RPC_DATA_DICT["discord"] = discord
+			pointers.add_child(RPC_DATA_DICT["discord"])
+			var base : _RPC = RPC_DATA_DICT["self"]
 			base.connect("update_activity",base,"update_activity")
-			var update_timer : Timer = rpc_data["update_timer"]
-			update_timer.wait_time = rpc_data["reconnect_delay"]
+			var update_timer : Timer = RPC_DATA_DICT["update_timer"]
+			update_timer.wait_time = RPC_DATA_DICT["reconnect_delay"]
 			update_timer.one_shot = true
 			update_timer.name = "UPDATE_TIMER"
 			update_timer.connect("timeout",base,"update_timer_finished")
 			pointers.add_child(update_timer)
 			update_timer_finished()
 	
-	const stack = PoolStringArray(["","","",""])
-	
 	static func loader_changed(area : String,level : int = 0,how_specific : String = ""):
-		if not rpc_data["loaded"]:
+		if not RPC_DATA_DICT["loaded"]:
 			return
-		var currentStack : int = rpc_data["currentStack"]
-		if area != stack[0]:
-			rpc_data["start_timer"] = OS.get_unix_time()
-			stack[0] = area
-			rpc_data["secondary_states"] = rpc_data["pointers"].Equipment.rpc_second_state_store[area]
-			rpc_data["secondary_state_index"] = 0
+		var currentStack : int = RPC_DATA_DICT["currentStack"]
+		if area != RPC_STACK[0]:
+			RPC_DATA_DICT["start_timer"] = OS.get_unix_time()
+			RPC_STACK[0] = area
+			RPC_DATA_DICT["secondary_states"] = RPC_DATA_DICT["pointers"].Equipment.rpc_second_state_store[area]
+			RPC_DATA_DICT["secondary_state_index"] = 0
 		currentStack = level
 		if how_specific:
-			stack[currentStack] = how_specific
+			RPC_STACK[currentStack] = how_specific
 		var current_icon : String = ""
 		var current_details : String = ""
 		var current_state : String = ""
-		match stack[0]:
+		match RPC_STACK[0]:
 			"enceladus_prime":
 				current_icon = "enceladus_prime"
 				current_details = "HEVLIB_DISCORDRPC_AT_ENCELADUS"
 				current_state = "HEVLIB_DISCORDRPC_AT_ENCELADUS"
 				var sn : String = CurrentGame.getPlayerShip().getShipName()
-				match stack[currentStack]:
+				match RPC_STACK[currentStack]:
 					"simulator":
 						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_MVFS") % sn
 					"dive_summary":
@@ -8322,30 +8240,30 @@ class _RPC:
 				if thisShip in RPC_VALID_SHIPS:
 					shipIcon = RPC_VALID_SHIP_LOOKUP[thisShip]
 				current_icon = shipIcon
-		rpc_data["current_details"] = current_details
-		rpc_data["current_icon"] = current_icon
-		rpc_data["current_state"] = current_state
-		rpc_data["currentStack"] = currentStack
+		RPC_DATA_DICT["current_details"] = current_details
+		RPC_DATA_DICT["current_icon"] = current_icon
+		RPC_DATA_DICT["current_state"] = current_state
+		RPC_DATA_DICT["currentStack"] = currentStack
 	
 	static func update_timer_finished():
-		rpc_data["self"].emit_signal("rpc_timer_complete")
+		RPC_DATA_DICT["self"].emit_signal("rpc_timer_complete")
 		update_rpc()
-		rpc_data["update_timer"].start(rpc_data["update_delay"]/Engine.get_time_scale())
+		RPC_DATA_DICT["update_timer"].start(RPC_DATA_DICT["update_delay"]/Engine.get_time_scale())
 	
 	static func update_rpc():
-		if rpc_data["loaded"]:# and changed:
+		if RPC_DATA_DICT["loaded"]:# and changed:
 			calculate_current_state()
-			rpc_data["self"].emit_signal("update_activity")
+			RPC_DATA_DICT["self"].emit_signal("update_activity")
 	
 	static func get_state_data(state : Dictionary) -> String:
 		var playership : RigidBody2D = CurrentGame.getPlayerShip()
 		if not Tool.claim(playership):
-			return rpc_data["current_state"]
+			return RPC_DATA_DICT["current_state"]
 		Tool.release(playership)
 		var out : String = TranslationServer.translate(state.get("text","RPC text missing :("))
 		var toFormat : Dictionary = Dictionary()
 		var sensors : Array = state.get("sensors",Array())
-		if sensors and stack[0] == "ring":
+		if sensors and RPC_STACK[0] == "ring":
 			for sensor in sensors:
 				if sensor is String:
 					toFormat["sensor:" + sensor] = playership.sensorGet(sensor)
@@ -8376,81 +8294,71 @@ class _RPC:
 		return out
 	
 	static func calculate_current_state():
-		var secondary_states : Array = rpc_data["secondary_states"]
-		var secondary_state_index : int = rpc_data["secondary_state_index"]
+		var secondary_states : Array = RPC_DATA_DICT["secondary_states"]
+		var secondary_state_index : int = RPC_DATA_DICT["secondary_state_index"]
 		if secondary_states:
 			secondary_state_index += 1
 			if secondary_state_index > secondary_states.size():
 				secondary_state_index = 0
-			if secondary_state_index == 0 and rpc_data["current_state"] == rpc_data["current_details"]:
+			if secondary_state_index == 0 and RPC_DATA_DICT["current_state"] == RPC_DATA_DICT["current_details"]:
 				secondary_state_index = 1
 			if secondary_state_index > 0:
-				rpc_data["absolute_state"] = get_state_data(secondary_states[secondary_state_index - 1])
+				RPC_DATA_DICT["absolute_state"] = get_state_data(secondary_states[secondary_state_index - 1])
 			else:
-				rpc_data["absolute_state"] = rpc_data["current_state"]
+				RPC_DATA_DICT["absolute_state"] = RPC_DATA_DICT["current_state"]
 		else:
 			secondary_state_index = 0
-			rpc_data["absolute_state"] = rpc_data["current_state"]
-		rpc_data["secondary_states"] = secondary_states
-		rpc_data["secondary_state_index"] = secondary_state_index
+			RPC_DATA_DICT["absolute_state"] = RPC_DATA_DICT["current_state"]
+		RPC_DATA_DICT["secondary_states"] = secondary_states
+		RPC_DATA_DICT["secondary_state_index"] = secondary_state_index
 	
 	static func update_activity() -> void:
-		var st : String = rpc_data["absolute_state"]
-		var dt : String = rpc_data["current_details"]
+		var st : String = RPC_DATA_DICT["absolute_state"]
+		var dt : String = RPC_DATA_DICT["current_details"]
 		if st == dt:
 			st = ""
-		var activity = rpc_data["activity"]
-		var discord = rpc_data["discord"]
+		var activity = RPC_DATA_DICT["activity"]
+		var discord = RPC_DATA_DICT["discord"]
 		activity.set_type(discord.ActivityType.Playing)
 		activity.set_state(TranslationServer.translate(st))
 		activity.set_details(TranslationServer.translate(dt))
 		
 		var assets = activity.get_assets()
-		assets.set_large_image(rpc_data["current_icon"])
-		assets.set_large_text(rpc_data["current_icon_text"])
-		assets.set_small_image(rpc_data["current_small_icon"])
-		assets.set_small_text(rpc_data["current_small_icon_text"])
+		assets.set_large_image(RPC_DATA_DICT["current_icon"])
+		assets.set_large_text(RPC_DATA_DICT["current_icon_text"])
+		assets.set_small_image(RPC_DATA_DICT["current_small_icon"])
+		assets.set_small_text(RPC_DATA_DICT["current_small_icon_text"])
 		var timestamps = activity.get_timestamps()
-		var start_timer : int = rpc_data["start_timer"]
-		var end_timer : int = rpc_data["end_timer"]
+		var start_timer : int = RPC_DATA_DICT["start_timer"]
+		var end_timer : int = RPC_DATA_DICT["end_timer"]
 		if start_timer > 0:
 			timestamps.set_start(start_timer)
 		if end_timer > 0:
 			timestamps.set_end(end_timer)
-		var err_count : int = rpc_data["err_count"]
+		var err_count : int = RPC_DATA_DICT["err_count"]
 		var result = yield(discord.activity_manager.update_activity(activity), "result").result
 		if result != discord.Result.Ok:
 			err_count += 1
 			if err_count > 3:
-				rpc_data["update_delay"] = rpc_data["err_update_wait_time"]
-				rpc_data["reconnect_delay"] = rpc_data["err_reconnect_wait_time"]
-			rpc_data["pointers"].l("ERROR: RPC returned error code %d" % result,log_header)
+				RPC_DATA_DICT["update_delay"] = RPC_DATA_DICT["err_update_wait_time"]
+				RPC_DATA_DICT["reconnect_delay"] = RPC_DATA_DICT["err_reconnect_wait_time"]
+			RPC_DATA_DICT["pointers"].l("ERROR: RPC returned error code %d" % result, "pointers.RPC")
 		else:
 			if err_count:
-				rpc_data["update_delay"] = rpc_data["update_wait_time"]
-				rpc_data["reconnect_delay"] = rpc_data["reconnect_wait_time"]
+				RPC_DATA_DICT["update_delay"] = RPC_DATA_DICT["update_wait_time"]
+				RPC_DATA_DICT["reconnect_delay"] = RPC_DATA_DICT["reconnect_wait_time"]
 			err_count = 0
 
 class _SafeMode:
-	const PCKNAMES = PoolStringArray()
 	var safeCheck : bool = false
 	var safeCheckTriggered : bool = false
-	const offendingFiles = Dictionary()
 	var offendingFileCount : int = 0
-	const dependancy_dictionary = Dictionary()
-	const dependancy_dict_keys = Array()
-	const dependancy_lookup = Dictionary()
-	const dependancy_lookup_keys = Array()
-	const vanilla_load_order = Array()
-	
-	const order_tree = Dictionary()
 	
 	var regex : RegEx = RegEx.new()
 	var pointers : HevLibPointers = non_static["pointers"]
 	func _init():
 		regex.compile(Marshalls.base64_to_variant(PoolByteArray([120,156,117,145,203,110,131,64,12,69,63,169,204,32,26,88,116,81,72,129,48,98,132,64,154,152,89,98,160,8,134,130,68,82,30,95,95,160,85,165,22,197,11,123,113,239,241,67,182,95,215,176,53,123,205,93,68,181,158,157,77,243,146,132,63,149,103,160,166,59,192,48,149,73,211,69,203,88,93,200,173,0,207,200,139,37,176,88,242,254,20,57,111,245,149,24,152,41,114,10,117,237,63,167,29,57,113,224,248,199,129,211,191,185,190,40,157,213,123,38,25,248,97,7,73,179,249,158,193,49,74,108,69,37,125,133,204,29,251,210,29,239,160,219,93,1,188,79,117,94,162,31,124,166,84,44,72,198,78,122,98,200,61,23,25,76,139,188,78,237,206,122,149,129,84,213,72,172,17,91,171,150,192,23,112,170,102,213,181,84,252,246,155,51,202,21,234,28,153,23,171,204,143,43,112,148,137,84,12,82,61,214,183,254,210,15,170,124,157,253,199,79,227,57,133,124,223,119,191,95,220,16,231,240,196,4,49,3,167,217,190,240,242,5,240,143,132,212]).decompress(396,1).get_string_from_utf8()))
 	
-	const log_header = "pointers.SafeMode"
 	var file : File = File.new()
 	func ready():
 		var data = null
@@ -8465,51 +8373,51 @@ class _SafeMode:
 			file.close()
 		
 		if not data is Array:
-			pointers.l("Game has updated or cache is missing, rebuilding file info cache.",log_header)
+			pointers.l("Game has updated or cache is missing, rebuilding file info cache.", "pointers.SafeMode")
 			pointers.FolderAccess.__recursive_delete(SAFEMODE_PATH)
 			Directory.new().make_dir(SAFEMODE_PATH)
 			var timerStart : int = Time.get_ticks_usec()
-			PCKNAMES.append_array(pointers.FolderAccess.__get_vanilla_script_and_scenes())
-			for f in PCKNAMES:
+			SM_PCK_NAMES.append_array(pointers.FolderAccess.__get_vanilla_script_and_scenes())
+			for f in SM_PCK_NAMES:
 				get_dependancies_for_vanilla_file(f)
-			order_tree.merge(flatten_tree(get_dependancy_tree()))
-			vanilla_load_order.append_array(dependancy_dict_keys)
-			var vsize : int = vanilla_load_order.size()
+			SM_ORDER_TREE.merge(flatten_tree(get_dependancy_tree()))
+			SM_VANILLA_LOAD_ORDER_CACHE.append_array(SM_DEPENDANCY_DICT_CACHE_KEYS)
+			var vsize : int = SM_VANILLA_LOAD_ORDER_CACHE.size()
 			var idx : int = 0
 			while idx < vsize:
 				if idx > 0:
-					var item : String = vanilla_load_order[idx]
+					var item : String = SM_VANILLA_LOAD_ORDER_CACHE[idx]
 					for i in idx:
-						if item in order_tree[vanilla_load_order[i]]:
-							vanilla_load_order.remove(idx)
-							vanilla_load_order.insert(i,item)
+						if item in SM_ORDER_TREE[SM_VANILLA_LOAD_ORDER_CACHE[i]]:
+							SM_VANILLA_LOAD_ORDER_CACHE.remove(idx)
+							SM_VANILLA_LOAD_ORDER_CACHE.insert(i,item)
 							idx = i
 							break
 				idx += 1
 			var data_to_store : PoolByteArray = pointers.Zip.__write_hlz([
-				JSON.print(PCKNAMES),
-				JSON.print(vanilla_load_order),
-				JSON.print(dependancy_lookup),
-				JSON.print(dependancy_dictionary)
+				JSON.print(SM_PCK_NAMES),
+				JSON.print(SM_VANILLA_LOAD_ORDER_CACHE),
+				JSON.print(SM_DEPENDANCY_LOOKUP_CACHE),
+				JSON.print(SM_DEPENDANCY_DICT_CACHE)
 			],salt)
 			file.open(SAFEMODE_DATA_PATH,File.WRITE)
 			file.store_buffer(data_to_store)
 			file.close()
 			var timerEnd : int = Time.get_ticks_usec()-timerStart
-			pointers.l("Cache rebuilt in %d.%03d ms" % [int(floor(timerEnd / 1000.0)),timerEnd % 1000],log_header)
+			pointers.l("Cache rebuilt in %d.%03d ms" % [int(floor(timerEnd / 1000.0)),timerEnd % 1000], "pointers.SafeMode")
 		else:
-			PCKNAMES.append_array(JSON.parse(data[0]).result)
-			vanilla_load_order.append_array(JSON.parse(data[1]).result)
-			dependancy_lookup.merge(JSON.parse(data[2]).result)
-			dependancy_dictionary.merge(JSON.parse(data[3]).result)
-			dependancy_lookup_keys.append_array(dependancy_lookup.keys())
-			dependancy_dict_keys.append_array(dependancy_dictionary.keys())
+			SM_PCK_NAMES.append_array(JSON.parse(data[0]).result)
+			SM_VANILLA_LOAD_ORDER_CACHE.append_array(JSON.parse(data[1]).result)
+			SM_DEPENDANCY_LOOKUP_CACHE.merge(JSON.parse(data[2]).result)
+			SM_DEPENDANCY_DICT_CACHE.merge(JSON.parse(data[3]).result)
+			SM_DEPENDANCY_LOOKUP_CACHE_KEYS.append_array(SM_DEPENDANCY_LOOKUP_CACHE.keys())
+			SM_DEPENDANCY_DICT_CACHE_KEYS.append_array(SM_DEPENDANCY_DICT_CACHE.keys())
 		
 		if not pointers.is_editor:
-			var safeCheck : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","safe_mod_loading",true)
-			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_ENABLED" if safeCheck else "HEVLIB_SAFEMODE_SM_DISABLED"),log_header)
+			var safeCheck : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","safe_mod_loading", true)
+			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_ENABLED" if safeCheck else "HEVLIB_SAFEMODE_SM_DISABLED"), "pointers.SafeMode")
 			safeCheck = safeCheck
-		else:pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_DISABLED_EDITOR"),log_header)
+		else:pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_DISABLED_EDITOR"), "pointers.SafeMode")
 	
 	var sc_mutex : Mutex = Mutex.new()
 	
@@ -8517,16 +8425,16 @@ class _SafeMode:
 		if safeCheck:
 			sc_mutex.lock()
 			var zf : String = zip_path.get_file()
-			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_CHECKINGFILE") % [zf,file_path],log_header)
-			if file_path in PCKNAMES:
-				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_1") % [file_path,zf],log_header)
-				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_2"),log_header)
-				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_3"),log_header)
-				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_4"),log_header)
-				if zf in offendingFiles:
-					offendingFiles[zf].append(file_path)
+			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_CHECKINGFILE") % [zf,file_path], "pointers.SafeMode")
+			if file_path in SM_PCK_NAMES:
+				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_1") % [file_path, zf], "pointers.SafeMode")
+				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_2"), "pointers.SafeMode")
+				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_3"), "pointers.SafeMode")
+				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_OVERWRITE_VANILLA_ERR_4"), "pointers.SafeMode")
+				if zf in SM_OFFENDING_FILE_PATHS:
+					SM_OFFENDING_FILE_PATHS[zf].append(file_path)
 				else:
-					offendingFiles[zf] = PoolStringArray([file_path])
+					SM_OFFENDING_FILE_PATHS[zf] = PoolStringArray([file_path])
 				offendingFileCount += 1
 				if crash:
 					safeCheckTriggered = true
@@ -8536,31 +8444,32 @@ class _SafeMode:
 				var st : String = file.get_as_text(true)
 				file.close()
 				if regex.search(st):
-					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_AI_LIKELY") % [file_path,zf],log_header)
-					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_2"),log_header)
-					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_3"),log_header)
-					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_4"),log_header)
-					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_5"),log_header)
-					if zf in offendingFiles:
-						offendingFiles[zf].append(file_path)
+					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_AI_LIKELY") % [file_path, zf], "pointers.SafeMode")
+					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_2"), "pointers.SafeMode")
+					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_3"), "pointers.SafeMode")
+					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_4"), "pointers.SafeMode")
+					pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_SUPERING_ERR_5"), "pointers.SafeMode")
+					if zf in SM_OFFENDING_FILE_PATHS:
+						SM_OFFENDING_FILE_PATHS[zf].append(file_path)
 					else:
-						offendingFiles[zf] = PoolStringArray([file_path])
+						SM_OFFENDING_FILE_PATHS[zf] = PoolStringArray([file_path])
 					offendingFileCount += 1
 					if crash:
 						safeCheckTriggered = true
 			sc_mutex.unlock()
 	
 	func handle_exit_for_file_checks():
-		pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TOTALLING") % [offendingFileCount,offendingFiles.size()],log_header)
-		if offendingFiles:
-			for zip_path in offendingFiles:
-				var zip_files : PoolStringArray = offendingFiles[zip_path]
-				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TOTALLING_FOR_MOD") % [zip_files.size(),zip_path],log_header)
-				for i in zip_files:pointers.l(" -> [%s]" % i,log_header)
-			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_ERR_1"),log_header)
-			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_ERR_2"),log_header)
+		pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TOTALLING") % [offendingFileCount, SM_OFFENDING_FILE_PATHS.size()], "pointers.SafeMode")
+		if SM_OFFENDING_FILE_PATHS:
+			for zip_path in SM_OFFENDING_FILE_PATHS:
+				var zip_files : PoolStringArray = SM_OFFENDING_FILE_PATHS[zip_path]
+				pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TOTALLING_FOR_MOD") % [zip_files.size(), zip_path], "pointers.SafeMode")
+				for i in zip_files:
+					pointers.l(" -> [%s]" % i, "pointers.SafeMode")
+			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_ERR_1"), "pointers.SafeMode")
+			pointers.l(TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_ERR_2"), "pointers.SafeMode")
 			if safeCheck and safeCheckTriggered:
-				pointers.NodeAccess.__exit(false,TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_POPUP_MSG") % [offendingFiles.size(),offendingFileCount],log_header,0.0,"",true)
+				pointers.NodeAccess.__exit(false, TranslationServer.translate("HEVLIB_SAFEMODE_SM_TRIPPED_POPUP_MSG") % [SM_OFFENDING_FILE_PATHS.size(), offendingFileCount], "pointers.SafeMode", 0.0, "", true)
 	
 	static func flatten_tree(tree : Dictionary) -> Dictionary:
 		var out : Dictionary = Dictionary()
@@ -8575,34 +8484,32 @@ class _SafeMode:
 			out = get_all_branches(dict[i],out)
 		return out
 	
-	const processed_deps = PoolStringArray()
-	
 	static func get_dependancy_tree() -> Dictionary:
 		var out : Dictionary = Dictionary()
-		for i in dependancy_dict_keys:
+		for i in SM_DEPENDANCY_DICT_CACHE_KEYS:
 			out[i] = Dictionary()
 		for i in out.keys():
-			if i in dependancy_dict_keys:
-				for r in dependancy_dictionary[i]:
-					if not r in processed_deps and r in out:
+			if i in SM_DEPENDANCY_DICT_CACHE_KEYS:
+				for r in SM_DEPENDANCY_DICT_CACHE[i]:
+					if not r in SM_PROCESSED_DEPENDANCY_CACHE and r in out:
 						out[i][r] = out[r]
-						processed_deps.append(r)
-				processed_deps.append(i)
+						SM_PROCESSED_DEPENDANCY_CACHE.append(r)
+				SM_PROCESSED_DEPENDANCY_CACHE.append(i)
 		return out
 	
 	static func get_dependancies_for_vanilla_file(file_path : String):
-		if (not file_path in PCKNAMES) or (file_path in dependancy_dict_keys):
+		if (not file_path in SM_PCK_NAMES) or (file_path in SM_DEPENDANCY_DICT_CACHE_KEYS):
 			return
 		var fext : String = file_path.get_extension().to_lower()
 		var dependencies : PoolStringArray = non_static["pointers"].FileAccess.__get_dependancies_for_file(file_path,(fext == "gd" or fext == "gdc"))
 		if dependencies:
-			dependancy_dict_keys.append(file_path)
-			dependancy_dictionary[file_path] = dependencies
+			SM_DEPENDANCY_DICT_CACHE_KEYS.append(file_path)
+			SM_DEPENDANCY_DICT_CACHE[file_path] = dependencies
 			for dp in dependencies:
-				if not dp in dependancy_lookup:
-					dependancy_lookup[dp] = Array()
-					dependancy_lookup_keys.append(dp)
-				dependancy_lookup[dp].append(file_path)
+				if not dp in SM_DEPENDANCY_LOOKUP_CACHE:
+					SM_DEPENDANCY_LOOKUP_CACHE[dp] = Array()
+					SM_DEPENDANCY_LOOKUP_CACHE_KEYS.append(dp)
+				SM_DEPENDANCY_LOOKUP_CACHE[dp].append(file_path)
 			for m in dependencies:
 				if (m.get_extension().to_lower() in SAFEMODE_BINARY_CHECK):
 					get_dependancies_for_vanilla_file(m)
@@ -8611,8 +8518,8 @@ class _SafeMode:
 		return LDA(dependancy,PoolStringArray())
 	
 	static func LDA(dependancy : String,order : PoolStringArray) -> PoolStringArray:
-		if dependancy in dependancy_lookup_keys:
-			for d in dependancy_lookup[dependancy]:
+		if dependancy in SM_DEPENDANCY_LOOKUP_CACHE_KEYS:
+			for d in SM_DEPENDANCY_LOOKUP_CACHE[dependancy]:
 				if not d in order:
 					order.append(d)
 					LDA(d,order)
@@ -8628,8 +8535,6 @@ class _SafeMode:
 		return out
 
 class _Scripting:
-	const log_header = "pointers.Scripting"
-	
 	static func log_essential_info_for_bugreports():
 		var p : HevLibPointers = non_static["pointers"]
 		var out : String = "Booting from %s on %s[%s] as %s"%[OS.get_model_name(),OS.get_name(),OS.get_process_id(),OS.get_unique_id()]
@@ -8649,8 +8554,8 @@ class _Scripting:
 		if Engine.has_singleton("Steam"):
 			out += "\nSteam initialized with [%s]"%Engine.get_singleton("Steam").current_steam_id
 		out += "\nCMD args: [%s]" % OS.get_cmdline_args().join(" \\ ");non_static[""]._()
-		out += "\nZip reference store: %s" % var2str(p.ManifestV2.zip_ref_store)
-		p.l("Device Information: [\n%s\n]" % out,log_header)
+		out += "\nZip reference store: %s" % var2str(MV2_MOD_ZIP_CACHE)
+		p.l("Device Information: [\n%s\n]" % out, "pointers.Scripting")
 	
 	
 	
@@ -8664,7 +8569,7 @@ class _Scripting:
 			for mineral in mineral_dict.keys():
 				var md : Dictionary = mineral_dict[mineral]
 				if md.get("name",""):
-					mineral_data.append({"object" : base,"method" : "process_mineral_dict","args" : [md,pointers]})
+					mineral_data.append({"object" : base,"method" : "process_mineral_dict","args" : [md, pointers]})
 		
 		# Initialize info for mineral names, colours, and value
 		var trace_text : String = ""
@@ -8672,7 +8577,7 @@ class _Scripting:
 		var color_text : String = ""
 		var content : String = "extends \"res://AsteroidSpawner.gd\"\nfunc _init():\n\tpass"
 		
-		for mineral in pointers.Threading.__request_multiple_threads(mineral_data,true,true):
+		for mineral in pointers.Threading.__request_multiple_threads(mineral_data, true, true):
 			color_text += mineral[0]
 			var pt : String = mineral[1]
 			if pt:
@@ -8748,7 +8653,7 @@ func hasDlc(dlc) -> bool:
 						mineral["ore_6"],mineral["ore_7"]]
 				]
 				out[3] = MINERALDRIVER_TRACE_STRUCTURE % [mname,mname]
-				pointers.l("adding mineral %s using handler [scene]" % mname,log_header)
+				pointers.l("adding mineral %s using handler [scene]" % mname, "pointers.Scripting")
 			elif handle == "recolor":
 				var base : String = "fe"
 				match mineral.get("base","fe").to_lower():
@@ -8799,9 +8704,9 @@ func hasDlc(dlc) -> bool:
 					mh += "load(\"%s\"),\n" % fn
 				out[2] = MINERALDRIVER_CONTENT_STRUCTURE % [mname,mname,mh + "]"]
 				out[3] = MINERALDRIVER_TRACE_STRUCTURE % [mname,mname]
-				pointers.l("adding mineral %s using handler [recolor]" % mname,log_header)
-			else:pointers.l("mineral %s registered with price and colour but not adding to ring" % mineral,log_header)
-		else:pointers.l("adding only color references for mineral %s, value set to zero or below" % mineral,log_header)
+				pointers.l("adding mineral %s using handler [recolor]" % mname, "pointers.Scripting")
+			else:pointers.l("mineral %s registered with price and colour but not adding to ring" % mineral, "pointers.Scripting")
+		else:pointers.l("adding only color references for mineral %s, value set to zero or below" % mineral, "pointers.Scripting")
 		return out
 
 class _Threading:
@@ -8823,8 +8728,6 @@ class _Threading:
 	
 	var thread_refs : Array = Array()
 	var mutex : Mutex = Mutex.new()
-	
-	const log_header = "pointers.Threading"
 	
 	func _init():
 		if not require_single_threading:
@@ -8848,7 +8751,7 @@ class _Threading:
 			return Array()
 		if use_single_thread:
 			if log_info:
-				pointers.l(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(),log_header)
+				pointers.l(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(), "pointers.Threading")
 				print(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec())
 			var out : Array = Array()
 			for next_op in operations:
@@ -8873,7 +8776,7 @@ class _Threading:
 			return out
 		var request_id : int = (operations.hash() + Time.get_ticks_usec()) & 0x7FFFFFFF
 		if log_info:
-			pointers.l(THREADING_MULTIREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id],log_header)
+			pointers.l(THREADING_MULTIREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id], "pointers.Threading")
 			print(THREADING_MULTIREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id])
 		var semaphore : Semaphore = Semaphore.new()
 		var added_op : int = 0
@@ -8917,7 +8820,7 @@ class _Threading:
 	func __request_single_thread(operation : Dictionary,log_info : bool = false,expect_value : bool = false) -> Array:
 		if use_single_thread:
 			if log_info:
-				pointers.l(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(),log_header)
+				pointers.l(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(), "pointers.Threading")
 				print(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec())
 			var current_object : Object = operation.get("object",null)
 			var args : Array = operation.get("args",Array())
@@ -8933,7 +8836,7 @@ class _Threading:
 			return [null]
 		var request_id : int = (operation.hash() + Time.get_ticks_usec()) & 0x7FFFFFFF
 		if log_info:
-			pointers.l(THREADING_SINGLEREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id],log_header)
+			pointers.l(THREADING_SINGLEREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id], "pointers.Threading")
 			print(THREADING_SINGLEREQUEST_REQUEST_LOG % [OS.get_ticks_msec(),request_id])
 		var semaphore : Semaphore = Semaphore.new()
 		var added_op : int = 0
@@ -8971,7 +8874,7 @@ class _Threading:
 			return ERR_UNCONFIGURED
 		if use_single_thread:
 			if log_info:
-				pointers.l(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(),log_header)
+				pointers.l(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec(), "pointers.Threading")
 				print(THREADING_MULTIREQUEST_SINGLETHREAD_LOG % OS.get_ticks_msec())
 			var out : int = OK
 			for next_op in operations:
@@ -8988,7 +8891,7 @@ class _Threading:
 			return ERR_UNCONFIGURED
 		var request_id : int = (operations.hash() + Time.get_ticks_usec()) & 0x7FFFFFFF
 		if log_info:
-			pointers.l(THREADING_MULTIREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id],log_header)
+			pointers.l(THREADING_MULTIREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id], "pointers.Threading")
 			print(THREADING_MULTIREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id])
 		var semaphore : Semaphore = Semaphore.new()
 		var added_op : int = 0
@@ -9020,7 +8923,7 @@ class _Threading:
 	func __run_single_async_operation(operation : Dictionary,log_info : bool = false) -> int:
 		if use_single_thread:
 			if log_info:
-				pointers.l(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG,log_header)
+				pointers.l(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG, "pointers.Threading")
 				print(THREADING_SINGLEREQUEST_SINGLETHREAD_LOG)
 			var current_object : Object = operation.get("object",null)
 			var args : Array = operation.get("args",Array())
@@ -9032,7 +8935,7 @@ class _Threading:
 			return ERR_UNCONFIGURED
 		var request_id : int = (operation.hash() + Time.get_ticks_usec()) & 0x7FFFFFFF
 		if log_info:
-			pointers.l(THREADING_SINGLEREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id],log_header)
+			pointers.l(THREADING_SINGLEREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id], "pointers.Threading")
 			print(THREADING_SINGLEREQUEST_ASYNC_REQUEST_LOG % [OS.get_ticks_msec(),request_id])
 		var semaphore : Semaphore = Semaphore.new()
 		var added_op : int = 0
@@ -9190,19 +9093,17 @@ class _TimeAccess:
 		return {"time" : dos_time, "date" : dos_date}
 
 class _Translations:
-	const log_header = "pointers.Translations"
-	
 	static func __updateTL(path : String, delim : String = "|", fullLogging : bool = true):
 		var pointers : HevLibPointers = non_static["pointers"]
 		var file : File = File.new()
 		var fileName : String = path.get_file()
-		pointers.l("Adding translations from [%s] in [%s]" % [fileName, path.get_slice(fileName,0)],log_header)
+		pointers.l("Adding translations from [%s] in [%s]" % [fileName, path.get_slice(fileName,0)], "pointers.Translations")
 		file.open(path, File.READ)
 		var translations : Array = Array()
 		var translationCount : int = 0
 		var csvLine : PoolStringArray = file.get_line().split(delim)
 		if fullLogging:
-			pointers.l("Adding translations as: %s" % csvLine,log_header)
+			pointers.l("Adding translations as: %s" % csvLine, "pointers.Translations")
 		for i in (csvLine.size() - 1):
 			var translationObject : Translation = Translation.new()
 			translationObject.locale = csvLine[i + 1]
@@ -9226,17 +9127,17 @@ class _Translations:
 				for i in (size - 1):
 					translations[i].add_message(translationID, csvLine[i].c_unescape())
 				if fullLogging:
-					pointers.l("Added translation: %s" % csvLine,log_header)
+					pointers.l("Added translation: %s" % csvLine, "pointers.Translations")
 				translationCount += 1
 		file.close()
 		for translationObject in translations:
 			TranslationServer.add_translation(translationObject)
 		_savedTranslations.append_array(translations)
-		pointers.l("%s Translations Updated from @ [%s]" % [translationCount, fileName],log_header)
+		pointers.l("%s Translations Updated from @ [%s]" % [translationCount, fileName], "pointers.Translations")
 	
 	static func __updateTL_from_dictionary(dictionary : Dictionary, fullLogging : bool = true):
 		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("Adding translations from dictionary: %d" % dictionary.hash(),log_header)
+		pointers.l("Adding translations from dictionary: %d" % dictionary.hash(), "pointers.Translations")
 		var translations : Array = Array()
 		var translationCount : int = 0
 		var dictKeys : Array = dictionary.keys()
@@ -9273,7 +9174,7 @@ class _Translations:
 				if data is String:
 					translationObject.add_message(key,data.c_unescape())
 					if fullLogging:
-						pointers.l("Added translation: %s" % key,log_header)
+						pointers.l("Added translation: %s" % key, "pointers.Translations")
 				elif data is Dictionary:
 					var string : String = data.get("string","")
 					if string:
@@ -9290,7 +9191,7 @@ class _Translations:
 						if do:
 							translationObject.add_message(key,string.c_unescape())
 						if fullLogging:
-							pointers.l("Added translation: %s" % key,log_header)
+							pointers.l("Added translation: %s" % key, "pointers.Translations")
 			translationCount += 1
 			
 			translations.append(translationObject)
@@ -9298,7 +9199,7 @@ class _Translations:
 			TranslationServer.add_translation(translationObject)
 		_savedTranslations.append_array(translations)
 		if fullLogging:
-			pointers.l("%s Translations Updated" % translationCount,log_header)
+			pointers.l("%s Translations Updated" % translationCount, "pointers.Translations")
 	
 	static func __translation_file_to_dictionary(path : String, delimiter : String = "|", fullLogging : bool = true) -> Dictionary:
 		if not Directory.new().file_exists(path):
@@ -9360,7 +9261,7 @@ class _Translations:
 			index += 1
 			translation_count += 1
 		if fullLogging:
-			non_static["pointers"].l("%s translations converted from translation file %s" % [translation_count,path],log_header)
+			non_static["pointers"].l("%s translations converted from translation file %s" % [translation_count, path], "pointers.Translations")
 		return dictionary
 	
 	static func inject_translations():
@@ -9493,15 +9394,13 @@ class _Translations:
 		return check_data
 
 class _Zip:
-	const log_header = "pointers.Zip"
-	
 	# Port of the `load` method from hhyyrylainen's GodotPckTool
 	# https://github.com/hhyyrylainen/GodotPckTool
 	static func __load_pck(file_path : String,only_filenames : bool = false):
 		var file : File = File.new()
 		var dir : Directory = Directory.new()
 		var pointers : HevLibPointers = non_static["pointers"]
-		pointers.l("Loading PCK @ %s, fetching only filenames? [%s]" % [file_path,only_filenames],log_header)
+		pointers.l("Loading PCK @ %s, fetching only filenames? [%s]" % [file_path, only_filenames], "pointers.Zip")
 		var Contents : Dictionary = Dictionary()
 		var Files : PoolStringArray = PoolStringArray()
 		file.open(file_path,File.READ)
@@ -9539,7 +9438,7 @@ class _Zip:
 					"data" : read
 				}
 				file.seek(oldPos)
-		pointers.l(("Finished fetching PCK data, found %d files" % Files.size()) if only_filenames else ("Finished fetching PCK data, fetched %d files" % Contents.size()),log_header)
+		pointers.l(("Finished fetching PCK data, found %d files" % Files.size()) if only_filenames else ("Finished fetching PCK data, fetched %d files" % Contents.size()), "pointers.Zip")
 		if only_filenames:
 			return Files
 		return Contents

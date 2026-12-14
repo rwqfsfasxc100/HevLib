@@ -465,11 +465,9 @@ func hl_ism_UV():
 		limitDroneOutput = ismPointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","limit_nanodrone_output",true)
 		unrestrictedAmmoOutput = ismPointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","unrestricted_ammo_output",false)
 
-const log_header = "HevLib Ship Modification"
-
 func l(text : String):
 	if isPlayerControlled():
-		ismPointers.l(text,log_header)
+		ismPointers.l(text, "HevLib Ship Modification")
 
 func hl_ism_init_vars():
 	base_storage_type = processedCargoStorageType
