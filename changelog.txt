@@ -1,3 +1,8 @@
+[1.18.20]
+
+1=* Fixed EventDriver menu being partially off-screen
+2=* EventDriver menu now uses a Popup object and is directly added to the ringspace canvas
+
 [1.18.19]
 
 1=* Fixed an issue that could occasionally cause a crash when an error with some of the updater code was incorrectly handled.

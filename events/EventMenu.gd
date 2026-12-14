@@ -29,20 +29,24 @@
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # [/license]
 
-extends CanvasLayer
+extends Popup
 
 var selected_events : Dictionary = Dictionary()
 
-func _ready():
-	visible = false
-	var margins : MarginContainer = $NoMargins
-	margins.rect_position = get_viewport().size - (margins.rect_size / 2.0)
+#func _ready():
+#	visible = false
+#	var margins : MarginContainer = $NoMargins
+#	margins.rect_position = get_viewport().size - (margins.rect_size)
 
 func _input(event : InputEvent):
 	if event.is_action_pressed("hl_open_debug_event_menu"):
-		visible = not visible
-		CurrentGame.in_hevlib_menu = visible
-	if visible: 
-		if event.is_action_pressed("ui_cancel"):
-			visible = false
+		if is_visible_in_tree():
 			CurrentGame.in_hevlib_menu = false
+			hide()
+		else:
+			popup_centered()
+			CurrentGame.in_hevlib_menu = true
+	if event.is_action_pressed("ui_cancel") and is_visible_in_tree():
+		hide()
+		CurrentGame.in_hevlib_menu = false
+		get_tree().set_input_as_handled()

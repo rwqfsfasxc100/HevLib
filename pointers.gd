@@ -631,6 +631,7 @@ const SUPPORTED_DRIVER_DIRS = PoolStringArray([
 	"HEVLIB_MINERAL_DRIVER_TAGS/",
 	"HEVLIB_DRIVERS/",
 ])
+const AUTOLOAD_NAMES = PoolStringArray()
 const COMPILED_DRIVER_DIRECTORY = ".HEVLIB_DRIVER_AUTOCONVERT/"
 const SUPPORTED_DRIVER_FILES = PoolStringArray()
 const VANILLA_SLOT_TYPES = {
@@ -2880,7 +2881,9 @@ class _Equipment:
 		
 		for i in ProjectSettings.get_property_list():
 			if i.name.begins_with("autoload/"):
-				AUTOLOAD_REF_STORE[i.name.split("autoload/")[1]] = null
+				var aname : String = i.name.get_slice("autoload/",1)
+				AUTOLOAD_REF_STORE[aname] = null
+				AUTOLOAD_NAMES.append(aname)
 		
 		for item in vanilla_equipment:
 			var sys : String = item["system"]
@@ -7234,12 +7237,19 @@ class _Math:
 	static func __rand_string(length : int = 16) -> String:
 		if length < 1:
 			return ""
-		length *= 2
-		var buffer : PoolByteArray=PoolByteArray()
-		buffer.resize(length + 12)
+		var buffer : PoolByteArray = PoolByteArray()
+		while buffer.size() < length:
+			buffer.resize(length)
+			var nb : Array = Array(buffer)
+			nb.shuffle()
+			for i in range(length,0,-1):
+				i -= 1
+				if nb[i] == 0:
+					nb.remove(i)
+			buffer = PoolByteArray(nb)
 		var out : String = ""
 		for i in length:
-			out += char(buffer[i + 6])
+			out += char(buffer[i])
 		return out
 	
 	static func __convert_arr_to_vec2arr(array : Array) -> PoolVector2Array:
