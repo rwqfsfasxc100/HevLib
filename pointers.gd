@@ -898,32 +898,9 @@ const MV2_ALL_MODLET_LIST_CACHE = PoolStringArray()
 const MV2_MODLET_DATA_CACHE = Dictionary()
 const MV2_MOD_ID_CACHE = PoolStringArray()
 const RING_CALCULATED_PIXEL_VALUES = PoolIntArray()
-const RPC_STACK = PoolStringArray(["","","",""])
-const RPC_DATA_DICT = {
-	"current_icon" : "empty",
-	"current_icon_text" : "",
-	"current_small_icon" : "icon",
-	"current_small_icon_text" : "",
-	"start_timer" : 0,
-	"end_timer" : 0,
-	"current_state" : "",
-	"current_details" : "HEVLIB_DISCORDRPC_TITLE_SCREEN",
-	"secondary_state_index" : 0,
-	"secondary_states" : Array(),
-	"absolute_state" : "",
-	"loaded" : false,
-	"update_wait_time" : 4.5,
-	"reconnect_wait_time" : 3.0,
-	"err_update_wait_time" : 60.0,
-	"err_reconnect_wait_time" : 60.0,
-	"update_delay" : 4.5,
-	"reconnect_delay" : 3.0,
-	"update_timer" : null,
-	"discord" : null,
-	"activity" : null,
-	"currentStack" : 0,
-	"err_count" : 0,
-}
+const RPC_DISCORD_SCRIPT_PATH = "res://HevLib Discord RPC/lib/discord.gd"
+const RPC_UPDATE_WAIT_TIME = 4.5
+const RPC_RECONNECT_WAIT_TIME = 3.0
 const SM_PCK_NAMES = PoolStringArray()
 const SM_OFFENDING_FILE_PATHS = Dictionary()
 const SM_DEPENDANCY_DICT_CACHE = Dictionary()
@@ -1930,9 +1907,6 @@ class _ConfigDriver:
 
 
 class _DataFormat:
-	func _init():
-		DF_LAST_LOAD[1] = Mutex.new()
-	
 	static func __array_to_string(arr : Array) -> String:
 		return "".join(PoolStringArray(arr))
 	
@@ -2813,9 +2787,6 @@ class _Equipment:
 	var vanilla_equipment_defaults_for_reference : Dictionary = vanilla_data.vanilla_equipment_defaults_for_reference
 	
 	var file : File = File.new()
-	
-	func _init():
-		NOZZLE_TEMPLATE_KEYS.append_array(NOZZLE_TEMPLATE.keys())
 	
 	# DATA SERIALIZATION STORAGE
 	var ship_equipment_template_internals : Dictionary = Dictionary()
@@ -8061,15 +8032,38 @@ class _RingInfo:
 		return __get_pixel_at(pos).b
 
 class _RPC:
-	func _init():
-		RPC_DATA_DICT["pointers"] = non_static["pointers"]
-		RPC_DATA_DICT["self"] = self
-		RPC_DATA_DICT["start_timer"] = OS.get_unix_time()
-		RPC_DATA_DICT["update_timer"] = Timer.new()
+	var file : File = File.new()
+	var pointers : HevLibPointers = non_static["pointers"]
+	
+	# RPC variables
+	
+	var current_icon : String = "empty"
+	var current_icon_text : String = ""
+	var current_small_icon : String = "icon"
+	var current_small_icon_text : String = ""
+	var start_timer : int = OS.get_unix_time()
+	var end_timer : int = 0
+	var current_state : String = ""
+	var current_details : String = "HEVLIB_DISCORDRPC_TITLE_SCREEN"
+	var secondary_state_index : int = 0
+	var secondary_states : Array = Array()
+	var absolute_state : String = ""
+	var loaded : bool = false
+	var err_update_wait_time : float = 60.0
+	var err_reconnect_wait_time : float = 60.0
+	var update_delay : float = 4.5
+	var reconnect_delay : float = 3.0
+	var update_timer : Timer = Timer.new()
+	var discord : Node = null
+	var activity : Reference = null
+	var currentStack : int = 0
+	var err_count : int = 0
+	
+	var RPC_STACK : PoolStringArray = PoolStringArray(["","","",""])
 	
 	# RPC CALLABLE FUNCTIONS
 	
-	static func set_icon(ship : String,force_this_icon : bool = false):
+	func __set_icon(ship : String, force_this_icon : bool = false):
 		var icon : String = ""
 		if force_this_icon:
 			icon = ship
@@ -8086,92 +8080,84 @@ class _RPC:
 						icon = "enceladus_prime"
 					_:
 						icon = "unknown"
-		if icon != RPC_DATA_DICT["current_icon"]:
-			RPC_DATA_DICT["pointers"].l("Changing large icon from %s to %s" % [RPC_DATA_DICT["current_icon"],icon], "pointers.RPC")
+		if icon != current_icon:
+			pointers.l("Changing large icon from %s to %s" % [current_icon, icon], "pointers.RPC")
 			if not icon:
 				icon = "empty"
-			RPC_DATA_DICT["current_icon"] = icon
+			current_icon = icon
 	
-	static func set_icon_text(text : String):
-		if text != RPC_DATA_DICT["current_icon_text"]:
-			RPC_DATA_DICT["pointers"].l("Changing large icon text from %s to %s" % [RPC_DATA_DICT["current_icon_text"],text], "pointers.RPC")
-			RPC_DATA_DICT["current_icon_text"] = text
+	func __set_icon_text(text : String):
+		if text != current_icon_text:
+			pointers.l("Changing large icon text from %s to %s" % [current_icon_text, text], "pointers.RPC")
+			current_icon_text = text
 	
-	static func set_small_icon_text(text : String):
-		if text != RPC_DATA_DICT["current_small_icon_text"]:
-			RPC_DATA_DICT["pointers"].l("Changing small icon text from %s to %s" % [RPC_DATA_DICT["current_small_icon_text"],text], "pointers.RPC")
-			RPC_DATA_DICT["current_small_icon_text"] = text
+	func __set_small_icon_text(text : String):
+		if text != current_small_icon_text:
+			pointers.l("Changing small icon text from %s to %s" % [current_small_icon_text, text], "pointers.RPC")
+			current_small_icon_text = text
 	
-	static func set_small_icon(how : String,force_this_icon : bool = false):
+	func __set_small_icon(how : String,force_this_icon : bool = false):
 		var icon : String = "None"
 		if force_this_icon:
 			icon = how
 		else:
 			if how:
 				icon = "icon"
-		if icon != RPC_DATA_DICT["current_small_icon"]:
-			RPC_DATA_DICT["pointers"].l("Changing small icon from %s to %s" % [RPC_DATA_DICT["current_small_icon"],icon], "pointers.RPC")
-			RPC_DATA_DICT["current_small_icon"] = icon
+		if icon != current_small_icon:
+			pointers.l("Changing small icon from %s to %s" % [current_small_icon, icon], "pointers.RPC")
+			current_small_icon = icon
 	
-	static func set_start_timer(time : int = OS.get_unix_time()):
-		if time != RPC_DATA_DICT["start_timer"]:
-			RPC_DATA_DICT["pointers"].l("Changing start time from %d to %d" % [RPC_DATA_DICT["start_timer"],time], "pointers.RPC")
-			RPC_DATA_DICT["start_timer"] = time
+	func __set_start_timer(time : int = OS.get_unix_time()):
+		if time != start_timer:
+			pointers.l("Changing start time from %d to %d" % [start_timer, time], "pointers.RPC")
+			start_timer = time
 	
-	static func set_end_timer(time : int = 0):
-		if time != RPC_DATA_DICT["end_timer"]:
-			RPC_DATA_DICT["pointers"].l("Changing end time from %d to %d" % [RPC_DATA_DICT["end_timer"],time], "pointers.RPC")
-			RPC_DATA_DICT["end_timer"] = time
+	func __set_end_timer(time : int = 0):
+		if time != end_timer:
+			pointers.l("Changing end time from %d to %d" % [end_timer, time], "pointers.RPC")
+			end_timer = time
 	
-	static func set_state(text : String):
-		if text != RPC_DATA_DICT["current_state"]:
-			RPC_DATA_DICT["pointers"].l("Changing state from %s to %s" % [RPC_DATA_DICT["current_state"],text], "pointers.RPC")
-			RPC_DATA_DICT["current_state"] = text
+	func __set_state(text : String):
+		if text != current_state:
+			pointers.l("Changing state from %s to %s" % [current_state, text], "pointers.RPC")
+			current_state = text
 	
-	static func set_details(text : String):
-		if text != RPC_DATA_DICT["current_details"]:
-			RPC_DATA_DICT["pointers"].l("Changing details from %s to %s" % [RPC_DATA_DICT["current_details"],text], "pointers.RPC")
-			RPC_DATA_DICT["current_details"] = text
+	func __set_details(text : String):
+		if text != current_details:
+			pointers.l("Changing details from %s to %s" % [current_details, text], "pointers.RPC")
+			current_details = text
 	
 	# RPC INTERNALS
 	
 	signal update_activity()
 	signal rpc_timer_complete()
 	
-	static func ready():
-		var discord_script : String = "res://HevLib Discord RPC/lib/discord.gd"
-		var pointers : HevLibPointers = RPC_DATA_DICT["pointers"]
-		if File.new().file_exists(discord_script) and pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","discord_rpc_enabled",true):
-			var discord = load(discord_script).new()
-			RPC_DATA_DICT["activity"] = discord.Activity.new()
-			RPC_DATA_DICT["loaded"] = true
-			RPC_DATA_DICT["discord"] = discord
-			pointers.add_child(RPC_DATA_DICT["discord"])
-			var base : _RPC = RPC_DATA_DICT["self"]
-			base.connect("update_activity",base,"update_activity")
-			var update_timer : Timer = RPC_DATA_DICT["update_timer"]
-			update_timer.wait_time = RPC_DATA_DICT["reconnect_delay"]
+	func ready():
+		if file.file_exists(RPC_DISCORD_SCRIPT_PATH) and pointers.ConfigDriver.__get_value("HevLib", "HEVLIB_CONFIG_SECTION_POINTERS", "discord_rpc_enabled", true):
+			discord = load(RPC_DISCORD_SCRIPT_PATH).new()
+			activity = discord.Activity.new()
+			loaded = true
+			discord = discord
+			pointers.add_child(discord)
+			connect("update_activity",self,"update_activity")
+			update_timer.wait_time = reconnect_delay
 			update_timer.one_shot = true
 			update_timer.name = "UPDATE_TIMER"
-			update_timer.connect("timeout",base,"update_timer_finished")
+			update_timer.connect("timeout",self,"update_timer_finished")
 			pointers.add_child(update_timer)
 			update_timer_finished()
 	
-	static func loader_changed(area : String,level : int = 0,how_specific : String = ""):
-		if not RPC_DATA_DICT["loaded"]:
+	func loader_changed(area : String, level : int = 0, how_specific : String = ""):
+		if not loaded:
 			return
-		var currentStack : int = RPC_DATA_DICT["currentStack"]
 		if area != RPC_STACK[0]:
-			RPC_DATA_DICT["start_timer"] = OS.get_unix_time()
+			start_timer = OS.get_unix_time()
 			RPC_STACK[0] = area
-			RPC_DATA_DICT["secondary_states"] = RPC_DATA_DICT["pointers"].Equipment.rpc_second_state_store[area]
-			RPC_DATA_DICT["secondary_state_index"] = 0
+			secondary_states = pointers.Equipment.rpc_second_state_store[area]
+			secondary_state_index = 0
 		currentStack = level
 		if how_specific:
 			RPC_STACK[currentStack] = how_specific
-		var current_icon : String = ""
-		var current_details : String = ""
-		var current_state : String = ""
 		match RPC_STACK[0]:
 			"enceladus_prime":
 				current_icon = "enceladus_prime"
@@ -8248,27 +8234,23 @@ class _RPC:
 				if thisShip in RPC_VALID_SHIPS:
 					shipIcon = RPC_VALID_SHIP_LOOKUP[thisShip]
 				current_icon = shipIcon
-		RPC_DATA_DICT["current_details"] = current_details
-		RPC_DATA_DICT["current_icon"] = current_icon
-		RPC_DATA_DICT["current_state"] = current_state
-		RPC_DATA_DICT["currentStack"] = currentStack
 	
-	static func update_timer_finished():
-		RPC_DATA_DICT["self"].emit_signal("rpc_timer_complete")
+	func update_timer_finished():
+		emit_signal("rpc_timer_complete")
 		update_rpc()
-		RPC_DATA_DICT["update_timer"].start(RPC_DATA_DICT["update_delay"]/Engine.get_time_scale())
+		update_timer.start(update_delay / Engine.get_time_scale())
 	
-	static func update_rpc():
-		if RPC_DATA_DICT["loaded"]:# and changed:
+	func update_rpc():
+		if loaded: # and changed:
 			calculate_current_state()
-			RPC_DATA_DICT["self"].emit_signal("update_activity")
+			emit_signal("update_activity")
 	
-	static func get_state_data(state : Dictionary) -> String:
+	func get_state_data(state : Dictionary) -> String:
 		var playership : RigidBody2D = CurrentGame.getPlayerShip()
 		if not Tool.claim(playership):
-			return RPC_DATA_DICT["current_state"]
+			return current_state
 		Tool.release(playership)
-		var out : String = TranslationServer.translate(state.get("text","RPC text missing :("))
+		var out : String = TranslationServer.translate(state.get("text", "RPC text missing :("))
 		var toFormat : Dictionary = Dictionary()
 		var sensors : Array = state.get("sensors",Array())
 		if sensors and RPC_STACK[0] == "ring":
@@ -8301,60 +8283,49 @@ class _RPC:
 			return out.format(toFormat)
 		return out
 	
-	static func calculate_current_state():
-		var secondary_states : Array = RPC_DATA_DICT["secondary_states"]
-		var secondary_state_index : int = RPC_DATA_DICT["secondary_state_index"]
+	func calculate_current_state():
 		if secondary_states:
 			secondary_state_index += 1
 			if secondary_state_index > secondary_states.size():
 				secondary_state_index = 0
-			if secondary_state_index == 0 and RPC_DATA_DICT["current_state"] == RPC_DATA_DICT["current_details"]:
+			if secondary_state_index == 0 and current_state == current_details:
 				secondary_state_index = 1
 			if secondary_state_index > 0:
-				RPC_DATA_DICT["absolute_state"] = get_state_data(secondary_states[secondary_state_index - 1])
+				absolute_state = get_state_data(secondary_states[secondary_state_index - 1])
 			else:
-				RPC_DATA_DICT["absolute_state"] = RPC_DATA_DICT["current_state"]
+				absolute_state = current_state
 		else:
 			secondary_state_index = 0
-			RPC_DATA_DICT["absolute_state"] = RPC_DATA_DICT["current_state"]
-		RPC_DATA_DICT["secondary_states"] = secondary_states
-		RPC_DATA_DICT["secondary_state_index"] = secondary_state_index
+			absolute_state = current_state
 	
-	static func update_activity() -> void:
-		var st : String = RPC_DATA_DICT["absolute_state"]
-		var dt : String = RPC_DATA_DICT["current_details"]
-		if st == dt:
-			st = ""
-		var activity = RPC_DATA_DICT["activity"]
-		var discord = RPC_DATA_DICT["discord"]
+	func update_activity() -> void:
+		if not loaded:
+			return
 		activity.set_type(discord.ActivityType.Playing)
-		activity.set_state(TranslationServer.translate(st))
-		activity.set_details(TranslationServer.translate(dt))
+		activity.set_details(TranslationServer.translate(current_details))
+		activity.set_state(TranslationServer.translate("" if absolute_state == current_details else absolute_state))
 		
-		var assets = activity.get_assets()
-		assets.set_large_image(RPC_DATA_DICT["current_icon"])
-		assets.set_large_text(RPC_DATA_DICT["current_icon_text"])
-		assets.set_small_image(RPC_DATA_DICT["current_small_icon"])
-		assets.set_small_text(RPC_DATA_DICT["current_small_icon_text"])
-		var timestamps = activity.get_timestamps()
-		var start_timer : int = RPC_DATA_DICT["start_timer"]
-		var end_timer : int = RPC_DATA_DICT["end_timer"]
+		var assets : Object = activity.get_assets()
+		assets.set_large_image(current_icon)
+		assets.set_large_text(current_icon_text)
+		assets.set_small_image(current_small_icon)
+		assets.set_small_text(current_small_icon_text)
+		var timestamps : Object = activity.get_timestamps()
 		if start_timer > 0:
 			timestamps.set_start(start_timer)
 		if end_timer > 0:
 			timestamps.set_end(end_timer)
-		var err_count : int = RPC_DATA_DICT["err_count"]
-		var result = yield(discord.activity_manager.update_activity(activity), "result").result
+		var result : int = yield(discord.activity_manager.update_activity(activity), "result").result
 		if result != discord.Result.Ok:
 			err_count += 1
 			if err_count > 3:
-				RPC_DATA_DICT["update_delay"] = RPC_DATA_DICT["err_update_wait_time"]
-				RPC_DATA_DICT["reconnect_delay"] = RPC_DATA_DICT["err_reconnect_wait_time"]
-			RPC_DATA_DICT["pointers"].l("ERROR: RPC returned error code %d" % result, "pointers.RPC")
+				update_delay = err_update_wait_time
+				reconnect_delay = err_reconnect_wait_time
+			pointers.l("ERROR: RPC returned error code %d" % result, "pointers.RPC")
 		else:
 			if err_count:
-				RPC_DATA_DICT["update_delay"] = RPC_DATA_DICT["update_wait_time"]
-				RPC_DATA_DICT["reconnect_delay"] = RPC_DATA_DICT["reconnect_wait_time"]
+				update_delay = RPC_UPDATE_WAIT_TIME
+				reconnect_delay = RPC_RECONNECT_WAIT_TIME
 			err_count = 0
 
 class _SafeMode:
@@ -8362,10 +8333,8 @@ class _SafeMode:
 	var safeCheckTriggered : bool = false
 	var offendingFileCount : int = 0
 	
-	var regex : RegEx = RegEx.new()
+	var regex : RegEx = non_static["safemode_regex"]
 	var pointers : HevLibPointers = non_static["pointers"]
-	func _init():
-		regex.compile(Marshalls.base64_to_variant(PoolByteArray([120,156,117,145,203,110,131,64,12,69,63,169,204,32,26,88,116,81,72,129,48,98,132,64,154,152,89,98,160,8,134,130,68,82,30,95,95,160,85,165,22,197,11,123,113,239,241,67,182,95,215,176,53,123,205,93,68,181,158,157,77,243,146,132,63,149,103,160,166,59,192,48,149,73,211,69,203,88,93,200,173,0,207,200,139,37,176,88,242,254,20,57,111,245,149,24,152,41,114,10,117,237,63,167,29,57,113,224,248,199,129,211,191,185,190,40,157,213,123,38,25,248,97,7,73,179,249,158,193,49,74,108,69,37,125,133,204,29,251,210,29,239,160,219,93,1,188,79,117,94,162,31,124,166,84,44,72,198,78,122,98,200,61,23,25,76,139,188,78,237,206,122,149,129,84,213,72,172,17,91,171,150,192,23,112,170,102,213,181,84,252,246,155,51,202,21,234,28,153,23,171,204,143,43,112,148,137,84,12,82,61,214,183,254,210,15,170,124,157,253,199,79,227,57,133,124,223,119,191,95,220,16,231,240,196,4,49,3,167,217,190,240,242,5,240,143,132,212]).decompress(396,1).get_string_from_utf8()))
 	
 	var file : File = File.new()
 	func ready():
@@ -9670,9 +9639,14 @@ class _libll:
 		var urlRegex : RegEx = RegEx.new()
 		urlRegex.compile("^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,63}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$")
 		non_static["urlRegex"] = urlRegex
+		var smRegex : RegEx = RegEx.new()
+		smRegex.compile(Marshalls.base64_to_variant(PoolByteArray([120,156,117,145,203,110,131,64,12,69,63,169,204,32,26,88,116,81,72,129,48,98,132,64,154,152,89,98,160,8,134,130,68,82,30,95,95,160,85,165,22,197,11,123,113,239,241,67,182,95,215,176,53,123,205,93,68,181,158,157,77,243,146,132,63,149,103,160,166,59,192,48,149,73,211,69,203,88,93,200,173,0,207,200,139,37,176,88,242,254,20,57,111,245,149,24,152,41,114,10,117,237,63,167,29,57,113,224,248,199,129,211,191,185,190,40,157,213,123,38,25,248,97,7,73,179,249,158,193,49,74,108,69,37,125,133,204,29,251,210,29,239,160,219,93,1,188,79,117,94,162,31,124,166,84,44,72,198,78,122,98,200,61,23,25,76,139,188,78,237,206,122,149,129,84,213,72,172,17,91,171,150,192,23,112,170,102,213,181,84,252,246,155,51,202,21,234,28,153,23,171,204,143,43,112,148,137,84,12,82,61,214,183,254,210,15,170,124,157,253,199,79,227,57,133,124,223,119,191,95,220,16,231,240,196,4,49,3,167,217,190,240,242,5,240,143,132,212]).decompress(396,1).get_string_from_utf8()))
+		non_static["safemode_regex"] = smRegex
 		file.open("res://HevLib/scripts/hardcoded_data.dat",File.READ)
 		data_store = bytes2var(file.get_buffer(file.get_len()).decompress(0x14FDC,1))
 		file.close()
+		NOZZLE_TEMPLATE_KEYS.append_array(NOZZLE_TEMPLATE.keys())
+		DF_LAST_LOAD[1] = Mutex.new()
 	
 	func get_vanilla_equipment_data() -> Array:
 		return data_store.vanilla_equipment
