@@ -283,10 +283,8 @@ func recheck_unfocused_unrendering(how : bool):
 
 func fetch_autoloads():
 	var AUTOLOAD_REF_STORE : Dictionary = Equipment.AUTOLOAD_REF_STORE
-	for autoName in AUTOLOAD_REF_STORE:
-		AUTOLOAD_REF_STORE[autoName] = CurrentGame.get_node("/root/" + autoName)
-	for i in Classes:
-		AUTOLOAD_REF_STORE["pointers." + i] = Classes[i]
+	for autoName in AUTOLOAD_REF_STORE: AUTOLOAD_REF_STORE[autoName] = CurrentGame.get_node("/root/" + autoName)
+	for i in Classes: AUTOLOAD_REF_STORE["pointers." + i] = Classes[i]
 	AUTOLOAD_REF_STORE["pointers"] = self
 	var needs : Dictionary = Equipment.needs_autoload_funcref
 	for object_name in needs.keys():
