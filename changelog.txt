@@ -1,6 +1,6 @@
 [1.18.19]
 
-1=* Fixed an issue that could occasionally cause a crash when an error with some of the updatet code was incorrectly handled.
+1=* Fixed an issue that could occasionally cause a crash when an error with some of the updater code was incorrectly handled.
 2=* All constants in the pointers script are now found at the base script's level.
 3=* Byte mask constants are now defined with an enum declaration.
 
