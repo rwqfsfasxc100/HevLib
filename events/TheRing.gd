@@ -136,9 +136,8 @@ func enterNearby(what : String, id):
 	
 	.enterNearby(what,id)
 
-func exitNearby(what, id):
-	var ctime : float = Time.get_unix_time_from_system()
-	current_event_log[what][id]["exit_time"] = ctime
+func exitNearby(what : String, id):
+	current_event_log[what][id]["exit_time"] = Time.get_unix_time_from_system()
 	
 	logEvents()
 	.exitNearby(what,id)
@@ -156,8 +155,8 @@ func _exit_tree():
 	
 var file : File = File.new()
 func logEvents():
-	file.open(event_log_file,File.WRITE)
-	file.store_string(JSON.print(current_event_log,"\t"))
+	file.open(event_log_file, File.WRITE)
+	file.store_string(JSON.print(current_event_log, "\t"))
 	file.close()
 	var current_events : Array = Array()
 	var active_events : String = ""
@@ -165,15 +164,14 @@ func logEvents():
 	var latest_event_time : float = 0.0
 	for eventType in current_event_log:
 		var evt : Dictionary = current_event_log[eventType]
-		for id in evt:
+		for id in evt.keys():
 			var entries : Dictionary = evt[id]
 			if not "exit_time" in entries and not eventType in current_events:
 				current_events.append(eventType)
 				var time : float = entries.get("enter_time",0.0)
-				if time:
-					if time > latest_event_time:
-						latest_event_time = time
-						latest_event = eventType
+				if time > latest_event_time:
+					latest_event_time = time
+					latest_event = eventType
 	file.open(latest_event_file, File.READ)
 	var currentLatest : String = file.get_as_text()
 	file.close()
