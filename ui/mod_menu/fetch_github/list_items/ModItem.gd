@@ -110,8 +110,20 @@ func _pressed():
 func icon_announcement(u : String):
 	if u == user_icon_uuid:
 		set_icon_to(unique_icon)
-func set_icon_to(path):
-	get_node("ICON").texture = pointers.FileAccess.__load_png(path,get_node("ICON").texture.get_data())
+
+func set_icon_to(path : String):
+	var icon_obj : TextureRect = $ICON
+	if file.file_exists(path):
+		file.open(path,File.READ)
+		var buffer : PoolByteArray = file.get_buffer(file.get_len())
+		file.close()
+		var image : Image = Image.new()
+		if image.load_png_from_buffer(buffer) == OK:
+			var tex : ImageTexture = ImageTexture.new()
+			tex.create_from_image(image,0)
+			icon_obj.texture = tex
+		else:
+			image.free()
 
 var is_downloading : bool = false
 var this_zip_filename : String = ""
