@@ -62,7 +62,9 @@ const releases_cache_path = base_folder_path + "releases_cache.json"
 const update_check_path = base_folder_path + "update_check_cache.json"
 var readmePath : String = ""
 func get_readme():
-	yield(pointers,"physics_process_tick")
+	set_physics_process(true)
+	yield(self,"ptick")
+	set_physics_process(false)
 	http.connect("request_completed",self,"_request_completed")
 	add_mod()
 
@@ -99,8 +101,10 @@ func finished():
 	emit_signal("done",self)
 func _pressed():
 	emit_signal("pressed",DATA["formatted"]["readme"],self)
-	yield(pointers,"process_tick")
-	yield(pointers,"process_tick")
+	set_process(true)
+	yield(self,"tick")
+	yield(self,"tick")
+	set_process(false)
 	$MOD_BUTTON.grab_focus()
 
 func icon_announcement(u : String):
@@ -124,6 +128,7 @@ func download_this_mod():
 		do_display = list.WAIT_LABEL.has_method("_get_github_progress")
 		do_compile = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
 		http.download_file = this_zip_filename
+		set_physics_process(true)
 		is_downloading = true
 		list.WAIT_LABEL.set_process(true)
 		http.request(this_zip_url)
@@ -132,7 +137,12 @@ func download_this_mod():
 var percent : float = 0
 var bytes_downloaded : int = 0
 var total_bytes : int = 0
+
+signal tick
+signal ptick
+
 func _physics_process(delta : float):
+	emit_signal("ptick")
 	if is_downloading:
 		total_bytes = http.get_body_size()
 		bytes_downloaded = http.get_downloaded_bytes()
@@ -146,9 +156,11 @@ func _physics_process(delta : float):
 				else:
 					list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADING_ONLY_BYTES",percent,bytes_downloaded,total_bytes)
 
+func _process(delta: float) -> void:
+	emit_signal("tick")
 
 func _request_completed(result, response_code, headers, body):
-	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+	if result == OK and response_code == 200:
 		is_downloading = false
 		list.WAIT_LABEL._get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)
 		var state = pointers.FileAccess.__precache_mod_file(this_zip_filename,do_compile)
@@ -156,6 +168,7 @@ func _request_completed(result, response_code, headers, body):
 			yield(state,"completed")
 		http.download_file = ""
 		this_zip_filename = ""
+		set_physics_process(true)
 		this_zip_url = ""
 		list.WAIT.hide()
 		list.WAIT_LABEL.clear()
@@ -167,5 +180,5 @@ func _request_completed(result, response_code, headers, body):
 
 
 func icon_requested(result, response_code, headers, body):
-	if response_code == 200:
+	if result == OK and response_code == 200:
 		set_icon_to(unique_icon)

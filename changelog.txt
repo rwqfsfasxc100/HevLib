@@ -1,3 +1,11 @@
+[1.18.21]
+
+1=* Fixed potential infinite loop caused by some RNG calculations
+2=* RPC class is now not static, which should make it more efficient considering it can be constantly running
+3=* Updated RPC documentation
+4=* Updated external licenses
+5=* Fixed issues with GitHub fetcher entries not finishing a yield after downloading.
+
 [1.18.20]
 
 1=* Fixed EventDriver menu being partially off-screen

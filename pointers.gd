@@ -7209,15 +7209,16 @@ class _Math:
 		if length < 1:
 			return ""
 		var buffer : PoolByteArray = PoolByteArray()
-		while buffer.size() < length:
-			buffer.resize(length)
-			var nb : Array = Array(buffer)
-			nb.shuffle()
-			for i in range(length,0,-1):
-				i -= 1
-				if nb[i] == 0:
-					nb.remove(i)
-			buffer = PoolByteArray(nb)
+		buffer.resize(length)
+		seed(hash(buffer) + randi())
+		var nb : Array = Array(buffer)
+		nb.shuffle()
+		buffer = PoolByteArray(nb)
+		for i in length:
+			var value : int = buffer[i]
+			if value == 0:
+				value = randi() % 255 + 1
+			buffer[i] = value
 		var out : String = ""
 		for i in length:
 			out += char(buffer[i])
@@ -8039,7 +8040,7 @@ class _RPC:
 	var current_icon_text : String = ""
 	var current_small_icon : String = "icon"
 	var current_small_icon_text : String = ""
-	var start_timer : int = Time.get_unix_time()
+	var start_timer : int = Time.get_unix_time_from_system()
 	var end_timer : int = 0
 	var current_state : String = ""
 	var current_details : String = "HEVLIB_DISCORDRPC_TITLE_SCREEN"
@@ -8101,7 +8102,7 @@ class _RPC:
 			pointers.l("Changing small icon text from %s to %s" % [current_small_icon_text, text], "pointers.RPC")
 			current_small_icon_text = text
 	
-	func __set_start_timer(time : int = Time.get_unix_time()):
+	func __set_start_timer(time : int = Time.get_unix_time_from_system()):
 		if time != start_timer:
 			pointers.l("Changing start time from %d to %d" % [start_timer, time], "pointers.RPC")
 			start_timer = time
@@ -8145,7 +8146,7 @@ class _RPC:
 		if not loaded:
 			return
 		if area != RPC_STACK[0]:
-			start_timer = Time.get_unix_time()
+			start_timer = Time.get_unix_time_from_system()
 			RPC_STACK[0] = area
 			secondary_states = pointers.Equipment.rpc_second_state_store[area]
 			secondary_state_index = 0
