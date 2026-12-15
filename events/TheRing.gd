@@ -46,7 +46,7 @@ var disabled_events : Array = Array()
 onready var dummy_event : Node = load("res://HevLib/events/event_selector/DummyEvent.gd").new()
 func hl_thering_UV():
 	if pointers:
-		base_playlist = Array()
+		base_playlist.clear()
 		disabled_events = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","disabled_events",Array())
 		var write_events : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EVENTS","write_events",true)
 		var string : Dictionary = Dictionary()
@@ -59,7 +59,7 @@ func hl_thering_UV():
 			file.store_string(JSON.print(string,"\t"))
 			file.close()
 		
-		playlist = Array()
+		playlist.clear()
 		if disabled_events.size() < base_playlist.size():
 			for event in base_playlist:
 				if not event in disabled_events:
@@ -102,7 +102,7 @@ func getOddityAt(pos : Vector2):
 		return mod_requested_events.pop_front()
 	return .getOddityAt(pos)
 
-func addNearbyOddity(nearby, oddity, pos: Vector2):
+func addNearbyOddity(nearby : String, oddity, pos: Vector2):
 	oddity_spawning(nearby, oddity)
 	.addNearbyOddity(nearby, oddity, pos)
 
@@ -110,15 +110,15 @@ func oddity_spawning(nearby : String, oddity):
 	if oddity is Array:
 		for o in oddity:
 			if not nearby in group:
-				group[nearby] = Array()
-			if not oddity in group[nearby]:
+				group[nearby] = [o]
+			elif not oddity in group[nearby]:
 				group[nearby].append(o)
 			if not oddity in all_oddities:
 				all_oddities.append(o)
 	else:
 		if not nearby in group:
-			group[nearby] = Array()
-		if not oddity in group[nearby]:
+			group[nearby] = [oddity]
+		elif not oddity in group[nearby]:
 			group[nearby].append(oddity)
 		if not oddity in all_oddities:
 			all_oddities.append(oddity)
