@@ -8067,24 +8067,21 @@ class _RPC:
 		var icon : String = ""
 		if force_this_icon:
 			icon = ship
+		elif ship in RPC_VALID_SHIP_ICONS:
+			icon = ship
 		else:
-			if ship in RPC_VALID_SHIP_ICONS:
-				icon = ship
-			else:
-				match ship.to_lower():
-					"icon":
-						icon = "icon"
-					"empty":
-						icon = "empty"
-					"ep","enceladus","enceladus_prime":
-						icon = "enceladus_prime"
-					_:
-						icon = "unknown"
+			match ship.to_lower():
+				"icon":
+					icon = "icon"
+				"empty":
+					icon = "empty"
+				"ep","enceladus","enceladus_prime":
+					icon = "enceladus_prime"
+				_:
+					icon = "unknown"
 		if icon != current_icon:
 			pointers.l("Changing large icon from %s to %s" % [current_icon, icon], "pointers.RPC")
-			if not icon:
-				icon = "empty"
-			current_icon = icon
+			current_icon = icon if icon else "empty"
 	
 	func __set_icon_text(text : String):
 		if text != current_icon_text:
@@ -8096,7 +8093,7 @@ class _RPC:
 			pointers.l("Changing small icon text from %s to %s" % [current_small_icon_text, text], "pointers.RPC")
 			current_small_icon_text = text
 	
-	func __set_small_icon(how : String,force_this_icon : bool = false):
+	func __set_small_icon(how : String, force_this_icon : bool = false):
 		var icon : String = "None"
 		if force_this_icon:
 			icon = how
