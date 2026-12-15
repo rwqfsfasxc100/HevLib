@@ -8406,7 +8406,7 @@ class _SafeMode:
 				if zf in SM_OFFENDING_FILE_PATHS:
 					SM_OFFENDING_FILE_PATHS[zf].append(file_path)
 				else:
-					SM_OFFENDING_FILE_PATHS[zf] = PoolStringArray([file_path])
+					SM_OFFENDING_FILE_PATHS[zf] = [file_path]
 				offendingFileCount += 1
 				if crash:
 					safeCheckTriggered = true
@@ -8424,7 +8424,7 @@ class _SafeMode:
 					if zf in SM_OFFENDING_FILE_PATHS:
 						SM_OFFENDING_FILE_PATHS[zf].append(file_path)
 					else:
-						SM_OFFENDING_FILE_PATHS[zf] = PoolStringArray([file_path])
+						SM_OFFENDING_FILE_PATHS[zf] = [file_path]
 					offendingFileCount += 1
 					if crash:
 						safeCheckTriggered = true
