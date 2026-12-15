@@ -122,8 +122,6 @@ func set_icon_to(path : String):
 			var tex : ImageTexture = ImageTexture.new()
 			tex.create_from_image(image,0)
 			icon_obj.texture = tex
-		else:
-			image.free()
 
 var is_downloading : bool = false
 var this_zip_filename : String = ""

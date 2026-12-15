@@ -215,3 +215,7 @@ func _ready():
 	if not playlist:
 		yield(pointers,"process_tick")
 	hl_thering_UV()
+
+func wipe_lists():
+	group.clear()
+	all_oddities.clear()
