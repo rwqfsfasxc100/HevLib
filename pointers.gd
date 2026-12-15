@@ -7317,8 +7317,6 @@ class _Math:
 	
 
 class _NetIO:
-	# https://github.com/Abdera7mane/Godot-SimpleHTTPClient
-	
 	enum {
 		ERR_SSL_HANDSHAKE_ERROR = 49,
 		ERR_NO_RESPONSE,
@@ -8041,7 +8039,7 @@ class _RPC:
 	var current_icon_text : String = ""
 	var current_small_icon : String = "icon"
 	var current_small_icon_text : String = ""
-	var start_timer : int = OS.get_unix_time()
+	var start_timer : int = Time.get_unix_time()
 	var end_timer : int = 0
 	var current_state : String = ""
 	var current_details : String = "HEVLIB_DISCORDRPC_TITLE_SCREEN"
@@ -8063,48 +8061,47 @@ class _RPC:
 	
 	# RPC CALLABLE FUNCTIONS
 	
-	func __set_icon(ship : String, force_this_icon : bool = false):
-		var icon : String = ""
+	func __set_icon(icon : String, force_this_icon : bool = false):
+		var micon : String = ""
 		if force_this_icon:
-			icon = ship
-		elif ship in RPC_VALID_SHIP_ICONS:
-			icon = ship
+			micon = icon
+		elif icon in RPC_VALID_SHIP_ICONS:
+			micon = icon
 		else:
-			match ship.to_lower():
+			match icon.to_lower():
 				"icon":
-					icon = "icon"
+					micon = "icon"
 				"empty":
-					icon = "empty"
+					micon = "empty"
 				"ep","enceladus","enceladus_prime":
-					icon = "enceladus_prime"
+					micon = "enceladus_prime"
 				_:
-					icon = "unknown"
-		if icon != current_icon:
-			pointers.l("Changing large icon from %s to %s" % [current_icon, icon], "pointers.RPC")
-			current_icon = icon if icon else "empty"
+					micon = "unknown"
+		if micon != current_icon:
+			pointers.l("Changing large icon from %s to %s" % [current_icon, micon], "pointers.RPC")
+			current_icon = micon if micon else "empty"
 	
 	func __set_icon_text(text : String):
 		if text != current_icon_text:
 			pointers.l("Changing large icon text from %s to %s" % [current_icon_text, text], "pointers.RPC")
 			current_icon_text = text
 	
+	func __set_small_icon(icon : String, force_this_icon : bool = false):
+		var micon : String = "None"
+		if force_this_icon:
+			micon = icon
+		elif icon:
+			micon = "icon"
+		if micon != current_small_icon:
+			pointers.l("Changing small icon from %s to %s" % [current_small_icon, micon], "pointers.RPC")
+			current_small_icon = micon
+	
 	func __set_small_icon_text(text : String):
 		if text != current_small_icon_text:
 			pointers.l("Changing small icon text from %s to %s" % [current_small_icon_text, text], "pointers.RPC")
 			current_small_icon_text = text
 	
-	func __set_small_icon(how : String, force_this_icon : bool = false):
-		var icon : String = "None"
-		if force_this_icon:
-			icon = how
-		else:
-			if how:
-				icon = "icon"
-		if icon != current_small_icon:
-			pointers.l("Changing small icon from %s to %s" % [current_small_icon, icon], "pointers.RPC")
-			current_small_icon = icon
-	
-	func __set_start_timer(time : int = OS.get_unix_time()):
+	func __set_start_timer(time : int = Time.get_unix_time()):
 		if time != start_timer:
 			pointers.l("Changing start time from %d to %d" % [start_timer, time], "pointers.RPC")
 			start_timer = time
@@ -8114,15 +8111,15 @@ class _RPC:
 			pointers.l("Changing end time from %d to %d" % [end_timer, time], "pointers.RPC")
 			end_timer = time
 	
-	func __set_state(text : String):
-		if text != current_state:
-			pointers.l("Changing state from %s to %s" % [current_state, text], "pointers.RPC")
-			current_state = text
-	
 	func __set_details(text : String):
 		if text != current_details:
 			pointers.l("Changing details from %s to %s" % [current_details, text], "pointers.RPC")
 			current_details = text
+	
+	func __set_state(text : String):
+		if text != current_state:
+			pointers.l("Changing state from %s to %s" % [current_state, text], "pointers.RPC")
+			current_state = text
 	
 	# RPC INTERNALS
 	
@@ -8148,7 +8145,7 @@ class _RPC:
 		if not loaded:
 			return
 		if area != RPC_STACK[0]:
-			start_timer = OS.get_unix_time()
+			start_timer = Time.get_unix_time()
 			RPC_STACK[0] = area
 			secondary_states = pointers.Equipment.rpc_second_state_store[area]
 			secondary_state_index = 0
