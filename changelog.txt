@@ -1,3 +1,8 @@
+[1.18.22]
+
+1=* Fixed severe memory leak caused by async thread calls.
+2=* Added extra validation checks when a thread is run.
+
 [1.18.21]
 
 1=* Fixed potential infinite loop caused by some RNG calculations

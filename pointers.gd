@@ -8779,6 +8779,7 @@ class _Threading:
 		mutex.lock()
 		var out : Array = thread_return[request_id]
 		thread_return.erase(request_id)
+		semaphore_store.erase(request_id)
 		mutex.unlock()
 		if expect_value:
 			var nullctr : int = 0
@@ -8836,6 +8837,7 @@ class _Threading:
 		mutex.lock()
 		var out : Array = thread_return[request_id]
 		thread_return.erase(request_id)
+		semaphore_store.erase(request_id)
 		mutex.unlock()
 		if expect_value and out[0] == null:
 			printerr(THREADING_SINGLEREQUEST_NULL_RETURN_ERR_LOG % [OS.get_ticks_msec(),operation])
@@ -8878,8 +8880,6 @@ class _Threading:
 		if added_op < 1:
 			mutex.unlock()
 			return ERR_UNCONFIGURED
-		semaphore_store[request_id] = [added_op,semaphore]
-		thread_return[request_id] = Array()
 		for thread in thread_refs:
 			if ops:
 				if thread.mutex.try_lock() == OK:
@@ -8918,8 +8918,6 @@ class _Threading:
 		else:
 			mutex.unlock()
 			return ERR_UNCONFIGURED
-		semaphore_store[request_id] = [1,semaphore]
-		thread_return[request_id] = Array()
 		if thread_queue.size() > max_queue:
 			return ERR_UNCONFIGURED
 		var needs_queue : bool = true
@@ -8991,24 +8989,27 @@ class _Threading:
 					return
 				
 				reference()
-				var not_async : bool = next_op["not_async"]
-				var current_thread_id : int = next_op["request_id"]
-				var current_object : Object = next_op.get("object",null)
-				var args : Array = next_op.get("args",Array())
-				var current_method_call : String = next_op.get("method","")
-				next_op = null
-				var out = null
-				if current_object != null and is_instance_valid(current_object) and not current_object.is_queued_for_deletion() and current_object.has_method(current_method_call):
-					out = current_object.callv(current_method_call,args)
-					if out is GDScriptFunctionState:
-						out = yield(out,"completed")
-				container.mutex.lock()
-				if not_async:
-					container.thread_return[current_thread_id].append(out)
-					var cr : Array = container.semaphore_store[current_thread_id]
-					cr[0] -= 1
-					if cr[0] < 1:
-						cr[1].post()
+				if next_op is Dictionary:
+					var not_async : bool = next_op["not_async"]
+					var current_thread_id : int = next_op["request_id"]
+					var current_object : Object = next_op.get("object",null)
+					var args : Array = next_op.get("args",Array())
+					var current_method_call : String = next_op.get("method","")
+					next_op = null
+					var out = null
+					if current_object != null and is_instance_valid(current_object) and not current_object.is_queued_for_deletion() and current_object.has_method(current_method_call):
+						out = current_object.callv(current_method_call,args)
+						if out is GDScriptFunctionState:
+							out = yield(out,"completed")
+					container.mutex.lock()
+					if not_async:
+						container.thread_return[current_thread_id].append(out)
+						var cr : Array = container.semaphore_store[current_thread_id]
+						cr[0] -= 1
+						if cr[0] < 1:
+							cr[1].post()
+				else:
+					container.mutex.lock()
 				pop_post(container.thread_queue.pop_front())
 				container.mutex.unlock()
 		
