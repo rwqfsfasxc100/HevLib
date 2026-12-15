@@ -151,7 +151,7 @@ const latest_event_file : String = "user://cache/Event_Driver/latest_event.txt"
 const mod_request_file : String = "user://cache/Event_Driver/requested_events_from_mods.txt"
 func _exit_tree():
 	if current_event_log:
-		Debug.l("Ring exiting tree, active events log:\n\n%s\n" % [JSON.print(current_event_log, "\t")])
+		Debug.l("Ring exiting tree, active events log: %s\n" % [JSON.print(current_event_log, "\t")])
 	
 var file : File = File.new()
 func logEvents():
@@ -215,7 +215,3 @@ func _ready():
 	if not playlist:
 		yield(pointers,"process_tick")
 	hl_thering_UV()
-
-func wipe_lists():
-	group.clear()
-	all_oddities.clear()
