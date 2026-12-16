@@ -203,5 +203,16 @@ func get_miniz_version() -> String:
 	return miniz.get_miniz_version()
 
 
+func get_crc32_map(verify : bool = false) -> Dictionary:
+	return miniz.get_crc32_map(verify)
+
+
+func compare_crc32_map(expected : Dictionary, verify : bool = false) -> Dictionary:
+	return miniz.compare_crc32_map(expected, verify)
+
+
+func compare_crc32_maps(expected : Dictionary, compare : Dictionary) -> Dictionary:
+	return miniz.compare_crc32_maps(expected, compare)
+
 
 

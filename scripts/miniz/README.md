@@ -238,6 +238,42 @@ int	compression_level [default: 6]
 
 
 
+  • Dictionary  compare_crc32_map(expected : Dictionary, verify : bool = false)
+	
+	Compares a CRC32 map against the currently open zip.
+	
+	CRC32 map should be formatted as `{file_path (String) : CRC32 (int), ...}`. See `get_crc32_map()`
+	
+	Use verify to calculate all CRC32 hashes directly, otherwise uses the CRC32s stored within the zip.
+	
+	Returns a dictionary containing comparison data:
+		`equal` -> (bool) whether the CRC32 map is equivalent to the zip's data.
+		`same_count` -> (int) how many entries are equivalent.
+		`only_in_first` -> (PoolStringArray) paths of entries only found in the expected dictionary.
+		`only_in_second` -> (PoolStringArray) paths of entries only found in the zip file.
+		`different` -> (Dictionary) entries that are different between expected and the zip. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}
+	
+	Zip must be opened with the ability to perform READ operations.
+
+
+
+  • Dictionary  compare_crc32_maps(expected : Dictionary, compare : Dictionary)
+	
+	Compares a CRC32 map against the currently open zip.
+	
+	CRC32 maps should be formatted as `{file_path (String) : CRC32 (int), ...}`. See `get_crc32_map()`
+	
+	Returns a dictionary containing comparison data:
+		`equal` -> (bool) whether the two CRC32 maps are equivalent.
+		`same_count` -> (int) how many entries are equivalent.
+		`only_in_first` -> (PoolStringArray) paths of entries only found in the expected dictionary.
+		`only_in_second` -> (PoolStringArray) paths of entries only found in the compared dictionary.
+		`different` -> (Dictionary) entries that are different between the expected and compared dictionaries. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}
+	
+	This is a standalone method.
+
+
+
   • PoolByteArray  compress_zlib(data : PoolByteArray)
 	
 	Compresses the provided buffer using ZLIB compression.
@@ -321,6 +357,16 @@ int	compression_level [default: 6]
 	Archive must have been opened with open_write() or open_append() to be saved.
 	
 	Causes zips opened with open_write() or open_write_buffer() to become readable as if they'd been opened with open_append() and open_append_buffer() respectively.
+
+
+
+  • Dictionary  get_crc32_map()
+	
+	Returns the CRC32 map of the open zip.
+	
+	CRC32 map will be formatted as `{file_path (String) : CRC32 (int), ...}`
+	
+	Zip must be opened with the ability to perform READ operations.
 
 
 
