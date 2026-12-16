@@ -2140,8 +2140,8 @@ const TRANSLATIONS = {
 			"version_hash": 3259342696
 		},
 		"HEVLIB_UPDATES_WRITING_ZIP_FILE": {
-			"string": "Writing zip file.",
-			"version_hash": 3395503946
+			"string": "Patching zip file.",
+			"version_hash": 1391968244
 		}
 	},
 	"de": {
