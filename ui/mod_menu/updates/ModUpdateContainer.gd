@@ -40,6 +40,7 @@ var new_version : String = ""
 
 var file : File = File.new()
 var http : HTTPRequest = HTTPRequest.new()
+var patchy_http : HTTPRequest = HTTPRequest.new()
 onready var manager = get_parent().get_parent().get_parent().get_parent().get_parent()
 
 onready var changelog_popup : Popup = $Popups/ChangelogPopup
@@ -47,8 +48,19 @@ onready var ignore_popup : ConfirmationDialog = $Popups/IgnorePopup
 onready var update_popup : ConfirmationDialog = $Popups/UpdatePopup
 onready var wait_popup : Popup = $Popups/WAIT
 
+const MB_to_swap_to_patcher = 1 * 1024 * 1024
+var dll_skip_ext : PoolStringArray = PoolStringArray(["dll","so","dylib"])
+
 func _ready():
+	match OS.get_name():
+		"Windows":
+			dll_skip_ext.remove(0)
+		"Server","X11":
+			dll_skip_ext.remove(1)
+		"OSX":
+			dll_skip_ext.remove(2)
 	add_child(http)
+	add_child(patchy_http)
 	http.connect("request_completed",self,"update_return")
 	ignore_popup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_IGNORE_MOD_UPDATE") % [TranslationServer.translate(mod_name),new_version]
 	update_popup.dialog_text = TranslationServer.translate("HEVLIB_CONFIRMATION_DIALOGUE_UPDATE_MOD") % [TranslationServer.translate(mod_name),current_version,new_version]
@@ -64,6 +76,7 @@ func _ready():
 func _Ignore_pressed():
 	ignore_popup.popup_centered()
 
+var do_compile : bool = false
 
 func _Update_pressed():
 	update_popup.popup_centered()
@@ -76,27 +89,108 @@ func _ignore_confirmed():
 	pointers.ConfigDriver.__store_value("ModMenu2","datastore","ignored_updates",currently_ignored)
 	repos()
 	Tool.remove(self)
+
 var zip_folder = "user://cache/updates/zip_cache/"
 
 func _do_update():
 	manager.mods_to_download.append({"name":TranslationServer.translate(mod_name),"id":mod_id,"version":new_version,"container":self})
 	manager.start_updates()
 
+const INDIVIDUAL_FILE_URL_BASE = "https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/main/crc32_maps/%s.hlz"
+
 func _update_confirmed():
 	var data : Dictionary = pointers.needs_updates[mod_id]
-	var github : String = data.get("github","")
-	if github:
+	var github : String = data.get("github", "")
+	var size : int = data.get("size",0)
+	var crc32map_url : String = data.get("crc32_map_url","")
+	var fail : bool = false
+	do_compile = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
+	if display_wait_popup:
+		wait_popup.popup_centered()
+	if size > MB_to_swap_to_patcher and crc32map_url:
+		var curZipPath : String = pointers.ManifestV2.__match_mod_id_to_zip_path(mod_id)
+		var temp_zip_path : String = zip_folder + curZipPath.get_file()
+		var dir : Directory = Directory.new()
+		dir.copy(curZipPath, temp_zip_path)
+		
+		_get_github_progress("HEVLIB_UPDATES_FETCHING_CRC32_DATA",0,0,0)
+		patchy_http.request(crc32map_url)
+		var crc_data : Array = yield(patchy_http,"request_completed")
+		if crc_data[0] == OK and crc_data[1] == 200:
+			var zip_diff : Dictionary = bytes2var(crc_data[3])
+			var miniz : MINIZ = MINIZ.new()
+			miniz.open_read(temp_zip_path)
+			var comparison : Dictionary = miniz.compare_crc32_map(zip_diff)
+			miniz.close()
+			if not comparison.equal:
+				var removal_files : PoolStringArray = comparison.only_in_second
+				needed_individual_files = Array(comparison.only_in_first) + comparison.different.keys()
+				var added_files : Dictionary = yield(download_individual_files_for_zip(mod_id),"completed")
+				_get_github_progress("HEVLIB_UPDATES_WRITING_ZIP_FILE", 0.0, 0.0, 0.0)
+				miniz.open_append(temp_zip_path)
+				if removal_files:
+					miniz.remove_files(removal_files)
+				if added_files:
+					miniz.add_files_from_bytes(added_files,true)
+				miniz.close()
+				_downloaded_zip(temp_zip_path)
+		else:
+			fail = true
+	elif github:
 		http.download_file = zip_folder + data["file_name"]
 		http.request(github)
 		updating_percent = true
 		_get_github_progress("HEVLIB_GITHUB_PROGRESS_WAITING_ON_RESPONSE",0,0,0)
 	else:
+		fail = true
+	if fail:
 		var nod : Node = manager.no_download_popup
 		nod.dialog_text = TranslationServer.translate("HEVLIB_NO_DOWNLOAD_CONTENT") % TranslationServer.translate(mod_name)
 		nod.current_mod = self
 		nod.call_deferred("popup_centered")
-	if display_wait_popup:
-		wait_popup.popup_centered()
+
+var individual_file_download_ctr : int = 0
+var needed_individual_files : Array = Array()
+var total_files_downloaded_for_zip : int = 0
+var current_files_downloaded_for_zip : int = 0
+
+func download_individual_files_for_zip(mod_id : String) -> Dictionary:
+	if not needed_individual_files:
+		return Dictionary()
+	total_files_downloaded_for_zip = needed_individual_files.size()
+	
+	var out : Dictionary = Dictionary()
+	for i in int(min(total_files_downloaded_for_zip,OS.get_processor_count() - 2)):
+		var h : HTTPRequest = HTTPRequest.new()
+		var file_to_fetch : String = needed_individual_files.pop_back()
+		while file_to_fetch.get_extension() in dll_skip_ext:
+			file_to_fetch = needed_individual_files.pop_back()
+		var base_url : String = INDIVIDUAL_FILE_URL_BASE % (mod_id + "/" + file_to_fetch)
+		h.connect("request_completed",self,"individual_download_ret",[out, h, file_to_fetch, mod_id])
+		add_child(h)
+		h.request(base_url)
+		individual_file_download_ctr += 1
+	yield(self,"file_download_ret_finished")
+	return out
+
+signal file_download_ret_finished
+
+func individual_download_ret(result : int, response_code : int, headers : PoolStringArray, body : PoolByteArray, out_dict : Dictionary, this_http : HTTPRequest, file_to_fetch : String, mod_id : String):
+	if result == OK and response_code == 200:
+		out_dict[file_to_fetch] = pointers.Zip.__read_hlz(body, false, body.subarray(0,66))
+		current_files_downloaded_for_zip += 1
+	_get_github_progress(TranslationServer.translate("HEVLIB_UPDATES_FETCHING_FILES_FOR_ZIP") % [current_files_downloaded_for_zip, total_files_downloaded_for_zip], 0.0, 0.0, 0.0)
+	if needed_individual_files:
+		var next_file_to_fetch : String = needed_individual_files.pop_back()
+		var base_url : String = INDIVIDUAL_FILE_URL_BASE % (mod_id + "/" + next_file_to_fetch)
+		this_http.disconnect("request_completed",self,"individual_download_ret")
+		this_http.connect("request_completed",self,"individual_download_ret",[out_dict, this_http, next_file_to_fetch, mod_id])
+		this_http.request(base_url)
+		return
+	individual_file_download_ctr -= 1
+	if individual_file_download_ctr < 1:
+		emit_signal("file_download_ret_finished")
+	this_http.queue_free()
 
 func update_return(result : int, response_code : int,headers : PoolStringArray,body : PoolByteArray):
 	_get_github_progress("HEVLIB_GITHUB_PROGRESS_DOWNLOADED_FILE",0,0,0)
@@ -110,7 +204,6 @@ func _downloaded_zip(filepath : String):
 	pointers.needs_updates.erase(mod_id)
 	repos()
 	if filepath:
-		var do_compile : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile",false)
 		_get_github_progress("HEVLIB_GITHUB_PROGRESS_WRITE_COMPILE" if do_compile else "HEVLIB_GITHUB_PROGRESS_WRITE",0,0,0)
 		var state = pointers.FileAccess.__precache_mod_file(filepath,do_compile)
 		if state is GDScriptFunctionState:

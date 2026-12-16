@@ -251,7 +251,7 @@ int	compression_level [default: 6]
 		`same_count` -> (int) how many entries are equivalent.
 		`only_in_first` -> (PoolStringArray) paths of entries only found in the expected dictionary.
 		`only_in_second` -> (PoolStringArray) paths of entries only found in the zip file.
-		`different` -> (Dictionary) entries that are different between expected and the zip. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}
+		`different` -> (Dictionary) entries that are different between expected and the zip. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}`
 	
 	Zip must be opened with the ability to perform READ operations.
 
@@ -259,7 +259,7 @@ int	compression_level [default: 6]
 
   • Dictionary  compare_crc32_maps(expected : Dictionary, compare : Dictionary)
 	
-	Compares a CRC32 map against the currently open zip.
+	Compares a CRC32 map against a second map.
 	
 	CRC32 maps should be formatted as `{file_path (String) : CRC32 (int), ...}`. See `get_crc32_map()`
 	

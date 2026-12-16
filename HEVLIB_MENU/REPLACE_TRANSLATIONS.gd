@@ -2130,6 +2130,18 @@ const TRANSLATIONS = {
 		"HEVLIB_CONFIG_REMOVE_REMAPPED_FILES_DESC": {
 			"string": "When compiling is enabled, removes the old files that got remapped with compiled equivalents.\n\nThe sole exception to this rule are ModMain scripts, which require their literal file's existence to be ran, regardless of remapping.",
 			"version_hash": 1292706736
+		},
+		"HEVLIB_UPDATES_FETCHING_CRC32_DATA": {
+			"string": "Fetching CRC32 hashtable.",
+			"version_hash": 2740952420
+		},
+		"HEVLIB_UPDATES_FETCHING_FILES_FOR_ZIP": {
+			"string": "Downloaded %d / %d files.",
+			"version_hash": 3259342696
+		},
+		"HEVLIB_UPDATES_WRITING_ZIP_FILE": {
+			"string": "Writing zip file.",
+			"version_hash": 3395503946
 		}
 	},
 	"de": {

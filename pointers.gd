@@ -329,7 +329,9 @@ func fetch_mod_updates():
 						"new_version" : newVer,
 						"github" : fetchData.download_url,
 						"file_name" : fetchData.file_name,
-						"display" : fetchData.display
+						"display" : fetchData.display,
+						"size":fetchData.size,
+						"crc32_map_url":fetchData.crc32_map
 					}
 		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
 		file.store_string(var2str(p))
@@ -878,11 +880,14 @@ const KM_INPUT_CACHE = Dictionary()
 const KM_FORMATTED_VANBINDS_CACHE = Dictionary()
 const KM_BASE_ACTION_LIST = PoolStringArray()
 const MV2_MOD_ZIP_CACHE = Dictionary()
+const MV2_MOD_ZIP_LOWERCASE_CACHE = Dictionary()
 const MV2_MOD_DATA_CACHE = Dictionary()
 const MV2_MOD_DATA_CACHE_KEYS = PoolStringArray()
 const MV2_MOD_STATISTICS_CACHE = Dictionary()
 const MV2_MOD_FILE_CACHE = PoolStringArray()
 const MV2_MOD_FILE_TO_ID_CACHE = Dictionary()
+const MV2_MOD_ID_TO_FILE_CACHE = Dictionary()
+const MV2_MOD_ID_TO_ZIP_CACHE = Dictionary()
 const MV2_MOD_FILE_LOWERCASE_CACHE = Dictionary()
 const MV2_DISABLED_MODLET_CACHE = Dictionary()
 const MV2_ICON_FILENAME_CACHE = PoolStringArray()
@@ -1622,24 +1627,26 @@ class _ConfigDriver:
 		var reset_button : Node = null
 		if button.has_method("get_label"):
 			icon_button = button.get_label()
-		else: breakpoint
+		else:
+			breakpoint
 		if button.has_method("get_reset"):
 			reset_button = button.get_reset()
-		else: breakpoint
+		else:
+			breakpoint
 		
-		icon_button.focus_neighbour_top = "."
-		reset_button.focus_neighbour_top = "."
-		check_button.focus_neighbour_top = "."
-		icon_button.focus_neighbour_bottom = "."
-		reset_button.focus_neighbour_bottom = "."
-		check_button.focus_neighbour_bottom = "."
+		icon_button.focus_neighbour_top = NodePath(".")
+		reset_button.focus_neighbour_top = NodePath(".")
+		check_button.focus_neighbour_top = NodePath(".")
+		icon_button.focus_neighbour_bottom = NodePath(".")
+		reset_button.focus_neighbour_bottom = NodePath(".")
+		check_button.focus_neighbour_bottom = NodePath(".")
 		
 		if children.size() == 1:
 			return
 		elif pos == 0:
-			icon_button.focus_neighbour_top = "."
-			reset_button.focus_neighbour_top = "."
-			check_button.focus_neighbour_top = "."
+			icon_button.focus_neighbour_top = NodePath(".")
+			reset_button.focus_neighbour_top = NodePath(".")
+			check_button.focus_neighbour_top = NodePath(".")
 			var direction : int = 1
 			var neighbour : Node = parent.get_child(pos + direction)
 			var script : Script = neighbour.get_script()
@@ -1649,17 +1656,20 @@ class _ConfigDriver:
 						var label = neighbour.get_label(direction)
 						if label:
 							icon_button.focus_neighbour_bottom = icon_button.get_path_to(label)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour.has_method("get_reset"):
 						var reset = neighbour.get_reset(direction)
 						if reset:
 							reset_button.focus_neighbour_bottom = reset_button.get_path_to(reset)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour.has_method("get_focusable"):
 						var focusable = neighbour.get_focusable(direction)
 						if focusable:
 							check_button.focus_neighbour_bottom = check_button.get_path_to(focusable)
-					else: breakpoint
+					else:
+						breakpoint
 		elif pos == children.size() - 1:
 			var direction : int = -1
 			var neighbour : Node = parent.get_child(pos + direction)
@@ -1670,17 +1680,20 @@ class _ConfigDriver:
 						var label = neighbour.get_label(direction)
 						if label:
 							icon_button.focus_neighbour_top = icon_button.get_path_to(label)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour.has_method("get_reset"):
 						var reset = neighbour.get_reset(direction)
 						if reset:
 							reset_button.focus_neighbour_top = reset_button.get_path_to(reset)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour.has_method("get_focusable"):
 						var focusable = neighbour.get_focusable(direction)
 						if focusable:
 							check_button.focus_neighbour_top = check_button.get_path_to(focusable)
-					else: breakpoint
+					else:
+						breakpoint
 		else:
 			var direction1 : int = -1
 			var neighbour1 : Node = parent.get_child(pos + direction1)
@@ -1691,17 +1704,20 @@ class _ConfigDriver:
 						var label = neighbour1.get_label(direction1)
 						if label:
 							icon_button.focus_neighbour_top = icon_button.get_path_to(label)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour1.has_method("get_reset"):
 						var reset = neighbour1.get_reset(direction1)
 						if reset:
 							reset_button.focus_neighbour_top = reset_button.get_path_to(reset)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour1.has_method("get_focusable"):
 						var focusable = neighbour1.get_focusable(direction1)
 						if focusable:
 							check_button.focus_neighbour_top = check_button.get_path_to(focusable)
-					else: breakpoint
+					else:
+						breakpoint
 			var direction2 : int = 1
 			var neighbour2 : Node = parent.get_child(pos + direction2)
 			var script : Script = neighbour2.get_script()
@@ -1711,17 +1727,21 @@ class _ConfigDriver:
 						var label = neighbour2.get_label(direction2)
 						if label:
 							icon_button.focus_neighbour_bottom = icon_button.get_path_to(label)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour2.has_method("get_reset"):
 						var reset = neighbour2.get_reset(direction2)
 						if reset:
 							reset_button.focus_neighbour_bottom = reset_button.get_path_to(reset)
-					else: breakpoint
+					else:
+						breakpoint
 					if neighbour2.has_method("get_focusable"):
 						var focusable = neighbour2.get_focusable(direction2)
 						if focusable:
 							check_button.focus_neighbour_bottom = check_button.get_path_to(focusable)
-					else: breakpoint
+					else:
+						breakpoint
+	
 	var mk_c : bool = false
 	static func __change_made():
 		non_static["pointers"].ConfigDriver.mk_c = true
@@ -1730,16 +1750,13 @@ class _ConfigDriver:
 		if mk_c:
 			var shs : int = settings.hash()
 			if shs != settingsHash:
-				__input_change_made()
-				__subscribed_changes()
+				input_change_made()
+				subscribed_changes()
 				emit_signal("cd_config_changed")
 				settingsHash = shs
 			mk_c = false
 	
-	static func __subscribed_changes():
-		var base : _ConfigDriver = non_static["pointers"].ConfigDriver
-		var changes : Dictionary = base.changes
-		var subscriptions : Dictionary = base.subscriptions
+	func subscribed_changes():
 		var subKeys : PoolStringArray = PoolStringArray(subscriptions.keys())
 		for i in changes.keys():
 			if i in subKeys:
@@ -1758,15 +1775,10 @@ class _ConfigDriver:
 	
 	var cached_input_config_names : Dictionary = Dictionary()
 	
-	static func __input_change_made():
+	func input_change_made():
 		var ic : Array = Array()
-		var inputnames : Dictionary = Dictionary()
 		var pointers : HevLibPointers = non_static["pointers"]
-		var base : _ConfigDriver = pointers.ConfigDriver
-		var cached_input_config_names : Dictionary = base.cached_input_config_names
-		if cached_input_config_names:
-			inputnames = cached_input_config_names
-		else:
+		if not cached_input_config_names:
 			var ax : Dictionary = pointers.ManifestV2.__get_manifest_cache()
 			for sect in ax.keys():
 				var dv : Dictionary = ax[sect]
@@ -1782,9 +1794,8 @@ class _ConfigDriver:
 							elif not sec in cached_input_config_names[n]:
 								cached_input_config_names[n][sec] = Array()
 							cached_input_config_names[n][sec].append(setting)
-			inputnames = cached_input_config_names
-		for n in inputnames.keys():
-			var nd : Dictionary = inputnames[n]
+		for n in cached_input_config_names.keys():
+			var nd : Dictionary = cached_input_config_names[n]
 			for sec in nd.keys():
 				var sc : Array = nd[sec]
 				for setting in sc:
@@ -1800,9 +1811,9 @@ class _ConfigDriver:
 						__store_value(n,sec,setting,out)
 					ic.append(str(n) + str(sec) + str(setting) + str(out))
 		var shs : int = ic.hash()
-		if shs != base.settingsInputHash:
-			base.emit_signal("cd_input_changed")
-			base.settingsInputHash = shs
+		if shs != settingsInputHash:
+			emit_signal("cd_input_changed")
+			settingsInputHash = shs
 	
 	static func __subscribe_to_setting_change(method : String,object : Object,id : String,section : String,setting : String):
 		var pointers : HevLibPointers = non_static["pointers"]
@@ -3526,7 +3537,7 @@ class _Equipment:
 		var sfaKeys : PoolStringArray = PoolStringArray(slots_for_adding_dict.keys())
 		for m in sfaKeys:
 			var slot : Dictionary = slots_for_adding_dict[m]
-			var format : Array = __make_slot_for_scene(slot)
+			var format : Array = make_slot_for_scene(slot)
 			
 			# FUTURE ME: Write a mod that tag modifies a modded slot, need to double check functionality of this code + define types
 			for data in tag_modifications:
@@ -3600,7 +3611,7 @@ class _Equipment:
 			if slot.get("add_vanilla_equipment",true):
 				for item in vanilla_equipment:
 					if confirm_equipment(item, slot.get("slot_type",""), slot.get("alignment",""), slot.get("restriction",""), PoolStringArray(slot_allowed_equipment.get(slot.get("slot_node_name",""),PoolStringArray()))):
-						equipment_format.append(__make_equipment_for_scene(item, slot.get("slot_node_name",""), slot.get("system_slot","")))
+						equipment_format.append(make_equipment_for_scene(item, slot.get("slot_node_name",""), slot.get("system_slot","")))
 		for slot in all_slot_node_names:
 			if slot in slot_allowed_equipment:
 				for item in ADD_EQUIPMENT_ITEMS:
@@ -3621,7 +3632,7 @@ class _Equipment:
 						restriction = sd.get("restriction","")
 						system_slot = sd.get("system_slot","")
 					if confirm_equipment(item, slot_type, alignment, restriction, PoolStringArray(slot_allowed_equipment.get(slot,PoolStringArray()))):
-						var string : String = __make_equipment_for_scene(item, slot, system_slot)
+						var string : String = make_equipment_for_scene(item, slot, system_slot)
 						var this_sys : String = item.get("system","")
 						var this_type : String = item.get("equipment_type","")
 						if this_sys and this_type:
@@ -4371,7 +4382,7 @@ script = ExtResource( 4 )"""
 					return true
 		return false
 	
-	func __make_equipment_for_scene(equipment_data : Dictionary, slot_node_name : String, system_slot : String) -> String:
+	func make_equipment_for_scene(equipment_data : Dictionary, slot_node_name : String, system_slot : String) -> String:
 		var num_val : int = equipment_data.get("num_val", -1)
 		var system : String = equipment_data.get("system", "")
 		var capability_lock : bool = equipment_data.get("capability_lock", false)
@@ -4451,7 +4462,7 @@ script = ExtResource( 4 )"""
 			base += "[node name=\"System\" parent=\"HBox\" index=\"0\"]\nmodulate = Color( %f, %f, %f, %f )" % [normal_color.r,normal_color.g,normal_color.b,normal_color.a]
 		return base
 	
-	func __make_slot_for_scene(slot_data : Dictionary) -> Array:
+	func make_slot_for_scene(slot_data : Dictionary) -> Array:
 		var systemSlot : String = slot_data.get("system_slot", "")
 		var slotNodeName : String = slot_data.get("slot_node_name", "MISSING_SLOT_NAME")
 		var slotDisplayName : String = slot_data.get("slot_display_name", "SLOT_MISSING_DATA")
@@ -4512,7 +4523,7 @@ script = ExtResource( 4 )"""
 		base += "\n\n[node name=\"CheckButton\" parent=\"VB/MarginContainer/ScrollContainer/MarginContainer/Items/%s/VBoxContainer/HBoxContainer\"]\ntext = \"%s\"" % [slotNodeName,slotDisplayName]
 		
 		if hasNone:
-			base += "\n\n" + __make_equipment_for_scene({"system" : "SYSTEM_NONE","default" : true,"name" : "None"}, slotNodeName, systemSlot)
+			base += "\n\n" + make_equipment_for_scene({"system" : "SYSTEM_NONE","default" : true,"name" : "None"}, slotNodeName, systemSlot)
 		return [
 			base,
 			"[editable path=\"VB/MarginContainer/ScrollContainer/MarginContainer/Items/%s\"]" % slotNodeName,
@@ -5432,7 +5443,10 @@ class _ManifestV2:
 						modZipProcessing.append({"object" : base,"method" : "get_mod_zip_content","args" : [modFSPath,pointers]})
 				dir.list_dir_end()
 				for i in pointers.Threading.__request_multiple_threads(modZipProcessing,true,true):
-					MV2_MOD_ZIP_CACHE[i[0]] = i[1]
+					var mod_path : String = i[0]
+					var zip_path : String = i[1]
+					MV2_MOD_ZIP_CACHE[mod_path] = zip_path
+					MV2_MOD_ZIP_LOWERCASE_CACHE[mod_path.to_lower()] = zip_path
 				var hls : String = __match_mod_path_to_zip("res://HevLib/ModMain.gd")
 				if hls and hls.get_file() != "HevLib.zip":
 					pointers.l("WARNING: HevLib zip filename not using standard name, incorrect file likely.", "pointers.ManifestV2")
@@ -5452,8 +5466,10 @@ class _ManifestV2:
 					var md : Dictionary = mod_entry["manifest"]["manifest_data"]
 					var mid : String = md["mod_information"].get("id","")
 					if mid:
+						MV2_MOD_ID_TO_FILE_CACHE[mid] = mdsc
 						MV2_MOD_FILE_TO_ID_CACHE[mdsc.to_lower()] = mid
 						MV2_MOD_FILE_LOWERCASE_CACHE[mdsc.to_lower()] = mdsc
+						MV2_MOD_ID_TO_ZIP_CACHE[mid] = mod_entry["zip_path"]
 						if "tags" in md.keys():
 							for tag in md["tags"]:
 								if tag in stat_tags:
@@ -5847,7 +5863,16 @@ class _ManifestV2:
 		return false
 	
 	static func __match_mod_path_to_zip(mod_main_path : String) -> String:
-		return MV2_MOD_ZIP_CACHE.get(mod_main_path,"")
+		return MV2_MOD_ZIP_CACHE.get(mod_main_path, "")
+	
+	static func __match_lowercase_mod_path_to_zip(mod_main_path : String) -> String:
+		return MV2_MOD_ZIP_LOWERCASE_CACHE.get(mod_main_path.to_lower(), "")
+	
+	static func __match_mod_id_to_mod_path(mod_id : String) -> String:
+		return MV2_MOD_ID_TO_FILE_CACHE.get(mod_id, "")
+	
+	static func __match_mod_id_to_zip_path(mod_id : String) -> String:
+		return MV2_MOD_ID_TO_ZIP_CACHE.get(mod_id, "")
 	
 	static func sortModList(a : Dictionary,b : Dictionary):
 		var c1 : int = a["priority"]
@@ -6354,28 +6379,9 @@ class _ManifestV2:
 		return MV2_MANIFEST_CACHE[file_path].duplicate(true)
 	
 	static func __get_mod_by_id(id : String, case_sensitive : bool = true) -> Dictionary:
-		var path : String = ""
-		var pathSplit : PoolStringArray = PoolStringArray()
-		var pthSize : int = 0
-		for i in MV2_MOD_FILE_CACHE:
-			if __match_mod_file_path_to_id(i) == id:
-				if path:
-					var split : PoolStringArray = i.split("/",false)
-					var splSize : int = split.size()
-					if splSize < pthSize:
-						path = i
-						pathSplit = split
-						pthSize = pathSplit.size()
-					elif splSize == pthSize and i < path:
-						path = i
-						pathSplit = split
-						pthSize = pathSplit.size()
-				else:
-					path = i
-					pathSplit = i.split("/",false)
-					pthSize = pathSplit.size()
+		var path : String = __match_mod_id_to_mod_path(id)
 		if path:
-			return __get_mod_data()[MV2_MOD_FILE_LOWERCASE_CACHE[path]].duplicate(true)
+			return __get_mod_data()[path].duplicate(true)
 		return Dictionary()
 	
 	

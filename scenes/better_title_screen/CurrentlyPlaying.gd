@@ -37,11 +37,14 @@ func _enter_tree() -> void:
 
 onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
+var is_ready : bool = false
 func _ready():
 	if hl_currhider_uinit:
 		pointers.log_double_load_error(get_script().resource_path)
 	hl_currhider_uinit = true
 	set_process(true)
+	is_ready = true
+
 func _process(delta : float):
 	var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
 	var mod_menu : Node
@@ -54,16 +57,17 @@ func _process(delta : float):
 	set_process(false)
 
 func display():
-	var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
-	var mod_menu : Node
-	if groups:
-		mod_menu = groups[0]
-	if not mod_menu:
-		mod_menu = CurrentGame.get_tree().get_root().find_node("ModMenu", true, false)
-	if mod_menu and mod_menu.visible:
-		visible = false
-		return
-	if pointers.ConfigDriver.__get_value("HevLib", "HEVLIB_CONFIG_SECTION_POINTERS", "show_currently_playing",true):
-		.display()
-	else:
-		visible = false
+	if is_ready:
+		var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
+		var mod_menu : Node
+		if groups:
+			mod_menu = groups[0]
+		if not mod_menu:
+			mod_menu = CurrentGame.get_tree().get_root().find_node("ModMenu", true, false)
+		if mod_menu and mod_menu.visible:
+			visible = false
+			return
+		if pointers.ConfigDriver.__get_value("HevLib", "HEVLIB_CONFIG_SECTION_POINTERS", "show_currently_playing",true):
+			.display()
+		else:
+			visible = false

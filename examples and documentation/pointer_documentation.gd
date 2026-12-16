@@ -156,12 +156,6 @@ class ConfigDriver:
 		"__change_made" : {
 			"description":"Marks the config as needing to be saved on the next physics frame.",
 		},
-		"__subscribed_changes" : {
-			"description":"Internal method used to process any changes for objects subscribed to a setting change",
-		},
-		"__input_change_made" : {
-			"description":"Internal method used to process any changes made specifically to input type configs",
-		},
 		"__subscribe_to_setting_change" : {
 			"description":"Connects an object to call a method when a specific setting has been changed",
 			"args":[
@@ -662,31 +656,6 @@ class DriverManagement:
 			],
 			"return" : [
 				"Dictionary: The content of the driver."
-			]
-		},
-	}
-
-class Equipment:
-	const description = "Contains internal methods used for creating equipment scenes. Use at your own discretion"
-	const methods = {
-		"__make_equipment_for_scene" : {
-			"description":"Internal method for creating a scene string for an equipment item to be added to an Upgrades.tscn scene package.",
-			"args":[
-				"equipment_data -> (Dictionary) the dictionary containing equipment item data",
-				"slot_node_name -> (String) the node name for the slot the equipment is being added to",
-				"system_slot -> (String) the ship slot the equipment is being added to"
-			],
-			"return":[
-				"String containing a full equipment item"
-			]
-		},
-		"__make_slot_for_scene" : {
-			"description":"Internal method for creating a scene string for a slot to be added to an Upgrades.tscn scene package.",
-			"args":[
-				"slot_data -> (Dictionary) dictionary containing slot data"
-			],
-			"return":[
-				"Array containing a full slot item"
 			]
 		},
 	}

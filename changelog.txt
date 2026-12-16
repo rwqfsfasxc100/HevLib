@@ -1,3 +1,41 @@
+[1.18.23]
+
+1=* Added `ManifestV2`.`__match_lowercase_mod_path_to_zip`
+1.1=* A case-insensitive equivalent to `ManifestV2`.`__match_mod_path_to_zip`
+1.2=* Makes use with `ManifestV2`.`__match_mod_file_path_to_id` easier
+2=* Added `ManifestV2`.`__match_mod_id_to_mod_path`
+2.1=* Directly pairs a mod ID to its mod file.
+3=* Added `ManifestV2`.`__match_mod_id_to_zip_path`
+3.1=* Matches a mod ID to its source zip file.
+4=* Removed all remaining internals-only functions from the docs.
+5=* Fixed issue with save settings buttons that don't use `popup_path`
+6=* Updated github fetcher entry icons to only load as PNG due to UpdateDB converting all icons to PNG
+7=* Removed old code used by GitHub and WebTranslate classes
+8=* Added comparison functions to the MINIZ library
+8.1=* Used to simplify and speed up checksums between zip files.
+8.2=* `get_crc32_map()`:
+8.2.1=* Returns the CRC32 map of the open zip.
+8.2.2=* CRC32 map will be formatted as `{file_path (String) : CRC32 (int), ...}`
+8.2.3=* Zip must be opened with the ability to perform READ operations.
+8.3=* `compare_crc32_map()`:
+8.3.1=* Compares a CRC32 map against the currently open zip.
+8.3.2=* `expected` -> (Dictionary) the CRC32 dictionary to compare with. See `get_crc32_map()`
+8.3.3=* `verify` (optional) -> (bool) whether to recalculate the CRC32 checksums rather than using the zip's current checksums.
+8.3.4=* Returns a dictionary containing comparison data:
+8.3.4.1=* `equal` -> (bool) whether the CRC32 map is equivalent to the zip's data.
+8.3.4.2=* `same_count` -> (int) how many entries are equivalent.
+8.3.4.3=* `only_in_first` -> (PoolStringArray) paths of entries only found in the expected dictionary.
+8.3.4.4=* `only_in_second` -> (PoolStringArray) paths of entries only found in the zip file.
+8.3.4.5=* `different` -> (Dictionary) entries that are different between expected and the zip. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}`
+8.4=* `compare_crc32_maps()`:
+8.4.1=* Compares a CRC32 map against a second map.
+8.4.2=* See `get_crc32_map()` and `compare_crc32_map()` for input and output formatting.
+8.4.3=* `expected` -> (Dictionary) the CRC32 dictionary to compare with.
+8.4.4=* `compare` -> (Dictionary) the CRC32 dictionary to compare against.
+8.4.5=* Returns a dictionary containing comparison data with the same format as `compare_crc32_map()`
+9=* Updates of large mods (>= 1 MB) will now only download the changed files and be patched directly rather than redownloading the entire zip every time.
+9.1=* This should improve the time taken to download large mods or when on very slow networks.
+
 [1.18.22]
 
 1=* Fixed severe memory leak caused by async thread calls.
@@ -183,7 +221,7 @@
 9.4.9=* `headers` -> (Dictionary) Dictionary containing the response's headers, formatted as `{<header> : <content>}`
 9.4.10=* `body` -> (PoolByteArray) The data from the response, if any.
 9.5=* `__parse_url`:
-9.5.1=* Handles an input URL and creates a dictionay that can be used for granular requests via HTTPClients.
+9.5.1=* Handles an input URL and creates a dictionary that can be used for granular requests via HTTPClients.
 9.5.2=* `url` -> (String) The URL to process.
 9.5.3=* Returns a dictionary that contains the `host`, `port`, `path`, and `use_ssl` properties of the URL.
 
