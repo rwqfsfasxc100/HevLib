@@ -436,34 +436,34 @@ func storeLogCache():
 		file.close()
 		logCache.clear()
 
-const prop_type : Dictionary = {
-	TYPE_AABB: "AABB",
-	TYPE_ARRAY: "Array",
-	TYPE_BASIS: "Basis",
-	TYPE_BOOL: "bool",
-	TYPE_COLOR: "Color",
-	TYPE_COLOR_ARRAY: "PoolColorArray",
-	TYPE_DICTIONARY: "Dictionary",
-	TYPE_INT: "int",
-	TYPE_INT_ARRAY: "PoolIntArray",
-	TYPE_NIL: "null",
-	TYPE_NODE_PATH: "NodePath",
-	TYPE_OBJECT: "Object",
-	TYPE_PLANE: "Plane",
-	TYPE_QUAT: "Quat",
-	TYPE_RAW_ARRAY: "PoolByteArray",
-	TYPE_REAL: "float",
-	TYPE_REAL_ARRAY: "PoolRealArray",
-	TYPE_RECT2: "Rect2",
-	TYPE_RID: "RID",
-	TYPE_STRING: "String",
-	TYPE_STRING_ARRAY: "PoolStringArray",
-	TYPE_TRANSFORM: "Transform",
-	TYPE_TRANSFORM2D: "Transform2D",
-	TYPE_VECTOR2: "Vector2",
-	TYPE_VECTOR2_ARRAY: "PoolVector2Array",
-	TYPE_VECTOR3: "Vector3",
-	TYPE_VECTOR3_ARRAY: "PoolVector3Array",
+const BUILTIN_TYPE_REF : Dictionary = {
+	TYPE_AABB : "AABB",
+	TYPE_ARRAY : "Array",
+	TYPE_BASIS : "Basis",
+	TYPE_BOOL : "bool",
+	TYPE_COLOR : "Color",
+	TYPE_COLOR_ARRAY : "PoolColorArray",
+	TYPE_DICTIONARY : "Dictionary",
+	TYPE_INT : "int",
+	TYPE_INT_ARRAY : "PoolIntArray",
+	TYPE_NIL : "null",
+	TYPE_NODE_PATH : "NodePath",
+	TYPE_OBJECT : "Object",
+	TYPE_PLANE : "Plane",
+	TYPE_QUAT : "Quat",
+	TYPE_RAW_ARRAY : "PoolByteArray",
+	TYPE_REAL : "float",
+	TYPE_REAL_ARRAY : "PoolRealArray",
+	TYPE_RECT2 : "Rect2",
+	TYPE_RID : "RID",
+	TYPE_STRING : "String",
+	TYPE_STRING_ARRAY : "PoolStringArray",
+	TYPE_TRANSFORM : "Transform",
+	TYPE_TRANSFORM2D : "Transform2D",
+	TYPE_VECTOR2 : "Vector2",
+	TYPE_VECTOR2_ARRAY : "PoolVector2Array",
+	TYPE_VECTOR3 : "Vector3",
+	TYPE_VECTOR3_ARRAY : "PoolVector3Array",
 }
 
 func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
@@ -480,7 +480,7 @@ func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
 				var func_data : Dictionary = {"description":"","args":Array(),"return":Array()}
 				for argument in function.args:
 					var type : int = argument.type
-					var type_string : String = (prop_type[type]) if (type != 17) else (argument["class_name"])
+					var type_string : String = (BUILTIN_TYPE_REF[type]) if (type != 17) else (argument["class_name"])
 					func_data.args.append("%s {is_optional}-> (%s) " % [argument.name, type_string])
 				var default_size : int = function.default_args.size()
 				var offset : int = function.args.size() - default_size
@@ -493,7 +493,7 @@ func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
 				if function.return.type:
 					var type : int = function.return.type
 					var ret_data : Dictionary = function.return
-					func_data.return.append(((prop_type[type]) if (type != 17) else (ret_data["class_name"])) + ": ")
+					func_data.return.append(((BUILTIN_TYPE_REF[type]) if (type != 17) else (ret_data["class_name"])) + ": ")
 				if func_data:
 					this_lib_dict[funcname] = func_data
 		if this_lib_dict:
