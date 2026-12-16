@@ -82,7 +82,7 @@ func create():
 	
 	buttons.append_array(pointers.Equipment.save_button_cache)
 	for button in buttons:
-		var popup_path : String = button.get("popup_path","")
+		var popup_path = button.get("popup_path")
 		var BUTTON : Button = Button.new()
 		var displayname : String = button.get("display_name","MISSING_BUTTON_NAME")
 		var tooltip : String = button.get("tooltip","")
@@ -100,7 +100,7 @@ func create():
 				"SAVE_BUTTON":
 					BUTTON.connect("pressed",sender,method)
 					connections["SAVE_BUTTON"].append({BUTTON:["pressed",sender,method]})
-		else:
+		elif popup_path is String:
 			if pointers.DataFormat.__load_if_can(popup_path):
 				var popup = pointers.DataFormat.__get_load().instance()
 				if button.get("send_additional_info",false):

@@ -34,11 +34,12 @@ extends Label
 func clear():
 	text = "HEVLIB_PLEASE_WAIT"
 	set_process(false)
+
 var download_text : String = ""
 var current_mod_text : String = ""
 var frameCounter : float = 0.0
 
-func _get_github_progress(response : String,percent : float,bytes_downloaded : int,total_bytes : int):
+func _get_github_progress(response : String, percent : float, bytes_downloaded : int, total_bytes : int):
 	var txt : String = ""
 	frameCounter = 0.0
 	match response:

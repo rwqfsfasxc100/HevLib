@@ -88,6 +88,7 @@ func redisplay_boxes():
 			i.visible = false
 
 func _ready():
+	set_process(false)
 	get_tree().get_root().connect("size_changed", self, "_on_resize")
 	for i in achievement_names:
 		var box : HBoxContainer = achievement_box.instance()

@@ -178,7 +178,7 @@ func _request_completed(result, response_code, headers, body):
 			yield(state,"completed")
 		http.download_file = ""
 		this_zip_filename = ""
-		set_physics_process(true)
+		set_physics_process(false)
 		this_zip_url = ""
 		list.WAIT.hide()
 		list.WAIT_LABEL.clear()

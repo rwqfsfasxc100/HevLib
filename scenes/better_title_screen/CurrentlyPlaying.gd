@@ -32,27 +32,26 @@
 extends "res://menu/CurrentlyPlaying.gd"
 
 var hl_currhider_uinit : bool = false
-var is_ready : bool = false
-var pointers : HevLibPointers
 func _enter_tree() -> void:
-	pointers = ModLoader._savedObjects[0]
+	set_process(false)
+
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func _ready():
 	if hl_currhider_uinit:
 		pointers.log_double_load_error(get_script().resource_path)
 	hl_currhider_uinit = true
-	is_ready = true
+	set_process(true)
 func _process(delta : float):
-	if is_ready:
-		var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
-		var mod_menu : Node
-		if groups:
-			mod_menu = groups[0]
-		if not mod_menu:
-			mod_menu = CurrentGame.get_tree().get_root().find_node("ModMenu", true, false)
-		if mod_menu:
-			mod_menu.connect("visibility_changed", self , "display")
-		set_process(false)
+	var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
+	var mod_menu : Node
+	if groups:
+		mod_menu = groups[0]
+	if not mod_menu:
+		mod_menu = CurrentGame.get_tree().get_root().find_node("ModMenu", true, false)
+	if mod_menu:
+		mod_menu.connect("visibility_changed", self , "display")
+	set_process(false)
 
 func display():
 	var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
