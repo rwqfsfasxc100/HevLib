@@ -26,6 +26,7 @@
 8.3.4.3=* `only_in_first` -> (PoolStringArray) paths of entries only found in the expected dictionary.
 8.3.4.4=* `only_in_second` -> (PoolStringArray) paths of entries only found in the zip file.
 8.3.4.5=* `different` -> (Dictionary) entries that are different between expected and the zip. Formatted as `{path : [<expected CRC32>, <zip CRC32>]}`
+8.3.5=* Zip must be opened with the ability to perform READ operations.
 8.4=* `compare_crc32_maps()`:
 8.4.1=* Compares a CRC32 map against a second map.
 8.4.2=* See `get_crc32_map()` and `compare_crc32_map()` for input and output formatting.
