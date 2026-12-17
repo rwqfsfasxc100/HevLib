@@ -569,6 +569,7 @@ const VANILLA_MOD_ENTRY_DATA = {
 	"drivers":Dictionary(),
 	"mod_type":"mod",
 	"enabled":true,
+	"master_locale":"en",
 }
 const ANNOYING_AS_FUCK_ACHIEVEMENTS = { # These achievements aren't marked as needing stats in the achievement file, but need them anyway
 	"DIVER_10" : 10,
