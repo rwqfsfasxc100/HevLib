@@ -36,6 +36,7 @@
 9=* Updates of large mods (>= 1 MB) will now only download the changed files and be patched directly rather than redownloading the entire zip every time.
 9.1=* This should improve the time taken to download large mods or when on very slow networks.
 10=* Reworked dll caching due to issues caused by using two different installations.
+11=* The restart performed after copying updated mods is now ran considerably earlier, which should skip a lot of unnecessary loading.
 
 [1.18.22]
 

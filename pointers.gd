@@ -162,6 +162,9 @@ func _init(e,v,w,cn,cd):
 		mod_upd_registry = str2var(file.get_as_text(true))
 		file.close()
 	
+	if FileAccess.__load_precached_mods():
+		return
+	
 	complementary = ManifestV2.__check_complementary()
 	dependancies = ManifestV2.__check_dependancies()
 	conflicts = ManifestV2.__check_conflicts()
@@ -169,9 +172,6 @@ func _init(e,v,w,cn,cd):
 	complementary_keys = PoolStringArray(complementary.keys())
 	dependancies_keys = PoolStringArray(dependancies.keys())
 	conflicts_keys = PoolStringArray(conflicts.keys())
-	
-	if FileAccess.__load_precached_mods():
-		return
 	
 	ConfigDriver.load_configs()
 	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons", self, "HevLib", "HEVLIB_CONFIG_SECTION_EQUIPMENT", "double_tap_weapons")
