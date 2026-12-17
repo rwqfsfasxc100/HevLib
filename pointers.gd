@@ -104,15 +104,6 @@ const CLASS_DECAST_NAMES = PoolStringArray()
 const CLASS_DECAST_REF = Dictionary()
 
 func _init(e,v,w,cn,cd):
-	var miniz : MINIZ = MINIZ.new()
-	miniz.open_read("C:/Program Files (x86)/Steam/steamapps/common/dV Rings of Saturn/mods/HevLib.zip")
-	var c1 : Dictionary = miniz.get_crc32_map(true)
-	miniz.close()
-	miniz.open_read("C:/Users/ben/Downloads/HevLib.zip")
-	var c2 : Dictionary = miniz.get_crc32_map(true)
-	miniz.close()
-	var rt = JSON.print(miniz.compare_crc32_maps(c1,c2),"\t")
-	breakpoint
 	if is_editor:
 		var mods_empty : bool = not w._modZipFiles.empty()
 		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","compile", mods_empty)
