@@ -2,7 +2,6 @@
 
 1=* Added `ManifestV2`.`__match_lowercase_mod_path_to_zip`
 1.1=* A case-insensitive equivalent to `ManifestV2`.`__match_mod_path_to_zip`
-1.2=* Makes use with `ManifestV2`.`__match_mod_file_path_to_id` easier
 2=* Added `ManifestV2`.`__match_mod_id_to_mod_path`
 2.1=* Directly pairs a mod ID to its mod file.
 3=* Added `ManifestV2`.`__match_mod_id_to_zip_path`
