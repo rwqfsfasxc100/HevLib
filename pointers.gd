@@ -402,10 +402,10 @@ const _savedTranslations = Array()
 # Logging function used for cases where critial info must not be overwritten by game logs
 # cycling back to dv_log_0 (and yes this is from a specific bug report with AI slop code,
 # you didn't ask for permission to use any of my code in an LLM so fuck you)
-var logCache : PoolStringArray = PoolStringArray()
+const logCache = PoolStringArray()
 var messageNr : int = 0
 const messagesPerFile = 1000.0
-func l(msg : String, title : String = "",vanilla_log : bool = true):
+func l(msg : String, title : String = "", vanilla_log : bool = true):
 	if vanilla_log:
 		Debug.l(("[%s]: %s" % [title, msg]) if title else msg)
 	logCache.append("[%s]: %s" % [("%s %s" % [Debug.timeString(),title]) if title else Debug.timeString(),msg])
@@ -601,7 +601,7 @@ const SPOILER_ACHIEVEMENTS = PoolStringArray([
 	"PLAYSTYLE_B8BACK",
 	"PLAYSTYLE_CRAZYIVAN",
 	"STORY_LOTR_DESTROYED",
-	"STORY_INFILTRATE"
+	"STORY_INFILTRATE",
 ])
 const INCORRECT_MOD_PATH_ERR = "The following mod(s) expect a specific file path, however are located at a different resource path than what it expects:\n\n%s\n\nPlease make sure you have downloaded the mod(s) correctly, and restart the game. If you have any further issues, please ask in the ∆V Discord [https://discord.gg/dv]"
 const INCOMPATIBLE_MOD_ERR = "The following mods have issues with the currently installed mods and are unable to run as a result. This can be due to incorrect/out-of-date mod versions, missing mods, or mods that aren't compatible.\n%s\nPlease ensure all requirements are met before being able to launch the game."
@@ -929,10 +929,6 @@ class _Achievements:
 	
 	# Fetches data from a specific achievement.
 	static func __get_achievement_data(achievementID : String) -> Dictionary:
-		var playtimeStats : Array = Achivements.playtimeStats
-		var statsWithAchievements : Dictionary = Achivements.statsWithAchievements
-		var storyAchievements : Array = Achivements.storyAchievements
-		
 		var stat : String = ""
 		var limit : float = -1.0
 		var additional_stat_data = null
@@ -940,6 +936,7 @@ class _Achievements:
 		# If the achievement is related to ship/equipment playtime,
 		# define the associated stat and limit to reach for the achievement
 		# and set the additional stat data part to the associated ship/equipment names
+		var playtimeStats : Array = Achivements.playtimeStats
 		for p in Achivements.playtimeAchievements:
 			if p[2] == achievementID:
 				for o in playtimeStats:
@@ -952,6 +949,7 @@ class _Achievements:
 		# If the achievement isn't playtime, check to see if it's related to other stats
 		# and define the stat and limit
 		if not stat:
+			var statsWithAchievements : Dictionary = Achivements.statsWithAchievements
 			for a in statsWithAchievements.keys():
 				var ps : Dictionary = statsWithAchievements[a]
 				for s in ps:
@@ -964,7 +962,7 @@ class _Achievements:
 		# If it's not a stat-based achievement, see if it's a story-related achievement and
 		# set the additional stat data to the dictionary containing story names and limits
 		if not stat:
-			for a in storyAchievements:
+			for a in Achivements.storyAchievements:
 				if a[1] == achievementID:
 					additional_stat_data = a[0].duplicate(true)
 					break
