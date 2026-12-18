@@ -6602,7 +6602,8 @@ class _ManifestV2:
 			last = bytes2var(file.get_buffer(file.get_len()))
 			file.close()
 		var all_mods : Dictionary = __get_mod_data()
-		for mod in __get_mod_list_keys():
+		var modKeys : PoolStringArray = __get_mod_list_keys()
+		for mod in modKeys:
 			var data : Dictionary = all_mods[mod]
 			if data["manifest"]["has_manifest"] and data["manifest"]["manifest_version"] >= 2.0:
 				var manifest : Dictionary = data["manifest"]["manifest_data"]
@@ -6629,7 +6630,7 @@ class _ManifestV2:
 		
 		
 		var mods : Dictionary = Dictionary()
-		for mod in __get_mod_list_keys():
+		for mod in modKeys:
 			var data : Dictionary = all_mods[mod]
 			if data["manifest"]["has_manifest"] and data["manifest"]["manifest_version"] >= 2.0:
 				var manifest : Dictionary = data["manifest"]["manifest_data"]
@@ -8341,7 +8342,8 @@ class _SafeMode:
 		var data = null
 		
 		var salt : PoolByteArray = pointers.DataFormat.__reserve_in_array(PoolByteArray(),67)
-		var vver : String = str(VANILLA_VERSION)
+		var vver : String = "%d.%d.%d § %d" % (Array(VANILLA_VERSION) + [HEVLIB_CACHE_VERSION])
+		var offset : int = int(min(67,vver.length()))
 		for i in vver.length():
 			salt[i] = ord(vver[i])
 		if file.file_exists(SAFEMODE_DATA_PATH):
@@ -9504,6 +9506,22 @@ class _Zip:
 		if PoolByteArray(stream.get_data(67)[1]) != (salt if salt else ("HLS" + (OS.get_unique_id() + "%d.%d.%d" % Array(pointers.DataFormat.__get_vanilla_version()) + pointers.version_string).sha256_text()).to_ascii()):
 			pointers.l("ZIP ERROR: SALT IS CORRUPTED")
 			return null
+		var sz : int = stream.get_64()
+		var tot : int = stream.get_64()
+		var bytes : PoolByteArray = stream.get_data(tot)[1].decompress(sz,1)
+		if bytes:
+			return bytes2var(bytes, permit_objects)
+		pointers.l("ZIP ERROR: CANNOT READ HLZ")
+		return null
+	
+	static func __read_hlz_as_raw(data : PoolByteArray, permit_objects : bool = false):
+		var pointers : HevLibPointers = non_static["pointers"]
+		if data.size() < 83:
+			pointers.l("ZIP ERROR: HLZ IS EMPTY")
+			return null
+		var stream : StreamPeerBuffer = StreamPeerBuffer.new()
+		stream.put_data(data)
+		stream.seek(67)
 		var sz : int = stream.get_64()
 		var tot : int = stream.get_64()
 		var bytes : PoolByteArray = stream.get_data(tot)[1].decompress(sz,1)
