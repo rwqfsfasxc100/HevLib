@@ -9514,22 +9514,6 @@ class _Zip:
 		pointers.l("ZIP ERROR: CANNOT READ HLZ")
 		return null
 	
-	static func __read_hlz_as_raw(data : PoolByteArray, permit_objects : bool = false):
-		var pointers : HevLibPointers = non_static["pointers"]
-		if data.size() < 83:
-			pointers.l("ZIP ERROR: HLZ IS EMPTY")
-			return null
-		var stream : StreamPeerBuffer = StreamPeerBuffer.new()
-		stream.put_data(data)
-		stream.seek(67)
-		var sz : int = stream.get_64()
-		var tot : int = stream.get_64()
-		var bytes : PoolByteArray = stream.get_data(tot)[1].decompress(sz,1)
-		if bytes:
-			return bytes2var(bytes, permit_objects)
-		pointers.l("ZIP ERROR: CANNOT READ HLZ")
-		return null
-	
 	static func __recompile_mod_zip(zip_path : String) -> bool:
 		var zip : MINIZ = __get_miniz_object()
 		var success : bool = true
