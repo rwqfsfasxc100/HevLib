@@ -67,12 +67,14 @@ func _unhandled_input(event : InputEvent):
 			cancel()
 		get_tree().set_input_as_handled()
 
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
+
 var lastFocus : Control = null
 func refocus():
 	if lastFocus and lastFocus.has_method("grab_focus"):
 		lastFocus.grab_focus()
 	else:
-		Debug.l("I have no focus to fall back to!")
+		pointers.l("Clear Leaderboards: I have no focus to fall back to!")
 func show_menu():
 	popup_centered()
 

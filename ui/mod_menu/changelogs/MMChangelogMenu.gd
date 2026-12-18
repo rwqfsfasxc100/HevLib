@@ -61,12 +61,14 @@ func hider():
 	hide()
 	refocus()
 
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
+
 var lastFocus = null
 func refocus():
 	if lastFocus and lastFocus.has_method("grab_focus"):
 		lastFocus.grab_focus()
 	else:
-		Debug.l("I have no focus to fall back to!")
+		pointers.l("Changelog Menu: I have no focus to fall back to!")
 
 func _unhandled_input(event):
 	if visible and Input.is_action_just_pressed("ui_cancel"):

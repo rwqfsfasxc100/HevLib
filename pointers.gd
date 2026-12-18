@@ -9629,7 +9629,6 @@ func _notification(what):
 			l("About to crash, printed mod info","pointers")
 			storeLogCache()
 		NOTIFICATION_EXIT_TREE:
-			l("Exiting game regularly","pointers")
 			storeLogCache()
 
 class _libll:

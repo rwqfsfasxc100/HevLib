@@ -31,14 +31,16 @@
 
 extends Node
 
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
+
 export (int, 1,5,1) var index = 1
 export (String,"derelict","miner") var mode = "derelict"
 
-var derelictConversation:PackedScene = load("res://comms/conversation/DerelictConversation.tscn")
+var derelictConversation : PackedScene = load("res://comms/conversation/DerelictConversation.tscn")
 
-var stormBeacon:PackedScene = load("res://story/StormBeacon.tscn")
-var bounty:PackedScene = load("res://ships/LifepodPirate.tscn")
-var specificShipName:String = ""
+var stormBeacon : PackedScene = load("res://story/StormBeacon.tscn")
+var bounty : PackedScene = load("res://ships/LifepodPirate.tscn")
+var specificShipName : String = ""
 
 func setParam(param):
 	if param:
@@ -60,65 +62,64 @@ var asteroids = [
 func _exit_tree():
 	asteroids.clear()
 
-var prevent:bool = false
+var prevent : bool = false
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var ship_pool:Dictionary = Dictionary()
+var ship_pool : Dictionary = Dictionary()
 
 func _ready():
-	var data:Array = pointers.Equipment.add_ships_store
-	var dr:Array = range(data.size())
+	var data : Array = pointers.Equipment.add_ships_store
+	var dr : Array = range(data.size())
 	dr.shuffle()
 	for di in dr:
-		var fd:Dictionary = data[di]
-		var fdk:Array = fd.keys()
+		var fd : Dictionary = data[di]
+		var fdk : Array = fd.keys()
 		if pointers.ConfigDriver.__validate_dictionary(fd,true,true,true,"settings_config") and mode in fdk and "name" in fd and "path" in fdk:
-			var shipName:String = fd["name"]
+			var shipName : String = fd["name"]
 			if "path" in fdk and fd.path:
 				if pointers.FileAccess.__file_exists(fd.path):
-					ship_pool.merge({shipName:fd[mode]})
+					ship_pool[shipName] = fd[mode]
 				else:
 					pointers.l("ERROR: Failed to add modded derelict for ship [%s] due to it's ship scene not being a valid filepath." % shipName,"ShipDriver")
 			else:
 				pointers.l("Skipping addition of modded derelict instance of ship [%s] due to it not adding a ship scene." % shipName,"ShipDriver")
-	if ship_pool.keys().size() < index:
+	if ship_pool.size() < index:
 		prevent = true
 
-var stock_chance:float = 0.2
-var allow_damage:bool = true
-var cause_extra_damage:bool = true
-var rock_cluster_chance:float = 0.3
-var rock_cluster_count:int = 33
-var clump:bool = false
-var clump_velocity:int = 25
-var ring_storm_chance:float = 0.3
-var pirate_chance:float = 0.3
-var rescue:bool = false
+var stock_chance : float = 0.2
+var allow_damage : bool = true
+var cause_extra_damage : bool = true
+var rock_cluster_chance : float = 0.3
+var rock_cluster_count : int = 33
+var clump : bool = false
+var clump_velocity : int = 25
+var ring_storm_chance : float = 0.3
+var pirate_chance : float = 0.3
+var rescue : bool = false
 
-var maximum_velocity:float = 50.0
-var maximum_angular_velocity:float = 0.5
-var gauss:float = 2.0
-var extra_kinetic_damage:float = 100000.0
-var extra_emp_damage:float = 100000.0
-var extra_damage_radius:float = 10.0
-var new_derelict_conversation:String = ""
-var new_storm_beacon:String = ""
-var new_bounty:String = ""
+var maximum_velocity : float = 50.0
+var maximum_angular_velocity : float = 0.5
+var gauss : float = 2.0
+var extra_kinetic_damage : float = 100000.0
+var extra_emp_damage : float = 100000.0
+var extra_damage_radius : float = 10.0
+var new_derelict_conversation : String = ""
+var new_storm_beacon : String = ""
+var new_bounty : String = ""
 
-var model = "TRTL"
+var model : String = "TRTL"
 
 func canBeAt(pos):
 	if prevent:
 		return false
-	model = ship_pool.keys()[randi() % ship_pool.keys().size()]
-	var selected:Dictionary = ship_pool[model]
-	Debug.l("* %s handler %s attempting spawn of ship %s" % [mode,str(index),model])
-	var permit:bool = true
-	var isDerelict:bool = mode == "derelict"
+	model = ship_pool.keys()[randi() % ship_pool.size()]
+	var selected : Dictionary = ship_pool[model]
+	pointers.l("* %s handler %d attempting spawn of ship %s" % [mode,index,model], "ShipDriver")
+	var permit : bool = true
+	var isDerelict : bool = mode == "derelict"
 	if isDerelict:
-		var rc:float = clamp(selected.get("chance",1.0) * (1 - CurrentGame.getMoney() / selected.get("money",10000000.0)), selected.get("minimum_chance",0.1), 1)
+		var rc : float = clamp(selected.get("chance",1.0) * (1 - CurrentGame.getMoney() / selected.get("money",10000000.0)), selected.get("minimum_chance",0.1), 1)
 		if randf() > rc:
-			Debug.l("* Denied because of random chance of %f" % rc)
+			pointers.l("* Denied because of random chance of %f" % rc, "ShipDriver")
 			permit = false
 	if permit:
 		permit = get_parent().getChaosAt(pos) > selected.get("chaos",0.0)
@@ -145,16 +146,14 @@ func canBeAt(pos):
 	return false
 	
 
-func makeAt(pos):
-	
-	var ships:Array = Array()
-	
-	Debug.l("* %s handler %s spawning ship %s at (%d,%d)" % [mode,str(index),model,pos.x,pos.y])
+func makeAt(pos : Vector2):
+	var ships : Array = Array()
+	pointers.l("* %s handler %d spawning ship %s at (%d,%d)" % [mode,index,model,pos.x,pos.y], "ShipDriver")
 	match mode:
 		"miner":
-			var config:Dictionary = Shipyard.getBuildConfigByName(model)
+			var config : Dictionary = Shipyard.getBuildConfigByName(model)
 			config.faction = "civilian"
-			var miner:RigidBody2D = Shipyard.createShipByConfig(config)
+			var miner : RigidBody2D = Shipyard.createShipByConfig(config)
 			miner.ai = true
 			miner.aiExcavationValueOffset = 0
 			miner.preheat = true
@@ -163,8 +162,8 @@ func makeAt(pos):
 			ships.append(miner)
 		
 		"derelict":
-			var velocity:Vector2 = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * (maximum_velocity * 10.0)
-			var wreckage:RigidBody2D = Shipyard.createShipBuildByName(model, "helpless", randf() > clamp((1 - stock_chance),0,1))
+			var velocity : Vector2 = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * (maximum_velocity * 10.0)
+			var wreckage : RigidBody2D = Shipyard.createShipBuildByName(model, "helpless", randf() > clamp((1 - stock_chance),0,1))
 			wreckage.angular_velocity = (grandf()) * (maximum_angular_velocity * 10)
 			wreckage.linear_velocity = velocity
 			wreckage.setReactorState(false)
@@ -183,7 +182,7 @@ func makeAt(pos):
 				wreckage.setShipName(specificShipName)
 			if allow_damage:
 				wreckage.damageLimit = 1
-			var dci:Node = load(new_derelict_conversation).instance() if (new_derelict_conversation and pointers.FileAccess.__file_exists(new_derelict_conversation)) else derelictConversation.instance()
+			var dci : Conversation = load(new_derelict_conversation).instance() if (new_derelict_conversation and pointers.FileAccess.__file_exists(new_derelict_conversation)) else derelictConversation.instance()
 			wreckage.add_child(dci)
 			wreckage.dialogTree = wreckage.get_path_to(dci)
 			if cause_extra_damage:
@@ -193,7 +192,7 @@ func makeAt(pos):
 			
 			if randf() < rock_cluster_chance:
 				for i in rock_cluster_count:
-					var a:RigidBody2D = asteroids[randi() % asteroids.size()].instance()
+					var a : RigidBody2D = asteroids[randi() % asteroids.size()].instance()
 					a.angular_velocity = (randf() - 0.5)
 					a.linear_velocity = velocity
 					ships.append(a)
@@ -205,10 +204,10 @@ func makeAt(pos):
 				if Settings.getDifficulty():
 					ships.append(makeAbductor())
 				else:
-					Debug.l("Preventing spawn of abductor due to peaceful difficulty")
+					pointers.l("Preventing spawn of abductor due to peaceful difficulty", "ShipDriver")
 			
 			if rescue:
-				var helper:RigidBody2D = Shipyard.createShipBuildByName("MADCERF", "helper", randf() > clamp((1 - stock_chance),0,1))
+				var helper : RigidBody2D = Shipyard.createShipBuildByName("MADCERF", "helper", randf() > clamp((1 - stock_chance),0,1))
 				helper.ai = true
 				helper.preheat = true
 				helper.rotation = randf() * 2 * PI
@@ -220,7 +219,7 @@ func makeAt(pos):
 	return ships
 
 func makeAbductor():
-	var cfg:Dictionary = Shipyard.getDefaultConfigByName("MADCERF")
+	var cfg : Dictionary = Shipyard.getDefaultConfigByName("MADCERF")
 	cfg.config.weaponSlot = {
 		"left": {"type": "SYSTEM_EMD17RF"}, 
 		"left2": {"type": "SYSTEM_EMD17RF"}, 
@@ -236,7 +235,7 @@ func makeAbductor():
 	cfg.config.turbine.power = 500
 	cfg.config.capacitor.capacity = 3000
 	cfg.faction = "pirate"
-	var ship:RigidBody2D = Shipyard.createShipByConfig(cfg)
+	var ship : RigidBody2D = Shipyard.createShipByConfig(cfg)
 	ship.ai = true
 	ship.preheat = true
 	ship.autopilotMaxVelocity = 500
@@ -253,14 +252,14 @@ func grandf():
 		return - v
 
 func applyExtraDamage(to):
-	Debug.l("Applying extra damage to %s" % [to])
-	var point:Vector2 = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * (extra_damage_radius * 10.0) + to.global_position
+	pointers.l("Applying extra damage to %s" % to, "ShipDriver")
+	var point : Vector2 = Vector2(randf() - 0.5, randf() - 0.5).normalized() * pow(randf(), gauss) * (extra_damage_radius * 10.0) + to.global_position
 	to.applyKineticDamage(pow(randf(), gauss) * extra_kinetic_damage, point)
 	to.applyEmpDamage(pow(randf(), gauss) * extra_emp_damage, point, 1.0 / 60.0)
 
 func doClump(what, towards, velocity):
-	Debug.l("Clumping asteroid %s towards %s" % [what, towards])
-	var target:Vector2 = (towards - CurrentGame.globalCoords(what.position)).normalized() * clump_velocity + velocity
+	pointers.l("Clumping asteroid %s towards %s" % [what, towards], "ShipDriver")
+	var target : Vector2 = (towards - CurrentGame.globalCoords(what.position)).normalized() * clump_velocity + velocity
 	what.linear_velocity = target
 
 

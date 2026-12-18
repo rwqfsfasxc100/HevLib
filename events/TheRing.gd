@@ -43,7 +43,7 @@ var mod_request_log : Dictionary = Dictionary()
 
 var base_playlist : Array = Array()
 var disabled_events : Array = Array()
-onready var dummy_event : Node = load("res://HevLib/events/event_selector/DummyEvent.gd").new()
+onready var dummy_event : Node = load("res://HevLib/events/event_selector/DummyEvent.gd").new(pointers)
 func hl_thering_UV():
 	if pointers:
 		base_playlist.clear()
@@ -71,11 +71,11 @@ func hl_thering_UV():
 func forcedOddityConfirmed(which):
 	unspawnedOddities.erase(which)
 	unspawnedOdditiesLocation.erase(which)
-	Debug.l("forced oddity %s confirmed (somehow)" % [which])
+	pointers.l("forced oddity %s confirmed (somehow)" % which,"EventDriver")
 
 func request_event(oddity, event : String):
 	mod_requested_events.append(oddity)
-	Debug.l("HevLib Event Driver: event %s requested" % event)
+	pointers.l("event %s requested" % event,"EventDriver")
 	if oddity is Array:
 		for o in oddity:
 			if not event in group:
@@ -151,7 +151,7 @@ const latest_event_file : String = "user://cache/Event_Driver/latest_event.txt"
 const mod_request_file : String = "user://cache/Event_Driver/requested_events_from_mods.txt"
 func _exit_tree():
 	if current_event_log:
-		Debug.l("Ring exiting tree, active events log: %s\n" % [JSON.print(current_event_log, "\t")])
+		pointers.l("Ring exiting tree, active events log: %s\n" % JSON.print(current_event_log, "\t"),"EventDriver")
 	
 var file : File = File.new()
 func logEvents():

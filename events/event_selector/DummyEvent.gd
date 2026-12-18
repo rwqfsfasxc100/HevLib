@@ -38,13 +38,18 @@ var obj : RigidBody2D = RigidBody2D.new()
 func _ready():
 	name = format % ncount
 
+var pointers : HevLibPointers = null
+
+func _init(p) -> void:
+	pointers = p
+
 func canBeAt(pos : Vector2):
 	ncount += 1
 	name = format % ncount
 	Tool.remove(obj)
 	obj = RigidBody2D.new()
 	obj.name = name
-	Debug.l("EventDriver: Dummy event selected and returning blank object, presumably playlist is empty")
+	pointers.l("Dummy event selected and returning blank object, presumably playlist is empty","EventDriver")
 	return true
 
 func makeAt(pos : Vector2):

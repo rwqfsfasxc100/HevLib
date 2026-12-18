@@ -31,6 +31,7 @@
 
 extends "res://SaveSlotButton.gd"
 
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 onready var popup_path : MarginContainer = get_node_or_null(NodePath("../../../../../NoMargins"))
 
 onready var menu_path : Popup = load("res://HevLib/scenes/better_title_screen/SaveSettings.tscn").instance()
@@ -181,18 +182,18 @@ func check_focus():
 		do_focus_check = true
 		
 func newSave():
-	Debug.l("delete %s pressed" % saveSlotFile)
+	pointers.l("delete %s pressed" % saveSlotFile)
 	CurrentGame.saveFile = saveSlotFile
 	emit_signal("newGame")
 	
 
 func _pressed():
 	if getMetaFromSave(saveSlotFile) != null:
-		Debug.l("pressed %s" % saveSlotFile)
+		pointers.l("pressed %s" % saveSlotFile)
 		CurrentGame.saveFile = saveSlotFile
 		emit_signal("continueGame")
 	else:
-		Debug.l("new %s pressed" % saveSlotFile)
+		pointers.l("new %s pressed" % saveSlotFile)
 		CurrentGame.saveFile = saveSlotFile
 		get_node("../../../../../NoMargins/NewGamePlus").popup_centered()
 

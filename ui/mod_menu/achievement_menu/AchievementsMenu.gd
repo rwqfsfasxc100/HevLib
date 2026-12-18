@@ -136,7 +136,7 @@ func refocus():
 	if lastFocus and lastFocus.has_method("grab_focus"):
 		lastFocus.grab_focus()
 	else:
-		Debug.l("I have no focus to fall back to!")
+		pointers.l("Achievements Menu: I have no focus to fall back to!")
 
 func _on_resize():
 	if is_visible_in_tree():
@@ -149,5 +149,5 @@ func _on_resize():
 
 signal tick
 
-func _process(delta: float) -> void:
+func _process(delta : float) -> void:
 	emit_signal("tick")

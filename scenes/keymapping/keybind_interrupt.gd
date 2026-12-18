@@ -95,7 +95,7 @@ func _physics_process(delta):
 
 func _input(event):
 	if handle_raw_inputs(event):
-		Debug.l("Current Index: " + str(current_key_inputs))
+		pointers.l("Current Index: " + str(current_key_inputs), "pointers.Keymapping")
 		input_handle.handle_input(current_key_inputs, event)
 
 var bit_index : int = 0

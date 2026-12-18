@@ -31,6 +31,7 @@
 
 extends OptionButton
 
+var pointers:HevLibPointers = ModLoader._savedObjects[0]
 onready var ring : Node = get_node("/root/Game/TheRing")
 
 var eventNames : Dictionary = {0 : "none"}
@@ -52,10 +53,10 @@ var clear_in_cargo : bool = false
 
 func _on_SpawnNow_pressed():
 	var ev : String = cnode
-	Debug.l("EventDriver: forcing spawn of %s; parameters: legacy [%s]" % [ev,"true" if use_legacy else "false"])
+	pointers.l("forcing spawn of %s; parameters: legacy [%s]" % [ev,"true" if use_legacy else "false"],"EventDriver")
 	if ev == "none" or ev == "":
 		ev = justEvents[randi() % justEvents.size()]
-		Debug.l("EventDriver: random event, selecting %s" % ev)
+		pointers.l("EventDriver: random event, selecting %s" % ev,"EventDriver")
 	var params : Dictionary = {
 #		"oddity_spawn_radius_min":6000,
 #		"oddity_spawn_radius_max":12000,
@@ -102,7 +103,7 @@ func _ready():
 		get_parent().get_node("HSlider").value = value
 		
 		addEvents()
-var event_objects:Dictionary = Dictionary()
+var event_objects : Dictionary = Dictionary()
 func addEvents():
 	
 	var events:Array = ring.get_children()
@@ -140,15 +141,14 @@ func _timer_complete():
 	ring.testSpecificStoryElement = defaultTestSpecificStoryElement
 	ring.odditiesEvery = defaultOdditiesEvery
 	busy = false
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
 
 
 func _on_ClearEvent_pressed():
 	
 	pointers.Events.__clear_event(cnode,ring,clear_related_poi,clear_in_cargo)
 
-onready var legacy_button:Control = get_node_or_null(NodePath("../Toggles/Legacy"))
-onready var inject_button:Control = get_node_or_null(NodePath("../Toggles/Inject"))
+onready var legacy_button : Control = get_node_or_null(NodePath("../Toggles/Legacy"))
+onready var inject_button : Control = get_node_or_null(NodePath("../Toggles/Inject"))
 func _toggle_legacy(how):
 	use_legacy = how
 	if how:
