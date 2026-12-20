@@ -33,7 +33,7 @@ extends "res://hud/OMS.gd"
 
 onready var geo = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_GEOLOGIST
 onready var mineral = geo.get_node("SystemMineralList")
-onready var scroll = load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/ScrollWithAnalogHorizontal.gd").new()
+onready var scroll = load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd").new()
 
 onready var mechanic = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_MECHANIC
 onready var mlist = mechanic.get_node("ScrollContainer")

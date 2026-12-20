@@ -31,12 +31,11 @@
 
 extends TextureRect
 
-var count : float = 0.0
-
 onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 func _ready():
 	visible = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_overlay",false)
 
+var count : float = 0.0
 func _physics_process(delta : float):
 	if visible:
 		count += 1.0
@@ -47,16 +46,16 @@ func _physics_process(delta : float):
 
 func handle_vis():
 	count = 0.0
-	var visibility : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_overlay",false)
-	visible = visibility
-	if visibility:
-		var minimum : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_min_value",0.65)
-		var maximum : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_max_value",1.0)
-		var oob_opacity : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_oob_opacity",0.0)
-		var opacity : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_opacity",0.35)
-		var display_mode : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_display_mode",0)
-		var heatmap : float = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_use_heatmap",true)
-		var clamp_heatmap : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","ring_map_heatmap_clamp",false)
+	var config : Dictionary = pointers.ConfigDriver.__get_config("HevLib").get("HEVLIB_CONFIG_SECTION_DEBUG", Dictionary())
+	visible = config.get("ring_map_overlay",false)
+	if visible:
+		var minimum : float = config.get("ring_map_min_value",0.65)
+		var maximum : float = config.get("ring_map_max_value",1.0)
+		var oob_opacity : float = config.get("ring_map_oob_opacity",0.0)
+		var opacity : float = config.get("ring_map_opacity",0.35)
+		var display_mode : float = config.get("ring_map_display_mode",0.0)
+		var heatmap : float = config.get("ring_map_use_heatmap",true)
+		var clamp_heatmap : bool = config.get("ring_map_heatmap_clamp",false)
 		
 		material.set_shader_param("min_val", minimum)
 		material.set_shader_param("max_val", maximum)

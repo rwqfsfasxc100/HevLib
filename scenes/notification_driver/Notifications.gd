@@ -98,7 +98,7 @@ func playCustomAnim(data):
 	var desc_a = str(data.get("body",Dictionary()).get("text","NOTIFICATION_NAME_PLACEHOLDER"))
 	var desc_b = str(data.get("description",Dictionary()).get("text",""))
 	var particles = bool(data.get("particles",Dictionary()).get("show",false))
-	var background = str(sceneData.get("background",Dictionary()).get("path","res://HevLib/ui/panels/none.stex"))
+	var background = str(sceneData.get("background",Dictionary()).get("path","res://HevLib/scenes/notification_driver/panel.stex"))
 	var border = str(sceneData.get("border",Dictionary()).get("path","res://HevLib/achievements/achievement_border.stex"))
 	var scene = str(sceneData.get("path",""))
 	var pos = sceneData.get("position",Vector2(0,0))

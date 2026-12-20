@@ -31,6 +31,8 @@
 
 extends "res://ships/camera.gd"
 
+# Prevents camera movement while the event driver panel is open
+
 onready var EventDriverBaseMouseSpeed : float = mouseSpeed
 onready var EventDriverBaseSpeed : float = speed
 onready var EventDriverBaseZoomSpeed : float = zoomSpeed

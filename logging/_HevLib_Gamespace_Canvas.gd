@@ -31,21 +31,23 @@
 
 extends CanvasLayer
 
-var currentNodeRes:Vector2 = Vector2(1280,720)
-var can_work:bool = false
+var currentNodeRes : Vector2 = Vector2(1280,720)
+var can_work : bool = false
+
+onready var margins : MarginContainer = $MarginContainer
 
 func _ready():
 	can_work = true
 
-func _process(delta):
-	if can_work:
+func _process(delta : float):
+	if can_work and margins.is_visible_in_tree():
 		if not get_parent().get_node_or_null("TitleScreen") == null:
 			currentNodeRes = get_parent().get_node("TitleScreen/MenuLayer/TitleMenu").rect_size
 		if not get_parent().get_node_or_null("Enceladus") == null:
 			currentNodeRes = get_parent().get_node("Enceladus/EnceladusMenu/MenuContainer").rect_size
 		if not get_parent().get_node_or_null("Game") == null:
 			currentNodeRes = get_parent().get_node("Game/TitleAnimPlayer/SubtitleLayer/IntroContainer").rect_size
-		$MarginContainer.rect_size = currentNodeRes
+		margins.rect_size = currentNodeRes
 	
 	
 	

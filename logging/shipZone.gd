@@ -31,10 +31,10 @@
 
 extends Label
 
-var accurate_event_counter:bool = false
-var visibility:bool = false
+var accurate_event_counter : bool = false
+var visibility : bool = false
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func hl_shipzone_uv():
 	if pointers:
@@ -49,31 +49,31 @@ func _ready():
 	
 	visible = visibility
 	
-func _input(event):
+func _input(event : InputEvent):
 	if visibility and Input.is_action_just_pressed("hl_toggle_debug_menus"):
 		visible = !visible
 
 
-var frame_ctr:float = 0.0
-var update_interval:float = 1.0 / 15.0
-func _physics_process(delta):
+var frame_ctr : float = 0.0
+var update_interval : float = 1.0 / 15.0
+func _physics_process(delta : float):
 	frame_ctr += delta
 	if frame_ctr > update_interval:
 		frame_ctr = 0.0
 		if CurrentGame.hl_game_available:
 			visible = visibility
 			if visibility:
-				var ship = CurrentGame.getPlayerShip()
+				var ship : RigidBody2D = CurrentGame.getPlayerShip()
 				if Tool.claim(ship):
-					var ring:Node = CurrentGame.hl_ring_node
-					var currentPos:Vector2 = CurrentGame.globalCoords(ship.global_position)
-					var chaos:float = ring.getChaosAt(currentPos)
-					var density:float = ring.getRawDensityAt(currentPos)
-					var realDensity:Array = ring.getTargetDensityAt(currentPos)
-					var actualEventNo:int = 0
-					var EventNo:int = 0
+					var ring : Node = CurrentGame.hl_ring_node
+					var currentPos : Vector2 = CurrentGame.globalCoords(ship.global_position)
+					var chaos : float = ring.getChaosAt(currentPos)
+					var density : float = ring.getRawDensityAt(currentPos)
+					var realDensity : Array = ring.getTargetDensityAt(currentPos)
+					var actualEventNo : int = 0
+					var EventNo : int = 0
 					for node in ring.get_children():
-						var hasChaos:bool = false
+						var hasChaos : bool = false
 						if "chaosLimit" in node:
 							if node.chaosLimit <= chaos:
 								EventNo += 1

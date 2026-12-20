@@ -31,70 +31,82 @@
 
 extends ScrollContainer
 
-export var use_horizontal = true
-export var use_vertical = true
+# Helper script that extends off of Vanilla's res://enceladus/ScrollWithAnalog.gd script with omni-directional
+# support for both arrow keys and gamepad axes
+
+# Toggles for horizontal & vertical controls
+export (bool) var use_horizontal = true
+export (bool) var use_vertical = true
 
 # Input control types
-export  var scrollWithGamepad = true
-export var scrollWithKeyboard = false
+export (bool) var scrollWithGamepad = true								# Use gamepad joysticks for input
+export (bool) var scrollWithKeyboard = false							# Use arrow keys for input
 
 # Horizontal control variables
-export  var minHorizontalSpeed = 0.1
-export  var horizontalScrollSpeed = 800.0
-export  var horizontalSmoothScrollSpeed = 5.0
-export  var growHorizontalBottom = false
-export  var absoluteHorizontalBottom = false
-onready var horizontalScrollFloat = float(scroll_horizontal)
-var hspeed = 0
-onready var hscrollbar = get_h_scrollbar()
-onready var hscrollMax = hscrollbar.max_value
+export (float) var minHorizontalSpeed = 0.1								# Minimum speed for h-scrolling to happen
+export (float) var horizontalScrollSpeed = 800.0						# Max speed for a single input
+export (float) var horizontalSmoothScrollSpeed = 5.0					# Modifier for smooth scrolling behaviour
+export (bool) var growHorizontalBottom = false							# Whether the scrolling should move to the horizontal end (right) of the scrolling area when the list size changes
+export (bool) var absoluteHorizontalBottom = false						# Horizontal end should be absolute (far end) rather than relative to the default end
+
+# H-scroll values
+onready var horizontalScrollFloat : float = float(scroll_horizontal) # initial scroll value
+var hspeed : float = 0.0 # current horizontal speed
+onready var hscrollbar : HScrollBar = get_h_scrollbar() # horizontal scrollbar
+onready var hscrollMax : float = hscrollbar.max_value # initial horizontal scrollbar max
 
 # Vertical control variables
-export  var minVerticalSpeed = 0.1
-export  var verticalScrollSpeed = 800.0
-export  var verticalSmoothScrollSpeed = 5.0
-export  var growVerticalBottom = false
-export  var absoluteVerticalBottom = false
-onready var verticalScrollFloat = float(scroll_vertical)
-var vspeed = 0
-onready var vscrollbar = get_v_scrollbar()
-onready var vscrollMax = vscrollbar.max_value
+export (float) var minVerticalSpeed = 0.1								# Minimum speed for v-scrolling to happen
+export (float) var verticalScrollSpeed = 800.0							# Max speed for a single input
+export (float) var verticalSmoothScrollSpeed = 5.0						# Modifier for smooth scrolling behaviour
+export (bool) var growVerticalBottom = false							# Whether the scrolling should move to the vertical end (bottom) of the scrolling area when the list size changes
+export (bool) var absoluteVerticalBottom = false						# Vertical end should be absolute (far end) rather than relative to the default end
 
-export var left_stick_scroll_enabled = true
-export var right_stick_scroll_enabled = true
+# V-scroll values
+onready var verticalScrollFloat : float = float(scroll_vertical) # initial scroll value
+var vspeed : float = 0.0 # current vertical speed
+onready var vscrollbar : VScrollBar = get_v_scrollbar() # vertical scrollbar
+onready var vscrollMax : float = vscrollbar.max_value # initial vertical scrollbar max
 
-var supressScroll = false
+# Restrictions to use specific gamepad sticks for scrolling
+export (bool) var left_stick_scroll_enabled = true
+export (bool) var right_stick_scroll_enabled = true
+
+# helper variables
+var supressScroll : bool = false
 var smoothScrollToHorizontal = null
 var smoothScrollToVertical = null
 
-
+# handler for scrolling to the end of the scroll container
 func skipToEnd():
 	# Horizontal handler
-	if use_horizontal:
-		if growHorizontalBottom:
-			if absoluteHorizontalBottom:
-				if hscrollbar.max_value != hscrollMax:
-					scroll_horizontal = hscrollbar.max_value
-					hscrollMax = hscrollbar.max_value
-			else:
-				var d = hscrollbar.max_value - hscrollMax
-				if d > 0:
-					scroll_horizontal += d
+	if use_horizontal and growHorizontalBottom:
+		if absoluteHorizontalBottom:
+			if hscrollbar.max_value != hscrollMax:
+				scroll_horizontal = hscrollbar.max_value
 				hscrollMax = hscrollbar.max_value
+		else:
+			var d : float = hscrollbar.max_value - hscrollMax
+			if d > 0:
+				scroll_horizontal += d
+			hscrollMax = hscrollbar.max_value
 	# Vertical handler
-	if use_vertical:
-		if growVerticalBottom:
-			if absoluteVerticalBottom:
-				if vscrollbar.max_value != vscrollMax:
-					scroll_vertical = vscrollbar.max_value
-					vscrollMax = vscrollbar.max_value
-			else:
-				var d = vscrollbar.max_value - vscrollMax
-				if d > 0:
-					scroll_vertical += d
+	if use_vertical and growVerticalBottom:
+		if absoluteVerticalBottom:
+			if vscrollbar.max_value != vscrollMax:
+				scroll_vertical = vscrollbar.max_value
 				vscrollMax = vscrollbar.max_value
-var not_setup = true
+		else:
+			var d : float = vscrollbar.max_value - vscrollMax
+			if d > 0:
+				scroll_vertical += d
+			vscrollMax = vscrollbar.max_value
+
+# Pauses process until onready has finished
+var not_setup : bool = true
+
 func _ready():
+	# initialize
 	var connected = is_connected("scroll_started", self, "scrollStarted")
 	if not connected:
 		connect("scroll_started", self, "scrollStarted")
@@ -115,12 +127,17 @@ func _ready():
 			vscrollbar.connect("changed", self, "skipToEnd")
 	
 	not_setup = false
+	
+	# Automatic scroll to children with the `newChild` signal
+	# This is used by the dialogue system
 	for i in get_children():
 		if i is Container:
 			if i.has_signal("newChild"):
 				i.connect("newChild", self, "scrollTo")
 				break
-func _process(delta):
+
+# Process actual scrolling
+func _process(delta : float):
 	delta /= Engine.time_scale
 	if not_setup:
 		return
@@ -159,17 +176,18 @@ func _process(delta):
 					set_process(false)
 			scroll_vertical = int(verticalScrollFloat)
 
-func _input(event):
+# Process input to control scrolling
+func _input(event : InputEvent):
 	# Vertical
 	if use_vertical:
 		if scrollWithGamepad:
 			if Settings.controlScheme == Settings.control.gamepad or Settings.controlScheme == Settings.control.auto:
-				var down = 0.0
+				var down : float = 0.0
 				if left_stick_scroll_enabled:
 					down += Input.get_action_strength("ui_scroll_down", true) 
 				if right_stick_scroll_enabled:
 					down += Input.get_action_strength("ui_scroll_down2", true)
-				var up = 0.0
+				var up : float = 0.0
 				if left_stick_scroll_enabled:
 					up += Input.get_action_strength("ui_scroll_up", true) 
 				if right_stick_scroll_enabled:
@@ -180,8 +198,8 @@ func _input(event):
 					smoothScrollToVertical = null
 		if scrollWithKeyboard:
 			if Settings.controlScheme == Settings.control.keyMouse or Settings.controlScheme == Settings.control.auto:
-				var down = Input.get_action_strength("ui_down", true)
-				var up = Input.get_action_strength("ui_up", true)
+				var down : float = Input.get_action_strength("ui_down", true)
+				var up : float = Input.get_action_strength("ui_up", true)
 				vspeed = down - up
 				if abs(vspeed) > minHorizontalSpeed and is_visible_in_tree():
 					set_process(true)
@@ -190,12 +208,12 @@ func _input(event):
 	if use_horizontal:
 		if scrollWithGamepad:
 			if Settings.controlScheme == Settings.control.gamepad or Settings.controlScheme == Settings.control.auto:
-				var down = 0.0
+				var down : float = 0.0
 				if left_stick_scroll_enabled:
 					down += Input.get_action_strength("hl_ui_scroll_left", true) 
 				if right_stick_scroll_enabled:
 					down += Input.get_action_strength("hl_ui_scroll_left2", true)
-				var up = 0.0
+				var up : float = 0.0
 				if left_stick_scroll_enabled:
 					up += Input.get_action_strength("hl_ui_scroll_right", true) 
 				if right_stick_scroll_enabled:
@@ -206,8 +224,8 @@ func _input(event):
 					smoothScrollToHorizontal = null
 		if scrollWithKeyboard:
 			if Settings.controlScheme == Settings.control.keyMouse or Settings.controlScheme == Settings.control.auto:
-				var down = Input.get_action_strength("ui_left", true)
-				var up = Input.get_action_strength("ui_right", true)
+				var down : float = Input.get_action_strength("ui_left", true)
+				var up : float = Input.get_action_strength("ui_right", true)
 				hspeed = down - up
 				if abs(hspeed) > minVerticalSpeed and is_visible_in_tree():
 					set_process(true)
@@ -215,14 +233,15 @@ func _input(event):
 	if event is InputEventMouseButton:
 		supressScroll = event.pressed
 
-func scrollTo(item):
+# Handler to scroll to controls that are newly focused within the scroll container
+func scrollTo(item : Control):
 	if not supressScroll:
 		follow_focus = false
-		var p = item.get_global_transform().origin - get_global_transform().origin
+		var p : Vector2 = item.get_global_transform().origin - get_global_transform().origin
 		# Horizontal
 		if use_horizontal:
 			if item.rect_size.x > 1 and item.rect_size.x < rect_size.x:
-				var ys = (rect_size.x - item.rect_size.x) / 2
+				var ys : float = (rect_size.x - item.rect_size.x) / 2.0
 				smoothScrollToHorizontal = p.x - ys + scroll_horizontal
 				if is_visible_in_tree():
 					set_process(true)
@@ -232,13 +251,10 @@ func scrollTo(item):
 		# Vertical
 		if use_vertical:
 			if item.rect_size.y > 1 and item.rect_size.y < rect_size.y:
-				var ys = (rect_size.y - item.rect_size.y) / 2
+				var ys : float = (rect_size.y - item.rect_size.y) / 2.0
 				smoothScrollToVertical = p.y - ys + scroll_vertical
 				if is_visible_in_tree():
 					set_process(true)
 				else:
 					verticalScrollFloat = smoothScrollToVertical
 					scroll_vertical = int(verticalScrollFloat)
-
-
-

@@ -31,8 +31,8 @@
 
 extends OptionButton
 
-var pointers:HevLibPointers = ModLoader._savedObjects[0]
-onready var ring : Node = get_node("/root/Game/TheRing")
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
+onready var ring : Node = CurrentGame.hl_ring_node
 
 var eventNames : Dictionary = {0 : "none"}
 var justEvents : Array = Array()
@@ -65,7 +65,7 @@ func _on_SpawnNow_pressed():
 		params["legacy"] = true
 	if use_inject:
 		params["spawn_now"] = true
-	pointers.Events.__spawn_event(ev,ring,params)
+	pointers.Events.__spawn_event(ev,params)
 
 var spawnDirectionScale : float = 0.75
 var odditySpawnRadiusMin : float = 24000
@@ -97,75 +97,62 @@ func _ready():
 		if ts and ts is String:
 			defaultTestSpecificStoryElement = ts
 		defaultOdditiesEvery = ring.odditiesEvery
-		var value:float = defaultOdditiesEvery
-		
+		var value : float = defaultOdditiesEvery
 		get_parent().get_node("HBoxContainer/Timer").text = "%s s" % value
 		get_parent().get_node("HSlider").value = value
-		
 		addEvents()
+
 var event_objects : Dictionary = Dictionary()
 func addEvents():
-	
-	var events:Array = ring.get_children()
+	var events : Array = ring.get_children()
 	for indx in events.size():
-		var evnt:Object = events[indx]
-		var ename:String = evnt.name
+		var evnt : Object = events[indx]
+		var ename : String = evnt.name
 		eventNames[indx + 1] = ename
 		event_objects[ename] = evnt
 		justEvents.append(ename)
 	for event in eventNames:
 		add_item(eventNames[event])
-	
-	
-
 
 func _on_HSlider_value_changed(value):
 	defaultOdditiesEvery = value
 	ring.odditiesEvery = value
 	get_parent().get_node("HBoxContainer/Timer").text = "%s s" % value
 
-
-func _on_Events_item_selected(index):
+func _on_Events_item_selected(index : int):
 	for event in eventNames:
 		if event == index:
 			cnode = eventNames[index]
-	
-	
+			break
+
 func startEventTimerNode():
 	busy = true
 	$Timer.start()
-	
 
 func _timer_complete():
-	
 	ring.testSpecificStoryElement = defaultTestSpecificStoryElement
 	ring.odditiesEvery = defaultOdditiesEvery
 	busy = false
 
-
 func _on_ClearEvent_pressed():
-	
 	pointers.Events.__clear_event(cnode,ring,clear_related_poi,clear_in_cargo)
 
 onready var legacy_button : Control = get_node_or_null(NodePath("../Toggles/Legacy"))
 onready var inject_button : Control = get_node_or_null(NodePath("../Toggles/Inject"))
-func _toggle_legacy(how):
+func _toggle_legacy(how : bool):
 	use_legacy = how
 	if how:
 		inject_button.pressed = false
 		use_inject = false
 
-
-func _on_Inject_toggled(how):
+func _on_Inject_toggled(how : bool):
 	use_inject = how
 	if how:
 		legacy_button.pressed = false
 		use_legacy = false
 
-
-func _on_ClearPOI_toggled(how):
+func _on_ClearPOI_toggled(how : bool):
 	clear_related_poi = how
 
-
-func _on_ClearInCargo_toggled(how):
+func _on_ClearInCargo_toggled(how : bool):
 	clear_in_cargo = how

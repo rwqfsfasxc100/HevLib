@@ -31,6 +31,8 @@
 
 extends "res://CurrentGame.gd"
 
+# Controls whether a HevLib menu is open and ring/game nodes
+
 var in_hevlib_menu : bool = false setget set_in_menu
 
 signal eventDriverVisibilityChanged(how)

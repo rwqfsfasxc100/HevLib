@@ -1,3 +1,14 @@
+[1.18.24]
+
+1=* Updated geologist scroll container to use the omni-scroll handler to prevent issues with ships with a large number of mineral-facing equipment.
+2=* Dive summary screen now uses omni-scroll.
+3=* Removed `ring` parameter from `Events`.`__spawn_event` as it can be handled by the camera controller.
+4=* Changed icon cache directory for the GitHub downloader menu to force a recache.
+5=* Removed `ScrollWithKB` and `ScrollWithAnalogHorizontal` scroll helper scripts as they are redundant from the Omni-Scroll script.
+6=* Cleaned up some code and started adding more comments
+7=* Removed old theme icons from the procedural menus experiment.
+8=* Improved efficiency of the ring map debug overlay.
+
 [1.18.23]
 
 1=* Added `ManifestV2`.`__match_lowercase_mod_path_to_zip`

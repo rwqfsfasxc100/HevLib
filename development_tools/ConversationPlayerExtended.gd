@@ -60,33 +60,30 @@ export (String) var requires_mod_id = ""
 export (Vector3) var minimum_mod_version = Vector3.ZERO
 export (Vector3) var maximum_mod_version = Vector3.ZERO
 
-var pointers:HevLibPointers
+onready var hl_extension_pointers : HevLibPointers = ModLoader._savedObjects[0]
 
 func execute():
 	.execute()
-	if spawn_event and spawn_event != "":
-		if not pointers:
-			pointers = ModLoader._savedObjects[0]
-		pointers.Events.__spawn_event(spawn_event,get_tree().get_root().get_node_or_null("Game/TheRing"),{},event_delay)
 	
+	if spawn_event: # Event spawning
+		hl_extension_pointers.Events.__spawn_event(spawn_event, Dictionary(), event_delay)
+	
+	# Special name/price setters
 	if special_name and "specialName" in origin:
 		origin.specialName = special_name
 	if set_special_price and "specialPrice" in origin:
 		origin.specialPrice = special_price
-	
-	
 
+# Mod and/or config checks for this dialogue tree
 func canBeUsed(by) -> bool:
-	var how = .canBeUsed(by)
+	var how : bool = .canBeUsed(by)
 	if how and requires_mod_id:
 		if maximum_mod_version != Vector3.ZERO or minimum_mod_version != Vector3.ZERO:
-			how = pointers.ManifestV2.__mod_exists({"mod_id":requires_mod_id,"minimum_version":minimum_mod_version,"maximum_version":maximum_mod_version})
+			how = hl_extension_pointers.ManifestV2.__mod_exists({"mod_id" : requires_mod_id, "minimum_version" : minimum_mod_version, "maximum_version" : maximum_mod_version})
 		else:
-			how = pointers.ManifestV2.__mod_exists(requires_mod_id)
+			how = hl_extension_pointers.ManifestV2.__mod_exists(requires_mod_id)
 	if how and config_ID and config_section and config_setting:
-		if not pointers:
-			pointers = ModLoader._savedObjects[0]
-		var cfg_opt = pointers.ConfigDriver.__get_value(config_ID,config_section,config_setting,null)
+		var cfg_opt = hl_extension_pointers.ConfigDriver.__get_value(config_ID, config_section, config_setting, null)
 		if cfg_opt != null:
 			if invert_config_logic:
 				if cfg_opt:
@@ -96,17 +93,16 @@ func canBeUsed(by) -> bool:
 					return false
 	return how 
 
-func specificTest(ship) -> bool:
-	var orig = .specificTest(ship)
-	if orig and requires_occupation and requires_occupation != "":
+# Occupation checks
+func specificTest(ship : RigidBody2D) -> bool:
+	var orig : bool = .specificTest(ship)
+	if orig and requires_occupation:
 		var member = getAgendaMember()
 		if member == null:
-			Debug.l("** Requires occupation %s, none on ship" % [requires_occupation])
+			Debug.l("** Requires occupation %s, none on ship" % requires_occupation)
 			return false
-		var mo = member.occupation
+		var mo : String = member.occupation
 		if mo != requires_occupation:
-			Debug.l("** Needs occupation %s, has %s" % [requires_occupation,mo])
+			Debug.l("** Needs occupation %s, has %s" % [requires_occupation, mo])
 			return false
 	return orig
-
-

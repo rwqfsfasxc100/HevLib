@@ -48,7 +48,6 @@ const topic_url_base = "https://api.github.com/search/repositories?q=topic:delta
 const topic_url_database = "https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/refs/heads/main/github_fetcher_store/compiled_topic_store.json"
 const page_size = 100
 var current_page : int = 1
-const icon_folder_path = "user://cache/github_list/icon_cache/"
 
 onready var count = $Header/Count
 onready var list = $Mods/ScrollContainer/ListMods

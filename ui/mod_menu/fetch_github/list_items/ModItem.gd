@@ -56,7 +56,7 @@ func _tree_entered():
 	call_deferred("get_readme")
 
 const base_folder_path = "user://cache/github_list/"
-const filepath = base_folder_path + "icon_cache/"
+const filepath = base_folder_path + "icons/"
 const zip_path = base_folder_path + "downloaded_zips/"
 const releases_cache_path = base_folder_path + "releases_cache.json"
 const update_check_path = base_folder_path + "update_check_cache.json"

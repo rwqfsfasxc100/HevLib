@@ -41,8 +41,9 @@ func loadOutput(outputData, processed = Dictionary(), rem = Dictionary()) -> boo
 		hb.add_child(new_scroll_bar)
 		var sc = ScrollContainer.new()
 		sc.size_flags_horizontal = SIZE_EXPAND_FILL
-		sc.set_script(load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/ScrollWithKB.gd"))
+		sc.set_script(load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd"))
 		sc.scrollWithKeyboard = true
+		sc.use_horizontal = false
 		var current_scroll = sc.get_v_scrollbar()
 		current_scroll.rect_scale.x = 0
 		hb.add_child(sc)

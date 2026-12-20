@@ -31,6 +31,7 @@
 
 extends Node
 
+# Adds the leaderboard clear menu
 func _open():
 	var item : Popup = load("res://HevLib/achievements/ClearLeaderboards.tscn").instance()
 	add_child(item)

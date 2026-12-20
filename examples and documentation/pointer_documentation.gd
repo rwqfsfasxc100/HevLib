@@ -667,7 +667,6 @@ class Events:
 			"description":"Spawns an event in the rings",
 			"args":[
 				"event -> (String) the event name to be spawned",
-				"ring -> TheRing node. Must be present to work.",
 				"parameters (optional) -> (Dictionary) Any parameters used for spawning events. Defaults to `{}`. Currently supports:",
 				"	legacy -> (bool) whether it should use a very old hacky method of hijacking the testSpecificStoryElement property to spawn the event. Has to wait at least 0.1 seconds inbetween spawns. Defaults to `false`",
 				"	inject -> (bool) whether the event should be placed directly in the ring, bypassing any event handling methods. Has issues with POI-based events. Defaults to `false`",

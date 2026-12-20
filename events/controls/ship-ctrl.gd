@@ -31,6 +31,8 @@
 
 extends "res://ships/ship-ctrl.gd"
 
+# Prevents manual control input while in a HevLib menu
+
 func _ready():
 	CurrentGame.connect("eventDriverVisibilityChanged",self,"_eventdriver_visibility_changed")
 
@@ -42,5 +44,4 @@ func _eventdriver_visibility_changed(how : bool):
 func manualControl(delta):
 	if in_hevlib_menu:
 		return
-	else:
-		.manualControl(delta)
+	.manualControl(delta)

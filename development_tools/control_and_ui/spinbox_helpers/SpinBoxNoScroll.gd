@@ -31,15 +31,11 @@
 
 extends SpinBox
 
-var scroll:LineEdit
+onready var scroll : LineEdit = get_line_edit()
 
 func _ready():
-	scroll = get_line_edit()
 	scroll.focus_mode = FOCUS_CLICK
 
-func _gui_input(event):
-	if scroll.has_focus():
-		if event is InputEventMouseButton:
-			if event.button_index == BUTTON_WHEEL_UP or event.button_index == BUTTON_WHEEL_DOWN:
-				scroll.release_focus()
-#				accept_event()
+func _gui_input(event : InputEvent):
+	if scroll.has_focus() and event is InputEventMouseButton and (event.button_index == BUTTON_WHEEL_UP or event.button_index == BUTTON_WHEEL_DOWN):
+		scroll.release_focus()

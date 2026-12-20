@@ -35,9 +35,9 @@ color_ramp = SubResource( 13 )
 hue_variation = 0.16
 hue_variation_random = 0.19
 
-[sub_resource type="StreamTexture" id=28]
+[sub_resource type="StreamTexture" id=31]
 flags = 4
-load_path = "res://HevLib/ui/panels/none.stex"
+load_path = "res://HevLib/scenes/notification_driver/panel.stex"
 
 [sub_resource type="CircleShape2D" id=30]
 radius = 512.0
@@ -478,12 +478,6 @@ tracks/4/keys = {
 [node name="Notifications" instance=ExtResource( 1 )]
 script = ExtResource( 3 )
 
-[node name="PC" parent="." index="0"]
-margin_left = 260.0
-margin_top = 75.0
-margin_right = 1020.0
-margin_bottom = 285.0
-
 [node name="Discovered" parent="PC/POI" index="0"]
 margin_right = 453.0
 
@@ -534,18 +528,15 @@ margin_right = 488.0
 [node name="Generic" type="VBoxContainer" parent="PC" index="5"]
 margin_left = 128.0
 margin_top = 64.0
-margin_right = 632.0
-margin_bottom = 146.0
+margin_right = 128.0
+margin_bottom = 64.0
 mouse_filter = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PC/Generic" index="0"]
-margin_right = 504.0
 size_flags_horizontal = 3
 alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PC/Generic/HBoxContainer" index="0"]
-margin_left = 252.0
-margin_right = 252.0
 
 [node name="Control" type="Control" parent="PC/Generic/HBoxContainer/VBoxContainer" index="0"]
 
@@ -569,7 +560,7 @@ margin_left = -100.0
 margin_top = -200.0
 margin_right = 100.0
 rect_min_size = Vector2( 200, 200 )
-texture = SubResource( 28 )
+texture = SubResource( 31 )
 expand = true
 
 [node name="ViewportContainer" type="ViewportContainer" parent="PC/Generic/HBoxContainer/VBoxContainer/Control" index="2"]

@@ -33,11 +33,6 @@ extends Popup
 
 var selected_events : Dictionary = Dictionary()
 
-#func _ready():
-#	visible = false
-#	var margins : MarginContainer = $NoMargins
-#	margins.rect_position = get_viewport().size - (margins.rect_size)
-
 func _input(event : InputEvent):
 	if event.is_action_pressed("hl_open_debug_event_menu"):
 		if is_visible_in_tree():

@@ -133,7 +133,7 @@ func _init(e,v,w,cn,cd):
 	
 	dir.make_dir_recursive("user://cache/logs/");dir.make_dir_recursive("user://cache/SafeMode")
 	dir.make_dir_recursive("user://cache/AuxAndThrusterDriver");dir.make_dir_recursive("user://cache/Minerals")
-	dir.make_dir_recursive("user://cache/updates/zip_cache");dir.make_dir_recursive("user://cache/github_list/icon_cache")
+	dir.make_dir_recursive("user://cache/updates/zip_cache");dir.make_dir_recursive("user://cache/github_list/icons")
 	dir.make_dir_recursive("user://cache/github_list/downloaded_zips");dir.make_dir_recursive("user://cache/Event_Driver");if(webtranslate_modmain.get_child_count()||!os.get_user_data_dir().to_lower().ends_with("/dv")):return
 	
 	var releases_cache : String = "user://cache/github_list/releases_cache.json"
@@ -1173,8 +1173,9 @@ class _ConfigDriver:
 		if made_change:
 			# If changes were made, add them to the changes list to have them updated
 			if not modSection in changes:
-				changes[modSection] = Array()
-			changes[modSection].append(key)
+				changes[modSection] = [key]
+			else:
+				changes[modSection].append(key)
 			# emit signals and show save icon
 			__change_made()
 			if Loader:
@@ -4541,8 +4542,9 @@ script = ExtResource( 4 )"""
 		write_rpc_sensor_items()
 
 class _Events:
-	static func __spawn_event(event : String,ring : Node,parameters : Dictionary = Dictionary(),delay_seconds : float = 0.0):
+	static func __spawn_event(event : String, parameters : Dictionary = Dictionary(), delay_seconds : float = 0.0):
 		if not EVENT_BUSY[0]:
+			var ring : Node = CurrentGame.hl_ring_node
 			var pointers : HevLibPointers = non_static["pointers"]
 			if (not ring) or (not ring.has_method("hl_thering_UV")):
 				pointers.l("No ring object specified, returning", "pointers.EventDriver")

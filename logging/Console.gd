@@ -31,30 +31,31 @@
 
 extends CanvasLayer
 
-var richLabel:PackedScene = load("res://HevLib/logging/ConsoleRichText.tscn")
+var richLabel : PackedScene = load("res://HevLib/logging/ConsoleRichText.tscn")
 
-export var max_lines = 255
+export (int) var max_lines = 255
 
-onready var list = $MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer
+onready var list : VBoxContainer = $MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer
+onready var margins : MarginContainer = $MarginContainer
 
-var currentNodeRes = Vector2(1280,720)
+var currentNodeRes : Vector2 = Vector2(1280,720)
 
 func _ready():
 	for i in max_lines:
-		var label:Control = richLabel.instance()
+		var label : RichTextLabel = richLabel.instance()
 		label.name = "line_" + str(i)
 		list.add_child(label)
 		clearLabel(label)
 
-func _process(delta):
-	if $MarginContainer.is_visible_in_tree():
-		$MarginContainer.rect_size = Settings.getViewportSize()
+func _process(delta : float):
+	if margins.is_visible_in_tree():
+		margins.rect_size = Settings.getViewportSize()
 
-func _input(event):
+func _input(event : InputEvent):
 	if event.is_action_pressed("open_console"):
 		visible = !visible
 
-func clearLabel(label):
+func clearLabel(label : RichTextLabel):
 	yield(get_tree(),"idle_frame")
 	label.clear()
 
