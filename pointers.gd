@@ -174,7 +174,6 @@ func _init(e,v,w,cn,cd):
 	conflicts_keys = PoolStringArray(conflicts.keys())
 	
 	ConfigDriver.load_configs()
-	ConfigDriver.__subscribe_to_setting_change("toggle_double_tap_weapons", self, "HevLib", "HEVLIB_CONFIG_SECTION_EQUIPMENT", "double_tap_weapons")
 	ConfigDriver.__store_value("HevLib", "HEVLIB_CONFIG_SECTION_EVENTS", "disabled_events", Array())
 	
 	ManifestV2.load_modlets()
@@ -2664,10 +2663,10 @@ class _DriverManagement:
 		driver_store.sort_custom(pointers.DriverManagement,"compare_driver_dictionaries")
 		return driver_store
 	
-	static func __get_specific_driver_type(desired_driver : String) -> Array:
+	static func __get_specific_driver_type(desired_driver : String) -> Dictionary:
 		if desired_driver in DM_DRIVER_TYPE_CACHE_KEYS:
 			return DM_DRIVER_TYPE_CACHE[desired_driver].duplicate(true)
-		return Array()
+		return Dictionary()
 	
 	static func compare_driver_dictionaries(a, b) -> bool:
 		var aPrio : int = a.get("priority",0)
@@ -2693,9 +2692,9 @@ class _DriverManagement:
 					var actual_driver_type : String = driver.get_basename() + ".gd"
 					this_mod_data[actual_driver_type] = driver_data
 					if actual_driver_type in DM_DRIVER_TYPE_CACHE_KEYS:
-						DM_DRIVER_TYPE_CACHE[actual_driver_type].append(driver_data)
+						DM_DRIVER_TYPE_CACHE[actual_driver_type][file_path] = driver_data
 					else:
-						DM_DRIVER_TYPE_CACHE[actual_driver_type] = [driver_data]
+						DM_DRIVER_TYPE_CACHE[actual_driver_type] = {file_path : driver_data}
 						DM_DRIVER_TYPE_CACHE_KEYS.append(actual_driver_type)
 			else:
 				for driverDir in SUPPORTED_DRIVER_DIRS:
@@ -2707,9 +2706,9 @@ class _DriverManagement:
 								var driver_data : Dictionary = pointers.DataFormat.__get_script_constant_map_without_load(driver_filepath)
 								this_mod_data[driver] = driver_data
 								if driver in DM_DRIVER_TYPE_CACHE_KEYS:
-									DM_DRIVER_TYPE_CACHE[driver].append(driver_data)
+									DM_DRIVER_TYPE_CACHE[driver][file_path] = driver_data
 								else:
-									DM_DRIVER_TYPE_CACHE[driver] = [driver_data]
+									DM_DRIVER_TYPE_CACHE[driver] = {file_path : driver_data}
 									DM_DRIVER_TYPE_CACHE_KEYS.append(driver)
 			DM_DRIVER_CACHE[file_path] = this_mod_data
 			DM_DRIVER_CACHE_KEYS.append(file_path)
@@ -2751,7 +2750,7 @@ class _DriverManagement:
 		for i in SUPPORTED_DRIVER_FILES:
 			i += ".gd"
 			DM_DRIVER_TYPE_CACHE_KEYS.append(i)
-			DM_DRIVER_TYPE_CACHE[i] = []
+			DM_DRIVER_TYPE_CACHE[i] = Dictionary()
 		DM_DRIVER_CACHE_KEYS.append_array(driver_files)
 		var queue : Array = Array()
 		for driver in driver_files:
@@ -2762,9 +2761,10 @@ class _DriverManagement:
 			})
 		for output in pointers.Threading.__request_multiple_threads(queue,true,true):
 			var data : Dictionary = output[1]
+			var modpath : String = output[0]
 			for driver in data.keys():
 				if driver in DM_DRIVER_TYPE_CACHE_KEYS:
-					DM_DRIVER_TYPE_CACHE[driver].append(data[driver])
+					DM_DRIVER_TYPE_CACHE[driver][modpath] = data[driver]
 			DM_DRIVER_CACHE[output[0]] = data
 	
 	static func thread_driver_processing(file_path : String, pointers : HevLibPointers):
@@ -5417,12 +5417,12 @@ class _ManifestV2:
 			for item in modmain_files:
 				MV2_MOD_FILE_CACHE.append(item.to_lower())
 				pointers.l("registering ModMain %s" % item, "pointers.ManifestV2")
-				all_mod_files.append({"object" : base,"method" : "compile_mod_data_from_path","args" : [item,manifests_and_icons,modlet_files]})
+				all_mod_files.append({"object" : base, "method" : "compile_mod_data_from_path", "args" : [item,manifests_and_icons,modlet_files]})
 			pointers.l("found [%s] modlet files" % modlet_files.size(), "pointers.ManifestV2")
 			for item in modlet_files:
 				MV2_MOD_FILE_CACHE.append(item.to_lower())
 				pointers.l("registering Modlet %s" % item, "pointers.ManifestV2")
-				all_mod_files.append({"object" : base,"method" : "compile_mod_data_from_path","args" : [item,manifests_and_icons,modlet_files]})
+				all_mod_files.append({"object" : base, "method" : "compile_mod_data_from_path", "args" : [item,manifests_and_icons,modlet_files]})
 			# Initialize drivers state
 			pointers.DriverManagement.init_drivers(modmain_files + modlet_files)
 			# Load translations
@@ -5493,7 +5493,7 @@ class _ManifestV2:
 					"https://forms.gle/RmC4Zgonp6frFgnK7",
 					true
 				)
-			MV2_MOD_STATISTICS_CACHE["counts"] = {"total_mod_count" : total_mod_count,"mods_using_manifests" : manifest_count,"mods" : non_library_count,"libraries" : library_count}
+			MV2_MOD_STATISTICS_CACHE["counts"] = {"total_mod_count" : total_mod_count, "mods_using_manifests" : manifest_count, "mods" : non_library_count, "libraries" : library_count}
 			MV2_MOD_STATISTICS_CACHE["tags"] = stat_tags
 			if not base.currentModHash:
 				if file.file_exists(MOD_HASH_PATH):
@@ -7006,9 +7006,9 @@ class _ManifestV2:
 			paths.sort_custom(base,"sortModPathOrder")
 			var sort : int = LO.find(i)
 			if sort < 0:
-				no_order.append([i,paths])
+				no_order.append([i, paths])
 			else:
-				order.append([i,paths,sort])
+				order.append([i, paths, sort])
 		order.sort_custom(base,"sortModLoadOrder")
 		var order_size : int = order.size()
 		var no_order_size : int = no_order.size()
@@ -7018,9 +7018,9 @@ class _ManifestV2:
 			{"object":base,"method":"load_resource_as","args":[no_order,no_order_size,offset,"Non-ordered loading:"]},
 			{"object":base,"method":"load_resource_as","args":[order,order_size,offset + no_order_size,"Ordered loading:"]},
 		])
-		var ts : String = Debug.timeString()
-		pointers.l(logs[0].join("\n[" + ("%s %s]: " % [ts, "pointers.ManifestV2"])), "pointers.ManifestV2")
-		pointers.l(logs[1].join("\n[" + ("%s %s]: " % [ts, "pointers.ManifestV2"])), "pointers.ManifestV2")
+		var log_delim : String = "\n[%s %s]: " % [Debug.timeString(), "pointers.ManifestV2"]
+		pointers.l(logs[0].join(log_delim), "pointers.ManifestV2")
+		pointers.l(logs[1].join(log_delim), "pointers.ManifestV2")
 		pointers.Equipment.post_load_handling()
 		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size, no_order_size],"pointers.SafeMode")
 	
@@ -7035,14 +7035,14 @@ class _ManifestV2:
 				var original_path : String = r[0]
 				if (ext == "gd" or ext == "gdc"):
 					var script : Script = load(path)
-					logs[idx + 1] = "Installed script override @ [%s], using override [%s]" % [original_path,path]
+					logs[idx + 1] = "Installed script override @ [%s]  <-  [%s]" % [original_path,path]
 					script.take_over_path(original_path)
 					_savedObjects[offset + idx] = script
 				else:
 					if not ResourceLoader.exists(path):
 						logs[idx + 1] = "Cannot replace resource at [%s] as it either does not exist or is not visible to the engine" % resource_path
 						continue
-					logs[idx + 1] = "Replacing object resource @ [%s], using override [%s]" % [original_path,path]
+					logs[idx + 1] = "Replacing object resource @ [%s]  <-  [%s]" % [original_path,path]
 					var scene : Resource = load(path)
 					scene.take_over_path(original_path)
 					_savedObjects[offset + idx] = scene
@@ -7071,7 +7071,7 @@ class _ManifestV2:
 								break
 					else: ed = "res:/" + path.split(mbd,false,1)[0]
 				else: ed = "res:/" + path.split(mbd,false,1)[0]
-				out.append([path,subdata.get("priority",priority),ed])
+				out.append([path, subdata.get("priority", priority), ed])
 		return out
 	static func sortModLoadOrder(a : Array, b : Array) -> bool:
 		return a[2] < b[2]
@@ -8166,10 +8166,9 @@ class _RPC:
 				current_icon = "enceladus_prime"
 				current_details = "HEVLIB_DISCORDRPC_AT_ENCELADUS"
 				current_state = "HEVLIB_DISCORDRPC_AT_ENCELADUS"
-				var sn : String = CurrentGame.getPlayerShip().getShipName()
 				match RPC_STACK[currentStack]:
 					"simulator":
-						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_MVFS") % sn
+						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_MVFS") % CurrentGame.getPlayerShip().getShipName()
 					"dive_summary":
 						current_details = "HEVLIB_DISCORDRPC_IN_DIVE_SUMMARY"
 					"dive_target":
@@ -8177,13 +8176,13 @@ class _RPC:
 					"mineral_market":
 						current_details = "HEVLIB_DISCORDRPC_IN_MINERAL_MARKET"
 					"repairs":
-						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_REPAIRS") % sn
+						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_REPAIRS") % CurrentGame.getPlayerShip().getShipName()
 					"inspection":
-						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_INSPECTIONS") % sn
+						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_INSPECTIONS") % CurrentGame.getPlayerShip().getShipName()
 					"equipment":
-						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_EQUIPMENT") % sn
+						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_EQUIPMENT") % CurrentGame.getPlayerShip().getShipName()
 					"tuning":
-						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_TUNING") % sn
+						current_details = TranslationServer.translate("HEVLIB_DISCORDRPC_IN_TUNING") % CurrentGame.getPlayerShip().getShipName()
 					"ship_logs":
 						current_details = "HEVLIB_DISCORDRPC_IN_SHIP_LOGS"
 					"crew":
@@ -8226,16 +8225,12 @@ class _RPC:
 					"l:locust":
 						current_details = "HEVLIB_DISCORDRPC_LOCUSTS"
 				
-				var playership : RigidBody2D = CurrentGame.getPlayerShip()
-				
 				var shipIcon : String = "empty"
-				var thisShip : String = ""
-				if "baseShipName" in playership and playership.baseShipName in RPC_VALID_SHIPS:
-					thisShip = playership.baseShipName
+				var playership : RigidBody2D = CurrentGame.getPlayerShip()
 				if "shipName" in playership and playership.shipName in RPC_VALID_SHIPS:
-					thisShip = playership.shipName
-				if thisShip in RPC_VALID_SHIPS:
-					shipIcon = RPC_VALID_SHIP_LOOKUP[thisShip]
+					shipIcon = RPC_VALID_SHIP_LOOKUP[playership.shipName]
+				elif "baseShipName" in playership and playership.baseShipName in RPC_VALID_SHIPS:
+					shipIcon = RPC_VALID_SHIP_LOOKUP[playership.baseShipName]
 				current_icon = shipIcon
 	
 	func update_timer_finished():
@@ -8255,7 +8250,7 @@ class _RPC:
 		Tool.release(playership)
 		var out : String = TranslationServer.translate(state.get("text", "RPC text missing :("))
 		var toFormat : Dictionary = Dictionary()
-		var sensors : Array = state.get("sensors",Array())
+		var sensors : Array = state.get("sensors", Array())
 		if sensors and RPC_STACK[0] == "ring":
 			for sensor in sensors:
 				if sensor is String:
@@ -8264,20 +8259,16 @@ class _RPC:
 					var raw_sensor : String = sensor.get("sensor","")
 					var sensor_name : String = sensor.get("sensor_identifier_override",raw_sensor)
 					var fallbackFormat : String = sensor.get("fallback","unknown")
-					var sensorOut = playership.sensorGet(raw_sensor)
-					if "funcref" in sensor:
-						sensorOut = sensor.get("funcref").call_funcv([sensorOut] + sensor.get("extra_operands",Array()))
+					var sensorOut = sensor.get("funcref").call_funcv([playership.sensorGet(raw_sensor)] + sensor.get("extra_operands", Array())) if "funcref" in sensor else playership.sensorGet(raw_sensor)
 					if sensorOut != null:
 						toFormat["sensor:" + sensor_name] = sensorOut
 					elif fallbackFormat:
 						toFormat["sensor:" + sensor_name] = TranslationServer.translate(fallbackFormat)
 		for sensor in state.get("function_outputs",Array()):
 			if sensor is Dictionary:
-				var sensor_name : String = sensor.get("name","")
-				var fallbackFormat : String = sensor.get("fallback","unknown")
-				var sensorOut = null
-				if "funcref" in sensor:
-					sensorOut = sensor.get("funcref").call_funcv(sensor.get("extra_operands",Array()))
+				var sensor_name : String = sensor.get("name", "")
+				var fallbackFormat : String = sensor.get("fallback", "unknown")
+				var sensorOut = sensor.get("funcref").call_funcv(sensor.get("extra_operands", Array())) if "funcref" in sensor else null
 				if sensorOut:
 					toFormat["output:" + sensor_name] = sensorOut
 				elif fallbackFormat:
@@ -8306,7 +8297,7 @@ class _RPC:
 			return
 		activity.set_type(discord.ActivityType.Playing)
 		activity.set_details(TranslationServer.translate(current_details))
-		activity.set_state(TranslationServer.translate("" if absolute_state == current_details else absolute_state))
+		activity.set_state("" if absolute_state == current_details else TranslationServer.translate(absolute_state))
 		
 		var assets : Object = activity.get_assets()
 		assets.set_large_image(current_icon)
@@ -8384,8 +8375,8 @@ class _SafeMode:
 			file.open(SAFEMODE_DATA_PATH,File.WRITE)
 			file.store_buffer(data_to_store)
 			file.close()
-			var timerEnd : int = Time.get_ticks_usec()-timerStart
-			pointers.l("Cache rebuilt in %d.%03d ms" % [int(floor(timerEnd / 1000.0)),timerEnd % 1000], "pointers.SafeMode")
+			var timerEnd : int = Time.get_ticks_usec() - timerStart
+			pointers.l("load order cache rebuilt in %d.%03d ms" % [int(floor(timerEnd / 1000.0)), timerEnd % 1000], "pointers.SafeMode")
 		else:
 			SM_PCK_NAMES.append_array(JSON.parse(data[0]).result)
 			SM_VANILLA_LOAD_ORDER_CACHE.append_array(JSON.parse(data[1]).result)
@@ -8546,9 +8537,9 @@ class _Scripting:
 		for f in pointers.FolderAccess.__fetch_folder_files("user://cache/Minerals/",true,true):
 			pointers.FolderAccess.__recursive_delete(f)
 		var mineral_data : Array = Array()
-		for mineral_dict in pointers.DriverManagement.__get_specific_driver_type("ADD_MINERALS.gd"):
-			for mineral in mineral_dict.keys():
-				var md : Dictionary = mineral_dict[mineral]
+		var mineral_processing : Dictionary = pointers.DriverManagement.__get_specific_driver_type("ADD_MINERALS.gd")
+		for mod in mineral_processing.keys():
+			for md in mineral_processing[mod].values():
 				if md.get("name",""):
 					mineral_data.append({"object" : base,"method" : "process_mineral_dict","args" : [md, pointers]})
 		
@@ -9128,8 +9119,8 @@ class _Translations:
 			for file in file_paths:
 				var delim = file_paths[file]
 				if delim is String:
-					var dict : Dictionary = __translation_file_to_dictionary(file,delim)
-					__updateTL_from_dictionary(dict,fullLogging)
+					var dict : Dictionary = __translation_file_to_dictionary(file, delim, fullLogging)
+					__updateTL_from_dictionary(dict, fullLogging)
 				elif delim is Dictionary:
 					var string : String = delim.get("string","")
 					if string:
@@ -9249,14 +9240,14 @@ class _Translations:
 	static func inject_translations():
 		var pointers : HevLibPointers = non_static["pointers"]
 		var base : _Translations = pointers.Translations
-		var fullLogging : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","full_logging",false)
 		var markPlaceholders : bool = pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DEBUG","mark_placeholder_translations",false)
 		TranslationServer.clear()
 		var processes : Array = Array()
-		for mod in pointers.DriverManagement.__get_specific_driver_type("REPLACE_TRANSLATIONS.gd"):
-			var tl : Dictionary = mod.get("TRANSLATIONS",Dictionary())
+		var rtl : Dictionary = pointers.DriverManagement.__get_specific_driver_type("REPLACE_TRANSLATIONS.gd")
+		for mod in rtl.keys():
+			var tl : Dictionary = rtl[mod].get("TRANSLATIONS",Dictionary())
 			if tl:
-				processes.append({"object" : base,"method" : "process_drivers_for_translations","args" : [tl,markPlaceholders,pointers]})
+				processes.append({"object" : base,"method" : "process_drivers_for_translations","args" : [tl, markPlaceholders, pointers, mod]})
 		# April Fool's alcohol!
 		var date : Dictionary = Time.get_date_dict_from_system()
 		if date.month == 4 and date.day == 1:
@@ -9266,7 +9257,9 @@ class _Translations:
 			_savedTranslations.append(alocol)
 		var ml_check_data : Dictionary = Dictionary()
 		var trl : Array = pointers.Threading.__request_multiple_threads(processes,true,true)
-		for item in trl:
+		for itx in trl:
+			_savedTranslations.append_array(itx[0])
+			var item : Dictionary = itx[1]
 			for lang in item.keys():
 				if not lang in ml_check_data:
 					ml_check_data[lang] = item[lang]
@@ -9288,9 +9281,10 @@ class _Translations:
 		TranslationServer.add_translation(tr_resource)
 		return tr_resource
 	
-	static func process_drivers_for_translations(translations : Dictionary,markPlaceholders : bool,pointers : HevLibPointers):
+	static func process_drivers_for_translations(translations : Dictionary, markPlaceholders : bool, pointers : HevLibPointers, mod_path : String):
 		var check_data : Dictionary = Dictionary()
 		var master_locale : String = ""
+		var tlctr : int = 0
 		if "master_locale" in translations:
 			master_locale = translations["master_locale"]
 			translations.erase("master_locale")
@@ -9321,6 +9315,7 @@ class _Translations:
 							translations[lang] = Dictionary()
 						translations[lang].merge(dict[lang],true)
 			translations.erase("file")
+		var translation_objects : Array = Array()
 		for language in translations:
 			var tl : Translation = Translation.new()
 			tl.locale = language
@@ -9365,15 +9360,19 @@ class _Translations:
 							check_data[language]["not_in_master_size"] += 1
 					if "placeholder" in v and v.placeholder:
 						if not language in check_data:
-							check_data[language] = {"placeholders" : Array(),"placeholders_size" : 0}
+							check_data[language] = {"placeholders" : Array(), "placeholders_size" : 0}
 						check_data[language]["placeholders"].append(t)
 						check_data[language]["placeholders_size"] += 1
 						if markPlaceholders:
 							v["string"] = "[PLACEHOLDER] " + v["string"]
 					tl.add_message(t,v.string.c_unescape())
 			TranslationServer.add_translation(tl)
-			_savedTranslations.append(tl)
-		return check_data
+			translation_objects.append(tl)
+			var tmc : int = tl.get_message_count()
+			if tmc > tlctr:
+				tlctr = tmc
+		pointers.l("Replacing %d translations across %d locale(s) from mod %s" % [tlctr,translations.size(),mod_path.get_slice("/",2)], "pointers.Translations")
+		return [translation_objects,check_data]
 
 class _Zip:
 	# Port of the `load` method from hhyyrylainen's GodotPckTool
@@ -9627,7 +9626,7 @@ class _Zip:
 func _notification(what):
 	match what:
 		NOTIFICATION_CRASH:
-			l(JSON.print(ManifestV2.__get_mod_data(),"\t"),"pointers")
+			l(var2str(ManifestV2.__get_mod_data()),"pointers")
 			l("About to crash, printed mod info","pointers")
 			storeLogCache()
 		NOTIFICATION_EXIT_TREE:

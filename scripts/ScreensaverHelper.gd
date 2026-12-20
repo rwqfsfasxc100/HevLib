@@ -31,7 +31,7 @@
 
 extends Node
 
-var parent
+onready var parent : Node = get_parent()
 
-func _unhandled_input(event:InputEvent):
+func _unhandled_input(event : InputEvent):
 	parent.get_inputevent(event)

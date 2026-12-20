@@ -34,20 +34,20 @@ extends "res://enceladus/Summary.gd"
 func loadOutput(outputData, processed = Dictionary(), rem = Dictionary()) -> bool:
 	var has = .loadOutput(outputData,processed,rem)
 	if has:
-		var vb:VBoxContainer = $PC/VBoxContainer
-		var margin = vb.get_node("MarginContainer2")
+		var vb : VBoxContainer = $PC/VBoxContainer
+		var margin : MarginContainer = vb.get_node("MarginContainer2")
 		var new_scroll_bar = VScrollBar.new()
-		var hb = HBoxContainer.new()
+		var hb : HBoxContainer = HBoxContainer.new()
 		hb.add_child(new_scroll_bar)
-		var sc = ScrollContainer.new()
+		var sc : ScrollContainer = ScrollContainer.new()
 		sc.size_flags_horizontal = SIZE_EXPAND_FILL
 		sc.set_script(load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd"))
 		sc.scrollWithKeyboard = true
 		sc.use_horizontal = false
-		var current_scroll = sc.get_v_scrollbar()
+		var current_scroll : VScrollBar = sc.get_v_scrollbar()
 		current_scroll.rect_scale.x = 0
 		hb.add_child(sc)
-		var vb2 = VBoxContainer.new()
+		var vb2 : VBoxContainer = VBoxContainer.new()
 		vb2.alignment = BoxContainer.ALIGN_END
 		hb.add_child(vb2)
 		margin.add_child(hb)
@@ -59,6 +59,6 @@ func loadOutput(outputData, processed = Dictionary(), rem = Dictionary()) -> boo
 		hl_summary_sizescrollbar(new_scroll_bar,current_scroll)
 	return has
 
-func hl_summary_sizescrollbar(scroll,current_scroll):
+func hl_summary_sizescrollbar(scroll, current_scroll):
 	yield(get_tree(),"idle_frame")
 	scroll.visible = current_scroll.visible

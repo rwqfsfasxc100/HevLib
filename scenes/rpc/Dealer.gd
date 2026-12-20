@@ -31,19 +31,19 @@
 
 extends "res://enceladus/Dealer.gd"
 
-onready var rpc:HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
+onready var rpc : HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
 
 func show():
 	if visible or $Shower.is_playing():
 		return
 	.show()
 	if showOwned:
-		rpc.call_deferred("loader_changed","enceladus_prime",1,"fleet")
+		rpc.call_deferred("loader_changed", "enceladus_prime", 1, "fleet")
 	else:
-		rpc.call_deferred("loader_changed","enceladus_prime",1,"dealer")
+		rpc.call_deferred("loader_changed", "enceladus_prime", 1, "dealer")
 
 func hide():
 	if not visible or $Shower.current_animation == "hide":
 		return
 	.hide()
-	rpc.loader_changed("enceladus_prime",0,"")
+	rpc.loader_changed("enceladus_prime")

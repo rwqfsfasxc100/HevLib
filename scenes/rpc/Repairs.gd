@@ -31,16 +31,16 @@
 
 extends "res://enceladus/Repairs.gd"
 
-onready var rpc:HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
+onready var rpc : HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
 
 func show():
 	if visible or $Shower.is_playing():
 		return
 	.show()
-	rpc.call_deferred("loader_changed","enceladus_prime",1,"repairs")
+	rpc.call_deferred("loader_changed", "enceladus_prime", 1, "repairs")
 
 func hide():
 	if not visible or $Shower.current_animation == "hide":
 		return
 	.hide()
-	rpc.loader_changed("enceladus_prime",0,"")
+	rpc.loader_changed("enceladus_prime")

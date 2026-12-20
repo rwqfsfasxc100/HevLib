@@ -33,7 +33,7 @@ extends "res://enceladus/Enceladus.gd"
 
 var rpc_enceladus_uinit : bool = false
 func _ready():
-	var pointers:HevLibPointers = ModLoader._savedObjects[0]
+	var pointers : HevLibPointers = ModLoader._savedObjects[0]
 	if rpc_enceladus_uinit:
 		pointers.log_double_load_error(get_script().resource_path)
 	rpc_enceladus_uinit = true

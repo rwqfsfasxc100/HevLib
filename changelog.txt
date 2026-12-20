@@ -1,3 +1,7 @@
+[1.18.25]
+
+1=* `DriverManagement`.`__get_specific_driver_type` now returns a dictionary with each entry a value to its mod file as the key. Original behaviour can be obtained by calling `.values()` on the output of this function.
+
 [1.18.24]
 
 1=* Updated geologist scroll container to use the omni-scroll handler to prevent issues with ships with a large number of mineral-facing equipment.

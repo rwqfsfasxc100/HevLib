@@ -31,9 +31,9 @@
 
 extends "res://Music.gd"
 
-onready var rpc:HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
+onready var rpc : HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
 
-var current_state:String = ""
+var current_state : String = ""
 
 var rpc_music_uinit : bool = false
 func _ready():
@@ -43,15 +43,15 @@ func _ready():
 	rpc.connect("rpc_timer_complete",self,"calc")
 
 func calc():
-	var highest_prio = 0
-	var state:String = ""
+	var highest_prio : float = 0.0
+	var state : String = ""
 	for i in targetMood:
-		var prio:float = targetMood[i]
+		var prio : float = targetMood[i]
 		if prio > highest_prio:
 			state = i
 			highest_prio = prio
-	var priority:float = priorities[state]
+	var priority : float = priorities[state]
 	if highest_prio > 0.33 and priority > 0:
-		rpc.loader_changed("ring",1,state)
+		rpc.loader_changed("ring", 1, state)
 	else:
-		rpc.loader_changed("ring",1,"")
+		rpc.loader_changed("ring", 1, "")

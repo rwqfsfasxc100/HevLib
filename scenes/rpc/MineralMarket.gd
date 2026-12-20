@@ -31,16 +31,16 @@
 
 extends "res://enceladus/MineralMarket.gd"
 
-onready var rpc:HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
+onready var rpc : HevLibPointers._RPC = ModLoader._savedObjects[0].RPC
 
 func _on_MineralMarket_pressed():
 	if visible or $Shower.is_playing():
 		return
 	._on_MineralMarket_pressed()
-	rpc.call_deferred("loader_changed","enceladus_prime",1,"mineral_market")
+	rpc.call_deferred("loader_changed", "enceladus_prime", 1, "mineral_market")
 
 func hide():
 	if not visible or $Shower.current_animation == "hide":
 		return
 	.hide()
-	rpc.loader_changed("enceladus_prime",0,"")
+	rpc.loader_changed("enceladus_prime")
