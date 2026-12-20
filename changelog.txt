@@ -2,6 +2,26 @@
 
 1=* `DriverManagement`.`__get_specific_driver_type` now returns a dictionary with each entry a value to its mod file as the key. Original behaviour can be obtained by calling `.values()` on the output of this function.
 2=* Added logging for translation injections.
+3=* Fixed EMP shield modifications being overriden by the ship's config
+4=* Added ability for `MODIFY_INTERNALS.gd` entries to modify the damage dealt by the environment.
+5=* Improved NotificationDriver and added format entries for all text-based labels with a `<property name>_format` array next to the text entry.
+5.1=* These formatting options use the array handling of `String`.`format()`. For example: `'{0} and {1}'.format(['a', 'b'])` -> `'a and b'`
+5.2=* Each portion of the formatting entry will go through `TranslationServer`.`translate`, this makes it easier to procedurally create notifications without duplicating text.
+6=* Added new driver: `ACHIEVEMENT_STORY_FLAGS.gd`
+6.1=* Works through the achievements system to add or modify a story flag through the unlocking of achievements or a stat reaching a certain threshhold.
+6.2=* Each operation is added through it's own dictionary constant.
+6.3=* `achievement` -> (String) the achievement or stat name to attach to. Does not need to be a valid Vanilla achievement, which can be used as a hack to reduce code needed to modify story flags. NOTE: stats use the `stat:` prefix.
+6.4=* `story_flag` -> (String) the story flag to set
+6.5=* `value` -> (int) the value to modify the story flag with
+6.6=* `mode` (optional) -> (String) how the story flag would be modified: `set` will apply the value verbatim; `increment` will add the value to the story's current value (defaults to zero). Defaults to `'set'`
+6.7=* `only_rise_story_flag` (optional) -> (bool) only modify the story flag if it's current value is lower than the value it would be set to. Defaults to `true`
+6.8=* `can_use_current_achievements` (optional) -> (bool) whether the achievement's completion can warrant the equipment unlocking without needing to be earned again. Defaults to `false`
+6.9=* `unlock_message` (optional) -> (Dictionary) a NotificationDriver dictionary to play upon the earning of the equipment.
+6.9.1=* WARNING: The `increment` mode will run this on successive attempts, be careful for achievements that can have the code to earn it ran in quick succession.
+6.10=* `unlock_message_delay` (optional) -> (float) how long to wait before the unlock message is displayed. Defaults to `0.0`
+6.11=* `min_stat_value` (optional, used only for stats) -> (float) the minimum value the stat needs to be for the story flag to be set. Defaults to -1.0.
+6.12=* `max_stat_value` (optional, used only for stats) -> (float) the maximum value the stat needs to be for the story flag to be set. Defaults to -1.0.
+7=* Fixed issue with slot story flags that would create an invalid scene resource file and still not be functional due to a snake-case and camel-case mismatch.
 
 [1.18.24]
 

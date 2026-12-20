@@ -2839,6 +2839,8 @@ class _Equipment:
 	
 	var services_store : Array = Array()
 	
+	var achievement_story_flag : Array = Array()
+	
 	var research_store : Dictionary = Dictionary()
 	# END OF DATA STORAGE
 	
@@ -3095,7 +3097,8 @@ class _Equipment:
 								if not listingSystemName in processed_storage_mods:
 									processed_storage_mods[listingSystemName] = Array()
 								var ls : Dictionary = Dictionary()
-								for data in item:
+								var item_keys : PoolStringArray = PoolStringArray(item.keys())
+								for data in item_keys:
 									match data:
 										"force_type","specific_ship":
 											ls[data] = str(item[data])
@@ -3105,7 +3108,9 @@ class _Equipment:
 										"crew_morale","storage_flat","nano_speed_add","ammo_speed_add",\
 										"mass_per_tonne_storage_added","mass_per_tonne_total_storage_added",\
 										"minimum_propellant_utilization_for_reduction","emp_shielding",\
-										"minimum_nano_utilization_for_reduction","minimum_ammo_utilization_for_reduction":
+										"minimum_nano_utilization_for_reduction","accel_damage_shield",\
+										"minimum_ammo_utilization_for_reduction","energy_damage_shield",\
+										"emp_damage_shield","kinetic_damage_shield":
 											ls[data] = float(item[data])
 										"crew_count":
 											ls[data] = int(item[data])
@@ -3124,22 +3129,30 @@ class _Equipment:
 												"status": val.get("status",100.0),
 												"affect_inspection": val.get("affect_inspection",false)
 											}
-								if "storage_multi_upper" in item or "storage_multi_lower" in item:
+								if "storage_multi_upper" in item_keys or "storage_multi_lower" in item_keys:
 									ls["storage_multi"] = float(item.get("storage_multi_upper", 1.0)) / float(item.get("storage_multi_lower", 1.0))
-								if "ammo_multi_upper" in item or "ammo_multi_lower" in item:
+								if "ammo_multi_upper" in item_keys or "ammo_multi_lower" in item_keys:
 									ls["ammo_multi"] = float(item.get("ammo_multi_upper", 1.0)) / float(item.get("ammo_multi_lower", 1.0))
-								if "nano_multi_upper" in item or "nano_multi_lower" in item:
+								if "nano_multi_upper" in item_keys or "nano_multi_lower" in item_keys:
 									ls["nano_multi"] = float(item.get("nano_multi_upper", 1.0)) / float(item.get("nano_multi_lower", 1.0))
-								if "propellant_multi_upper" in item or "propellant_multi_lower" in item:
+								if "propellant_multi_upper" in item_keys or "propellant_multi_lower" in item_keys:
 									ls["propellant_multi"] = float(item.get("propellant_multi_upper", 1.0)) / float(item.get("propellant_multi_lower", 1.0))
-								if "mass_multi_upper" in item or "mass_multi_lower" in item:
+								if "mass_multi_upper" in item_keys or "mass_multi_lower" in item_keys:
 									ls["mass_multi"] = float(item.get("mass_multi_upper", 1.0)) / float(item.get("mass_multi_lower", 1.0))
-								if "ammo_speed_multi_upper" in item or "ammo_speed_multi_lower" in item:
+								if "ammo_speed_multi_upper" in item_keys or "ammo_speed_multi_lower" in item_keys:
 									ls["ammo_speed_multi"] = float(item.get("ammo_speed_multi_upper", 1.0)) / float(item.get("ammo_speed_multi_lower", 1.0))
-								if "nano_speed_multi_upper" in item or "nano_speed_multi_lower" in item:
+								if "nano_speed_multi_upper" in item_keys or "nano_speed_multi_lower" in item_keys:
 									ls["nano_speed_multi"] = float(item.get("nano_speed_multi_upper", 1.0)) / float(item.get("nano_speed_multi_lower", 1.0))
-								if "emp_scale_multi_upper" in item or "emp_scale_multi_lower" in item:
+								if "emp_scale_multi_upper" in item_keys or "emp_scale_multi_lower" in item_keys:
 									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
+								if "accel_damage_multi_upper" in item_keys or "accel_damage_multi_lower" in item_keys:
+									ls["accel_damage_multi"] = float(item.get("accel_damage_multi_upper", 1.0)) / float(item.get("accel_damage_multi_lower", 1.0))
+								if "energy_damage_multi_upper" in item_keys or "energy_damage_multi_lower" in item_keys:
+									ls["energy_damage_multi"] = float(item.get("energy_damage_multi_upper", 1.0)) / float(item.get("energy_damage_multi_lower", 1.0))
+								if "emp_damage_multi_upper" in item_keys or "emp_damage_multi_lower" in item_keys:
+									ls["emp_damage_multi"] = float(item.get("emp_damage_multi_upper", 1.0)) / float(item.get("emp_damage_multi_lower", 1.0))
+								if "kinetic_damage_multi_upper" in item_keys or "kinetic_damage_multi_lower" in item_keys:
+									ls["kinetic_damage_multi"] = float(item.get("kinetic_damage_multi_upper", 1.0)) / float(item.get("kinetic_damage_multi_lower", 1.0))
 								
 								processed_storage_mods[listingSystemName].append(ls)
 					"NODE_DEFINITIONS.gd":
@@ -3439,7 +3452,9 @@ class _Equipment:
 									states.append(item)
 								rpc_second_state_store[type].append_array(states)
 					"SERVICES.gd":
-						services_store.append_array(constants.get("SERVICES",Array()))
+						services_store.append_array(constants.get("SERVICES", Array()))
+					"ACHIEVEMENT_STORY_FLAGS.gd":
+						achievement_story_flag.append_array(constants.values())
 		
 		var slots_for_adding_dict : Dictionary = Dictionary()
 		var tag_modifications : Array = Array()
@@ -4512,7 +4527,7 @@ script = ExtResource( 4 )"""
 		if restrict_hold_type:
 			base += "\nrestrict_hold_type = \"%s\"" % restrict_hold_type
 		if story_flag:
-			base += "\nstory_flag = \"\"%s\"" % story_flag
+			base += "\nstory_flag = \"%s\"" % story_flag
 			var story_flag_min : int = slot_data.get("story_flag_min",-1)
 			var story_flag_max : int = slot_data.get("story_flag_max",-1)
 			if story_flag_min > -1:
@@ -6986,6 +7001,7 @@ class _ManifestV2:
 			["res://HevLib/scenes/minerals/multiminerals/AsteroidSpawner.gd", -INF, "res://AsteroidSpawner.gd"],
 			["res://HevLib/scenes/service_driver/Services.gd", -INF, "res://enceladus/Services.gd"],
 			["res://HevLib/scenes/keymapping/SystemList.gd", -INF, "res://hud/SystemList.gd"],
+			["res://HevLib/achievements/AchievementStoryFlags.gd", -INF, "res://achievement/AchivementAbstract.gd"],
 		]
 		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
 			cvr.append_array(r)

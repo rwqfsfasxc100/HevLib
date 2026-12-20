@@ -31,9 +31,7 @@
 
 extends "res://achievement/Notifications.gd"
 
-var dir:Directory = Directory.new()
-
-onready var animations:Dictionary = {
+onready var animations : Dictionary = {
 	"Show":$Animations/Show,
 	"Sound":$Animations/SoundPlay,
 	"Title":$Animations/TitlePlay,
@@ -47,8 +45,11 @@ onready var animations:Dictionary = {
 	"To":$Animations/ToPlay,
 }
 
-onready var boxes:Dictionary = {
+onready var boxes : Dictionary = {
 	"VP":$PC/Generic/HBoxContainer/VBoxContainer/Control/ViewportContainer/Viewport,
+	"VP_CONTAINER":$PC/Generic/HBoxContainer/VBoxContainer/Control/ViewportContainer/Viewport/Container,
+	"VP_ROTATION_OFFSET":$PC/Generic/HBoxContainer/VBoxContainer/Control/ViewportContainer/Viewport/Container/Rotation_offset,
+	"VP_CAMERA":$PC/Generic/HBoxContainer/VBoxContainer/Control/ViewportContainer/Viewport/Camera2D,
 	"Background":$PC/Generic/HBoxContainer/VBoxContainer/Control/Background,
 	"Border":$PC/Generic/HBoxContainer/VBoxContainer/Control/Border,
 	"Icon":$PC/Generic/HBoxContainer/VBoxContainer/Control/ViewportContainer/Viewport/TextureRect,
@@ -71,11 +72,11 @@ func _ready():
 	animation.connect("animation_finished", self, "playNextCustomInQueue")
 	
 
-var vp_objects = Array()
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
-var tween:Tween = Tween.new()
+var vp_objects : Array = Array()
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
+var tween : Tween = Tween.new()
 
-var customInQueue:Array = Array()
+var customInQueue : Array = Array()
 
 func playNextCustomInQueue(what = null):
 	yield(pointers,"process_tick")
@@ -91,24 +92,50 @@ func _notification_start(data):
 func playCustomAnim(data):
 	if not data:
 		return
-	var sceneData = data.get("scene",Dictionary())
-	var transitionData = data.get("transition",Dictionary())
+	var scene_data : Dictionary = data.get("scene", Dictionary())
+	var scene_background_data : Dictionary = scene_data.get("background", Dictionary())
+	var scene_border_data : Dictionary = scene_data.get("border", Dictionary())
+	var transition_data : Dictionary = data.get("transition", Dictionary())
+	var icon_data : Dictionary = data.get("icon", Dictionary())
+	var title_data : Dictionary = data.get("title", Dictionary())
+	var body_data : Dictionary = data.get("body", Dictionary())
+	var desc_data : Dictionary = data.get("description", Dictionary())
+	var particles_data : Dictionary = data.get("particles", Dictionary())
 	
-	var title = str(data.get("title",Dictionary()).get("text","NOTIFICATION_TITLE_PLACEHOLDER"))
-	var desc_a = str(data.get("body",Dictionary()).get("text","NOTIFICATION_NAME_PLACEHOLDER"))
-	var desc_b = str(data.get("description",Dictionary()).get("text",""))
-	var particles = bool(data.get("particles",Dictionary()).get("show",false))
-	var background = str(sceneData.get("background",Dictionary()).get("path","res://HevLib/scenes/notification_driver/panel.stex"))
-	var border = str(sceneData.get("border",Dictionary()).get("path","res://HevLib/achievements/achievement_border.stex"))
-	var scene = str(sceneData.get("path",""))
-	var pos = sceneData.get("position",Vector2(0,0))
-	var scale = sceneData.get("scale",Vector2(1,1))
-	var rotation = int(sceneData.get("rotation",0))
-	var rot_speed = int(sceneData.get("rotation_speed",0))
-	var icon = str(data.get("icon",Dictionary()).get("path",""))
-	var type = str(transitionData.get("label",""))
-	var from = str(transitionData.get("old",""))
-	var to = str(transitionData.get("new",""))
+	var title_format : Array = title_data.get("format", Array())
+	for i in title_format.size():
+		title_format[i] = TranslationServer.translate(title_format[i])
+	var body_format : Array = body_data.get("format", Array())
+	for i in body_format.size():
+		body_format[i] = TranslationServer.translate(body_format[i])
+	var desc_format : Array = desc_data.get("format", Array())
+	for i in desc_format.size():
+		desc_format[i] = TranslationServer.translate(desc_format[i])
+	var transition_label_format : Array = transition_data.get("label_format", Array())
+	for i in transition_label_format.size():
+		transition_label_format[i] = TranslationServer.translate(transition_label_format[i])
+	var transition_old_format : Array = transition_data.get("old_format", Array())
+	for i in transition_old_format.size():
+		transition_old_format[i] = TranslationServer.translate(transition_old_format[i])
+	var transition_new_format : Array = transition_data.get("new_format", Array())
+	for i in transition_new_format.size():
+		transition_new_format[i] = TranslationServer.translate(transition_new_format[i])
+	
+	var title : String = TranslationServer.translate(title_data.get("text", "NOTIFICATION_TITLE_PLACEHOLDER")).format(title_format)
+	var desc_a : String = TranslationServer.translate(body_data.get("text", "NOTIFICATION_NAME_PLACEHOLDER")).format(body_format)
+	var desc_b : String = TranslationServer.translate(desc_data.get("text", "")).format(desc_format)
+	var particles : bool = particles_data.get("show",false)
+	var background : String = scene_background_data.get("path", "res://HevLib/scenes/notification_driver/panel.stex")
+	var border : String = scene_border_data.get("path", "res://HevLib/achievements/achievement_border.stex")
+	var scene : String = scene_data.get("path", "")
+	var pos : Vector2 = scene_data.get("position", Vector2.ZERO)
+	var scale : Vector2 = scene_data.get("scale", Vector2.ONE)
+	var rotation : float = float(scene_data.get("rotation", 0.0))
+	var rot_speed : float = float(scene_data.get("rotation_speed", 0.0))
+	var icon : String = icon_data.get("path", "")
+	var type : String = TranslationServer.translate(transition_data.get("label", "")).format(transition_label_format)
+	var from : String = TranslationServer.translate(transition_data.get("old", "")).format(transition_old_format)
+	var to : String = TranslationServer.translate(transition_data.get("new", "")).format(transition_new_format)
 	animation.play("generic")
 	hl_notif_clear_vp()
 	animations.Show.play("show")
@@ -130,32 +157,31 @@ func playCustomAnim(data):
 		boxes.To.text = to
 		animations.To.play("To")
 	if icon and icon.ends_with(".stex"):
-		var tex = StreamTexture.new()
+		var tex : StreamTexture = StreamTexture.new()
 		tex.load_path = icon
 		boxes.Icon.texture = tex
 		animations.Icon.play("IconPlay")
 	if scene and scene.ends_with(".tscn"):
-		var i = load(scene).instance()
+		var i : Node = load(scene).instance()
 		pointers.NodeAccess.__remove_scripts(i)
 		
-		boxes.VP.get_node("Container/Rotation_offset").add_child(i)
+		boxes.VP_ROTATION_OFFSET.add_child(i)
 		vp_objects.append(i)
-		tween.interpolate_property(boxes.VP.get_node("Container"),"rotation",0,(4 * deg2rad(rot_speed)),4,Tween.TRANS_LINEAR)
+		tween.interpolate_property(boxes.VP_CONTAINER, "rotation", 0, (4 * deg2rad(rot_speed)), 4, Tween.TRANS_LINEAR)
 		tween.start()
-		boxes.VP.get_node("Container/Rotation_offset").position = pos
-		boxes.VP.get_node("Container/Rotation_offset").rotation = deg2rad(rotation)
-		boxes.VP.get_node("Camera2D").zoom.x = 1/scale.x
-		boxes.VP.get_node("Camera2D").zoom.y = 1/scale.y
-		i.call_deferred("set_physics_process",false)
-		i.call_deferred("set_physics_process_internal",false)
-		i.call_deferred("set_process",false)
-		i.call_deferred("set_process_internal",false)
-		if border != "" and border.ends_with(".stex"):
-			var tex = StreamTexture.new()
+		boxes.VP_ROTATION_OFFSET.position = pos
+		boxes.VP_ROTATION_OFFSET.rotation = deg2rad(rotation)
+		boxes.VP_CAMERA.zoom = Vector2.ONE / scale
+		i.call_deferred("set_physics_process", false)
+		i.call_deferred("set_physics_process_internal", false)
+		i.call_deferred("set_process", false)
+		i.call_deferred("set_process_internal", false)
+		if border.ends_with(".stex"):
+			var tex : StreamTexture = StreamTexture.new()
 			tex.load_path = border
 			boxes.Border.texture = tex
-		if background != "" and background.ends_with(".stex"):
-			var tex = StreamTexture.new()
+		if background.ends_with(".stex"):
+			var tex : StreamTexture = StreamTexture.new()
 			tex.load_path = background
 			boxes.Background.texture = tex
 		animations.VP.play("VP")

@@ -45,9 +45,9 @@ export (String) var config_section = ""
 export (String) var config_setting = ""
 export (bool) var invert_config = false
 
-export (String) var storyFlag = ""
-export (int) var storyFlagMin = - 1
-export (int) var storyFlagMax = - 1
+export (String) var story_flag = ""
+export (int) var story_flag_min = - 1
+export (int) var story_flag_max = - 1
 
 onready var pointers : HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
 var cv = null
@@ -64,12 +64,12 @@ func hl_ug_recheck_this_visibility():
 
 func reexamine():
 	.reexamine()
-	if storyFlag:
-		var story : int = CurrentGame.getStory(storyFlag)
-		if storyFlagMax != - 1 and story > storyFlagMax:
+	if story_flag:
+		var story : int = CurrentGame.getStory(story_flag)
+		if story_flag_max != - 1 and story > story_flag_max:
 			visible = false
 			return
-		if storyFlagMin != - 1 and story < storyFlagMin:
+		if story_flag_min != - 1 and story < story_flag_min:
 			visible = false
 			return
 	var ship : RigidBody2D = CurrentGame.getPlayerShip()

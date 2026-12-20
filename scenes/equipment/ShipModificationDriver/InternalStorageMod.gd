@@ -58,8 +58,17 @@ var ammo_speed_add : float = 0.0
 var nano_speed_add : float = 0.0
 var ammo_speed_multi : float = 1.0
 var nano_speed_multi : float = 1.0
+
 var emp_shielding : float = 0.0
 var emp_scale_multi : float = 1.0
+var accel_damage_shield : float = 0.0
+var accel_damage_multi : float = 1.0
+var energy_damage_shield : float = 0.0
+var energy_damage_multi : float = 1.0
+var emp_damage_shield : float = 0.0
+var emp_damage_multi : float = 1.0
+var kinetic_damage_shield : float = 0.0
+var kinetic_damage_multi : float = 1.0
 
 var nanodroneMagazine : float = 0.0
 var listings : Dictionary = Dictionary()
@@ -73,6 +82,8 @@ var hl_ism_installedequipment : PoolStringArray = PoolStringArray()
 var hl_ism_mineral_trace_length : int = 6
 
 const HL_VOLATILE_CONFIG_KEYS = PoolStringArray(["currentCargo","currentCargoBy","currentCargoComposition","damage","juryRig","preferredCrew","processedCargo","remoteCargo","tuning"])
+
+var sys_display : Script = load("res://HevLib/scenes/equipment/var_nodes/system_display.gd")
 
 func _enter_tree():
 	ismPointers = ModLoader._savedObjects[0]
@@ -90,19 +101,12 @@ func _enter_tree():
 	for i in currentInstalledEquipmentWithChanges:
 		hl_ism_installedequipment.append(i.split(".")[-1])
 	
-	
-	
 	hl_ism_init_vars()
 	base_mass = mass * 1000
-#	base_mass = currentMass
 	
 #	CurrentGame.setStory("dd.story.interplanetary",10)
 #	CurrentGame.setStory("hardware.nakamura",1)
 	l("Readying ship. Base storage of %s proc / %s ammo / %s nanodrones on storage type of %s" % [base_proc_storage, base_ammo_storage, base_nano_storage, base_storage_type])
-	
-	
-	
-	
 	
 	var modifyable_type : String = base_storage_type
 	var modifyable_capacity : float = base_proc_storage
@@ -139,7 +143,7 @@ func _enter_tree():
 			var this_propellant_multi : float = 1.0
 			var mass_per_tonne_storage_added : float = 0.0
 			
-			for key in iddata:
+			for key in iddata.keys():
 				var val = iddata[key]
 				match key:
 					"storage_flat":
@@ -237,6 +241,23 @@ func _enter_tree():
 						nano_speed_multi *= val
 					"emp_shielding":
 						emp_shielding += val
+					"accel_damage_shield":
+						accel_damage_shield += val
+					"energy_damage_shield":
+						energy_damage_shield += val
+					"emp_damage_shield":
+						emp_damage_shield += val
+					"kinetic_damage_shield":
+						kinetic_damage_shield += val
+					"accel_damage_multi":
+						accel_damage_multi *= val
+					"energy_damage_multi":
+						energy_damage_multi *= val
+					"emp_damage_multi":
+						emp_damage_multi *= val
+					"kinetic_damage_multi":
+						kinetic_damage_multi *= val
+			
 			total_added_capacity += this_added_capacity
 			if mass_per_tonne_storage_added != 0:
 				individual_capacity_changes.append([
@@ -251,9 +272,6 @@ func _enter_tree():
 	if modifyable_crew_count > 0:
 		l("Adding mass @ %s kg for each of %s crew members" % [mass_per_crew,modifyable_crew_count])
 		mass_add += (modifyable_crew_count * mass_per_crew)
-	
-	
-	
 	
 	l("Setting desired hold type")
 	if modifyable_type != base_storage_type:
@@ -314,34 +332,22 @@ func _enter_tree():
 	crew = int(max(0, modifyable_crew_count))
 	crewMoraleBonus = clamp(modifyable_crew_morale, -0.5, 0.5)
 	
-	
-	
-	
-	
-	empShield += emp_shielding
-	
-	var sys_display : Script = load("res://HevLib/scenes/equipment/var_nodes/system_display.gd")
-	
 	for a in hl_ism_add_systems.size():
 		var i : Dictionary = hl_ism_add_systems[a]
-		var dname : String = i.get("name","")
-		var power : float = i.get("power",0.0)
-		var status : float = i.get("status",100.0)
-		var inspect : bool = i.get("affect_inspection",false)
-		
 		var sys : Node2D = sys_display.new()
-		sys.systemName = dname
-		sys.power = power
-		sys.status = status
-		sys.affect_inspection = inspect
+		sys.systemName = i.get("name", "")
+		sys.power = i.get("power", 0.0)
+		sys.status = i.get("status", 100.0)
+		sys.affect_inspection = i.get("affect_inspection", false)
 		add_child(sys)
 		call_deferred("move_child",sys,get_child_count())
-	
 	
 	var droneData : Dictionary = ismPointers.Equipment.drone_delivery_speed
 	for amnt in droneData:
 		nanoDeliveryPerSecond[float(amnt)] = droneData[amnt]
+
 var hl_smdism_uinit : bool = false
+
 func _ready():
 	if hl_smdism_uinit:
 		ismPointers.log_double_load_error(get_script().resource_path)
@@ -364,10 +370,13 @@ func _ready():
 	nanodroneMagazine = float(getConfig("drones.capacity",0.0))
 	massDriverMagazine = float(getConfig("ammo.capacity", 0.0))
 	
+	l("Changing EMP shield power by %d MW" % emp_shielding)
+	empShield = max((base_emp_shielding + emp_shielding) * emp_scale_multi, 0)
+	
 	yield(ismPointers,"physics_process_tick")
 	clampConsumables()
 	if isPlayerControlled():
-		var cfg:Dictionary = shipConfig
+		var cfg : Dictionary = shipConfig
 		var state : Dictionary = CurrentGame.state.ship.config
 		l("Ensuring crew correctness")
 		var chash:int = shipConfig.hash()
@@ -376,11 +385,11 @@ func _ready():
 			if "preferredCrew" in state:
 				if state["preferredCrew"].size() > crew:
 					state["preferredCrew"].resize(crew)
-		
-		
+			
 			var active : Array = CurrentGame.getCurrentlyActiveCrewNames()
 			if active.size() > crew:
 				hl_ism_deactivateCrew(crew)
+
 func temporaryCargoMass() -> float:
 	return .temporaryCargoMass() + mass_add
 
@@ -474,11 +483,19 @@ func hl_ism_init_vars():
 	base_proc_storage = processedCargoCapacity
 	base_crew_count = crew
 	base_crew_morale = crewMoraleBonus
-	base_emp_shielding = max(empShield, getConfig("shielding.emp", 0))
+	base_emp_shielding = max(empShield, getConfig("shielding.emp", 0.0))
 	base_ammo_storage = getConfig("ammo.capacity", max(massDriverAmmo, getConfig("ammo.initial", massDriverAmmo)))
 	base_nano_storage = getConfig("drones.capacity", max(droneParts, getConfig("drones.initial", droneParts)))
 	base_propellant = getConfig("fuel.capacity", max(reactiveMass, reactiveMassMax))
-#	base_propellant = reactiveMassMax
-#	base_ammo_storage = massDriverAmmoMax
-#	base_nano_storage = dronePartsMax
-#	base_emp_shielding = empShield
+
+func addIntegratedDamage(source : RigidBody2D, energy : float, pt : Vector2):
+	.addIntegratedDamage(source, max(energy - accel_damage_shield, 0.0) * accel_damage_multi, pt)
+
+func applyEnergyDamage(energy, point, delta):
+	.applyEnergyDamage(max(energy - energy_damage_shield, 0.0) * energy_damage_multi, point, delta)
+
+func applyKineticDamage(energy, point, delta = null):
+	.applyKineticDamage(max(energy - kinetic_damage_shield, 0.0) * kinetic_damage_multi, point, delta)
+
+func applyEmpDamage(energy, point, delta):
+	.applyEmpDamage(max(energy - emp_damage_shield, 0.0) * emp_damage_multi, point, delta)
