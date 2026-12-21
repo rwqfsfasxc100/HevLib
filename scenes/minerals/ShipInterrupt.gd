@@ -33,7 +33,7 @@ extends Node
 
 var ship
 
-var pointers:HevLibPointers._ConfigDriver
+var pointers : HevLibPointers._ConfigDriver
 
 func _init(p):
 	pointers = p
@@ -44,15 +44,15 @@ func hl_shipinterruptupdate():
 	if pointers:
 		cargo_limit = pointers.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","processed_mineral_max_display_limit",12)
 
-var cargo_limit:int = 15
+var cargo_limit : int = 15
 
-var page:int = 0
+var page : int = 0
 
 
-var counter:int = 0
-func handle_list(ores,oresize) -> Array:
+var counter : int = 0
+func handle_list(ores, oresize) -> Array:
 	if oresize > cargo_limit:
-		var out:Array = Array()
+		var out : Array = Array()
 		counter += 1
 		var offset:int = page * cargo_limit
 		var thisSize:int = min(cargo_limit,oresize - offset)
@@ -84,7 +84,7 @@ func getProcessedCargoTypes(how):
 	return out
 
 
-func getProcessedCargo(which,how):
+func getProcessedCargo(which, how):
 	var out = ship.getProcessedCargo(which,how)
 	
 	return out

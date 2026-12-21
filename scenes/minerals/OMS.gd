@@ -31,12 +31,12 @@
 
 extends "res://hud/OMS.gd"
 
-onready var geo = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_GEOLOGIST
-onready var mineral = geo.get_node("SystemMineralList")
-onready var scroll = load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd").new()
+onready var geo : Tabs = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_GEOLOGIST
+onready var mineral : GridContainer = geo.get_node(NodePath("SystemMineralList"))
+onready var scroll : ScrollContainer = load("res://HevLib/development_tools/control_and_ui/scrollbox_helpers/OmniScroll.gd").new()
 
-onready var mechanic = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_MECHANIC
-onready var mlist = mechanic.get_node("ScrollContainer")
+onready var mechanic : Tabs = $MarginContainer/VBoxContainer/TabHintContainer/TabContainer/CREW_OCCUPATION_MECHANIC
+onready var mlist : ScrollContainer = mechanic.get_node(NodePath("ScrollContainer"))
 
 var hl_omswidthsliderhandle_uinit : bool = false
 func _ready():
@@ -50,16 +50,16 @@ func _ready():
 	mineral.size_flags_vertical = SIZE_FILL
 	scroll.add_child(mineral)
 	
-	var cargo = geo.get_node(NodePath("MarginContainer/Cargo Panel"))
-	var vb2 = cargo.get_node(NodePath("VBoxContainer2"))
-	var rrect = vb2.rect_size
-	var hb = HBoxContainer.new()
+	var cargo : HBoxContainer = geo.get_node(NodePath("MarginContainer/Cargo Panel"))
+	var vb2 : VBoxContainer = cargo.get_node(NodePath("VBoxContainer2"))
+	var rrect : Vector2 = vb2.rect_size
+	var hb : HBoxContainer = HBoxContainer.new()
 	cargo.remove_child(vb2)
 	cargo.add_child(hb)
 	cargo.move_child(hb,0)
-	var vb = VBoxContainer.new()
-	var l1 = vb2.get_node("Label List")
-	var l2 = vb2.get_node("CargoManifest")
+	var vb : VBoxContainer = VBoxContainer.new()
+	var l1 : Label = vb2.get_node(NodePath("Label List"))
+	var l2 : GridContainer = vb2.get_node(NodePath("CargoManifest"))
 	vb2.remove_child(l1)
 	vb2.remove_child(l2)
 	vb.add_child(l1)
@@ -67,7 +67,7 @@ func _ready():
 	hb.add_child(vb)
 	hb.rect_size = rrect
 	hb.size_flags_horizontal = SIZE_EXPAND_FILL
-	var splitter = VBoxContainer.new()
+	var splitter : VBoxContainer = VBoxContainer.new()
 	splitter.rect_min_size = Vector2(5,0)
 	hb.add_child(splitter)
 	hb.add_child(vb2)
@@ -78,6 +78,6 @@ func _ready():
 	mlist.verticalSmoothScrollSpeed = 25
 	mlist.call("_ready")
 
-func _process(delta):
-	if scroll:
+func _process(delta : float):
+	if scroll and is_visible_in_tree():
 		scroll.rect_size.y = mineral.rect_size.y + 20

@@ -32,7 +32,7 @@
 extends "res://ships/modules/MineralProcessingUnit.gd"
 
 #This is such hot garbage
-func _physics_process(delta):
+func _physics_process(delta : float):
 	#If the MPU is enabled
 	if enabled:
 		#For every entity in the processing bay
@@ -46,9 +46,9 @@ func _physics_process(delta):
 						#If the material is not the filler
 						if type != p.filler:
 							#Calculate how much of the mineral to store
-							var store:float = 1000 * p.composition[type] * mineralEfficiency
+							var store : float = 1000 * p.composition[type] * mineralEfficiency
 							#Try to store the mineral in the ship
-							var got:float = ship.addProcessedCargo(type, store, ship.getProcessedCargoCapacity(type) + internalStorage)
+							var got : float = ship.addProcessedCargo(type, store, ship.getProcessedCargoCapacity(type) + internalStorage)
 
 							#Vent excess material.... I think, tbh I just assumed I should keep this code
 							if got > 0:

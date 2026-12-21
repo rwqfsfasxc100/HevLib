@@ -30,8 +30,8 @@
 # [/license]
 
 extends "res://hud/trtl/ProcessedCargoManifest.gd"
-onready var hl_manifest_interrupt_pointers:HevLibPointers = ModLoader._savedObjects[0]
-onready var processed_cargo_limiter_obj = load("res://HevLib/scenes/minerals/ShipInterrupt.gd").new(hl_manifest_interrupt_pointers.ConfigDriver)
+onready var hl_manifest_interrupt_pointers : HevLibPointers = ModLoader._savedObjects[0]
+onready var processed_cargo_limiter_obj : Node = load("res://HevLib/scenes/minerals/ShipInterrupt.gd").new(hl_manifest_interrupt_pointers.ConfigDriver)
 
 var hl_mineraldriverprocessedcargohainterrupthandler_uinit : bool = false
 func _ready():

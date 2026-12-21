@@ -36,7 +36,7 @@ func loadOutput(outputData, processed = Dictionary(), rem = Dictionary()) -> boo
 	if has:
 		var vb : VBoxContainer = $PC/VBoxContainer
 		var margin : MarginContainer = vb.get_node("MarginContainer2")
-		var new_scroll_bar = VScrollBar.new()
+		var new_scroll_bar : VScrollBar = VScrollBar.new()
 		var hb : HBoxContainer = HBoxContainer.new()
 		hb.add_child(new_scroll_bar)
 		var sc : ScrollContainer = ScrollContainer.new()

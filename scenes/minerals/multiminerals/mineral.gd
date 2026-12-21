@@ -31,16 +31,16 @@
 
 extends "res://asteroids/mineral.gd"
 
-var multiminerals:bool = false
+var multiminerals : bool = false
 
 func _enter_tree():
 	multiminerals = ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","multiple_minerals_per_chunk",false)
 
-var comp_val:float = 0.0
+var comp_val : float = 0.0
 #Update the roid's mass incase something went fucky
 func hl_multiminerals_update_mass():
 	comp_val = 0.0
-	var ck:PoolStringArray = PoolStringArray(composition.keys())
+	var ck : PoolStringArray = PoolStringArray(composition.keys())
 	#For every material in the roid
 	for type in ck:
 		#If the material does not exist
@@ -62,7 +62,7 @@ func getScan():
 	#Get our scan value
 	var scan : float = rand_range(0,comp_val)
 	#For every material in the roid
-	var cm:Array = composition.keys()
+	var cm : Array = composition.keys()
 	cm.erase("H2O")
 	for type in cm:
 		#If the scan value is less then the material value

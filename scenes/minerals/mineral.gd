@@ -31,17 +31,16 @@
 
 extends "res://asteroids/mineral.gd"
 
-export var color = Color(1,1,1,1)
-export var ferrous = false
+export (Color) var color = Color(1,1,1,1)
+export (bool) var ferrous = false
 
-var hl_sprite_overlay:Sprite
+onready var hl_sprite_overlay : Sprite = load("res://HevLib/scenes/minerals/icons/MineralOverlay.tscn").instance()
 
 var hl_mineraldriverminerak_uinit : bool = false
 func _ready():
 	if hl_mineraldriverminerak_uinit:
 		ModLoader._savedObjects[0].log_double_load_error(get_script().resource_path)
 	hl_mineraldriverminerak_uinit = true
-	hl_sprite_overlay = load("res://HevLib/scenes/minerals/icons/MineralOverlay.tscn").instance()
 	redraw_mineral_overlay_tex()
 	add_child(hl_sprite_overlay)
 	sprite.modulate = color

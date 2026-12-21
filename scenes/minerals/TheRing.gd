@@ -31,29 +31,29 @@
 
 extends "res://TheRing.gd"
 
-const pix_values:PoolIntArray = PoolIntArray()
+const pix_values = PoolIntArray()
 const not_random_seeds = PoolIntArray([1337,1776,2014,1384,2684,842,2802,1597,2116,755,1596,2661,1928,-1861,-2531,-1337,-1776,-2014,-1384,-2684,-842,-2802,-1597,-2116,-755,-1596,-2661,-1928,1861,-2531,1337,-1776,2014,-1384,2684,-842,2802,-1597,2116,-755,1596,-2661,1928,1861,-2531,1337,-1776,2014,-1384,2684,-842,2802,-1597,2116,-755,1596,-2661,1928])
 
-func get_pixel_values(pos:Vector2) -> PoolRealArray:
+func get_pixel_values(pos : Vector2) -> PoolRealArray:
 	if pix_values.empty():
-		var mineral_size:int = int(floor(CurrentGame.traceMinerals.size() / 4.0)) - 1
+		var mineral_size : int = int(floor(CurrentGame.traceMinerals.size() / 4.0)) - 1
 		pix_values.resize(mineral_size + 2)
 		pix_values[0] = 1861.0
 		pix_values[1] = - 2531.0
 		if mineral_size:
-			var random:bool = ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","randomize_minerals",false)
-			var nsi:int = not_random_seeds.size()
+			var random : bool = ModLoader._savedObjects[0].ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","randomize_minerals",false)
+			var nsi : int = not_random_seeds.size()
 			for i in mineral_size:
 				if random:
 					pix_values[i + 2] = ((randi() % 2250) + 750) * sign(randf() - 0.5)
 				else:
 					pix_values[i + 2] = not_random_seeds[i%nsi]
-	var pxSize:int = pix_values.size()
-	var out:PoolRealArray = PoolRealArray()
+	var pxSize : int = pix_values.size()
+	var out : PoolRealArray = PoolRealArray()
 	out.resize(pxSize * 4)
 	for i in pxSize:
-		var pixel:Color = getVeinPixelAt(pos / pix_values[i])
-		var offset:int = i * 4
+		var pixel : Color = getVeinPixelAt(pos / pix_values[i])
+		var offset : int = i * 4
 		out[offset] = pixel.r
 		out[offset + 1] = pixel.g
 		out[offset + 2] = pixel.b
@@ -61,13 +61,13 @@ func get_pixel_values(pos:Vector2) -> PoolRealArray:
 	return out
 
 func getVeinAt(pos) -> String:
-	var values:PoolRealArray = get_pixel_values(pos)
-	var rnd:float = 0.0
+	var values : PoolRealArray = get_pixel_values(pos)
+	var rnd : float = 0.0
 	for n in CurrentGame.traceMinerals.size():
 		values[n] = pow(values[n] / pow(CurrentGame.mineralPrices.get(CurrentGame.traceMinerals[n], 1.0), 0.2), 4)
 		rnd += values[n]
 	rnd *= randf()
-	var nr:int = 0
+	var nr : int = 0
 	for n in values:
 		rnd -= n
 		if rnd < 0.0:

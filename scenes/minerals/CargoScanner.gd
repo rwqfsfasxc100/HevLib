@@ -31,7 +31,7 @@
 
 extends "res://hud/CargoScanner.gd"
 
-var HevLib_pointers:HevLibPointers
+var HevLib_pointers : HevLibPointers
 
 func _enter_tree():
 	HevLib_pointers = ModLoader._savedObjects[0]
@@ -42,16 +42,16 @@ func hl_cargo_limiter_uv():
 	if HevLib_pointers:
 		cargo_limit = HevLib_pointers.ConfigDriver.__get_value("HevLib","HEVLIB_CONFIG_SECTION_EQUIPMENT","cargo_scanner_mineral_display_limit",12)
 
-var cargo_limit:int = 15
+var cargo_limit : int = 15
 
 func hl_cs_compare_for_order(a,b):
 	return smooth[a] > smooth[b]
 
 func smoothValue(dict, s):
 	.smoothValue(dict,s)
-	var sms:int = smooth.size()
+	var sms : int = smooth.size()
 	if sms > 10:
-		var top:Array = hl_cs_clear_non_minerals(smooth.keys())
+		var top : Array = hl_cs_clear_non_minerals(smooth.keys())
 		sms = top.size()
 		top.sort_custom(self,"hl_cs_compare_for_order")
 		if sms > cargo_limit:
@@ -59,7 +59,7 @@ func smoothValue(dict, s):
 				smooth.erase(top[a + cargo_limit])
 	return smooth
 
-func hl_cs_clear_non_minerals(arr: Array):
+func hl_cs_clear_non_minerals(arr : Array):
 	arr.erase("")
 	arr.erase("cargo_space")
 	arr.erase("_")

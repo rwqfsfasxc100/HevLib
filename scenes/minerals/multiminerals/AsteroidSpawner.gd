@@ -31,14 +31,14 @@
 
 extends "res://AsteroidSpawner.gd"
 
-var multiminerals:bool = false
+var multiminerals : bool = false
 
 func _enter_tree():
-	var HevLib_pointers:HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
+	var HevLib_pointers : HevLibPointers._ConfigDriver = ModLoader._savedObjects[0].ConfigDriver
 	HevLib_pointers.__subscribe_to_setting_change("hl_multiminerals_UV",self,"HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","multiple_minerals_per_chunk")
 	multiminerals = HevLib_pointers.__get_value("HevLib","HEVLIB_CONFIG_SECTION_DRIVERS","multiple_minerals_per_chunk",false)
 
-func hl_multiminerals_UV(how:bool):
+func hl_multiminerals_UV(how : bool):
 	multiminerals = how
 
 func spawnAsteroidByClass(oc, spot, chaos, spawnPointRandomness = 0.0, initialLinearVelocity = Vector2(0, 0), initialAngularVelocity = 0.0, tries = 1, spawned = true):
@@ -83,7 +83,7 @@ func spawnAsteroidByClass(oc, spot, chaos, spawnPointRandomness = 0.0, initialLi
 				
 				# Checks for the mineral in an array of mineral entries
 				# Fix for one bug in the preexisting mod
-				var doesContainMineral:bool = false
+				var doesContainMineral : bool = false
 				for t in i.composition.keys():
 					if t == m:
 						doesContainMineral = true
