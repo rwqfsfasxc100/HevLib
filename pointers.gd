@@ -3108,9 +3108,9 @@ class _Equipment:
 										"crew_morale","storage_flat","nano_speed_add","ammo_speed_add",\
 										"mass_per_tonne_storage_added","mass_per_tonne_total_storage_added",\
 										"minimum_propellant_utilization_for_reduction","emp_shielding",\
-										"minimum_nano_utilization_for_reduction","accel_damage_shield",\
+										"minimum_nano_utilization_for_reduction","kinetic_damage_shield",\
 										"minimum_ammo_utilization_for_reduction","energy_damage_shield",\
-										"emp_damage_shield","kinetic_damage_shield":
+										"emp_damage_shield":
 											ls[data] = float(item[data])
 										"crew_count":
 											ls[data] = int(item[data])
@@ -3146,8 +3146,6 @@ class _Equipment:
 								if "emp_scale_multi_upper" in item_keys or "emp_scale_multi_lower" in item_keys:
 									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
 								
-								if "accel_damage_multi_upper" in item_keys or "accel_damage_multi_lower" in item_keys:
-									ls["accel_damage_multi"] = float(item.get("accel_damage_multi_upper", 1.0)) / float(item.get("accel_damage_multi_lower", 1.0))
 								if "energy_damage_multi_upper" in item_keys or "energy_damage_multi_lower" in item_keys:
 									ls["energy_damage_multi"] = float(item.get("energy_damage_multi_upper", 1.0)) / float(item.get("energy_damage_multi_lower", 1.0))
 								if "emp_damage_multi_upper" in item_keys or "emp_damage_multi_lower" in item_keys:
