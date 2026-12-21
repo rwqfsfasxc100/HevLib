@@ -61,8 +61,6 @@ var nano_speed_multi : float = 1.0
 
 var emp_shielding : float = 0.0
 var emp_scale_multi : float = 1.0
-var accel_damage_shield : float = 0.0
-var accel_damage_multi : float = 1.0
 var energy_damage_shield : float = 0.0
 var energy_damage_multi : float = 1.0
 var emp_damage_shield : float = 0.0
@@ -241,16 +239,12 @@ func _enter_tree():
 						nano_speed_multi *= val
 					"emp_shielding":
 						emp_shielding += val
-					"accel_damage_shield":
-						accel_damage_shield += val
 					"energy_damage_shield":
 						energy_damage_shield += val
 					"emp_damage_shield":
 						emp_damage_shield += val
 					"kinetic_damage_shield":
 						kinetic_damage_shield += val
-					"accel_damage_multi":
-						accel_damage_multi *= val
 					"energy_damage_multi":
 						energy_damage_multi *= val
 					"emp_damage_multi":
@@ -489,7 +483,7 @@ func hl_ism_init_vars():
 	base_propellant = getConfig("fuel.capacity", max(reactiveMass, reactiveMassMax))
 
 func addIntegratedDamage(source : RigidBody2D, energy : float, pt : Vector2):
-	.addIntegratedDamage(source, max(energy - accel_damage_shield, 0.0) * accel_damage_multi, pt)
+	.addIntegratedDamage(source, max(energy - kinetic_damage_shield, 0.0) * kinetic_damage_multi, pt)
 
 func applyEnergyDamage(energy, point, delta):
 	.applyEnergyDamage(max(energy - energy_damage_shield, 0.0) * energy_damage_multi, point, delta)
