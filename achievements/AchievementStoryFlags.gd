@@ -151,8 +151,6 @@ func playtime(what : String, time : float) -> void:
 					var notification_message : Dictionary = i[7]
 					if notification_message:
 						run_message(notification_message, float(i[8]))
-	
-	breakpoint
 
 func run_message(message : Dictionary, delay : float):
 	if delay > 0.1:
