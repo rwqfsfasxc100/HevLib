@@ -130,7 +130,7 @@ func setStat(stat : String, to) -> void:
 				if modify_story_flag(i[1], i[2], i[3], i[6]):
 					var notification_message : Dictionary = i[7]
 					if notification_message:
-						run_message(CurrentGame.send_notification(notification_message), i[8])
+						run_message(notification_message, float(i[8]))
 
 func achive(what) -> void:
 	.achive(what)
@@ -139,7 +139,7 @@ func achive(what) -> void:
 			if modify_story_flag(i[1], i[2], i[3], i[6]):
 				var notification_message : Dictionary = i[7]
 				if notification_message:
-					run_message(CurrentGame.send_notification(notification_message), i[8])
+					run_message(notification_message, float(i[8]))
 
 func playtime(what : String, time : float) -> void:
 	if what in hevlib_achievement_playtime_flags_keys:
@@ -150,7 +150,7 @@ func playtime(what : String, time : float) -> void:
 				if modify_story_flag(i[1], i[2], i[3], i[6]):
 					var notification_message : Dictionary = i[7]
 					if notification_message:
-						run_message(CurrentGame.send_notification(notification_message), i[8])
+						run_message(notification_message, float(i[8]))
 	
 	breakpoint
 
