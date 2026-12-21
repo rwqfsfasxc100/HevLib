@@ -36,9 +36,12 @@ var hevlib_achievement_story_flags : Dictionary = Dictionary()
 var hevlib_achievement_story_flags_keys : PoolStringArray = PoolStringArray()
 var hevlib_achievement_stat_flags : Dictionary = Dictionary()
 var hevlib_achievement_stat_flags_keys : PoolStringArray = PoolStringArray()
+var hevlib_achievement_playtime_flags : Dictionary = Dictionary()
+var hevlib_achievement_playtime_flags_keys : PoolStringArray = PoolStringArray()
 
 var check_stats_on_save : Array = Array()
 var check_achievements_on_save : Array = Array()
+var check_playtime_on_save : Array = Array()
 
 func _ready() -> void:
 	CurrentGame.connect("newGame",self,"recheck_for_flags_that_permit_pre_achieved")
@@ -61,6 +64,16 @@ func _ready() -> void:
 					hevlib_achievement_stat_flags[ach_name].append(entry)
 				if can_use_current_achievements:
 					check_stats_on_save.append(entry)
+			elif ach_name.begins_with("playtime:"):
+				ach_name.trim_prefix("playtime:")
+				var entry : Array = [ach_name, story_flag, value, mode, float(i.get("min_stat_value", -1.0)), float(i.get("max_stat_value", -1.0)), only_rise_story_flag, unlock_message, unlock_message_delay]
+				if not ach_name in hevlib_achievement_playtime_flags_keys:
+					hevlib_achievement_playtime_flags_keys.append(ach_name)
+					hevlib_achievement_playtime_flags[ach_name] = [entry]
+				else:
+					hevlib_achievement_playtime_flags[ach_name].append(entry)
+				if can_use_current_achievements:
+					check_playtime_on_save.append(entry)
 			else:
 				var entry : Array = [ach_name, story_flag, value, mode, -1.0, -1.0, only_rise_story_flag, unlock_message, unlock_message_delay]
 				if ach_name in hevlib_achievement_story_flags_keys:
@@ -74,6 +87,9 @@ func _ready() -> void:
 func recheck_for_flags_that_permit_pre_achieved():
 	for i in check_stats_on_save:
 		if not float(achivements.get(i[0], 0.0)) < i[8]:
+			modify_story_flag(i[1], i[2], i[3], i[6])
+	for i in check_playtime_on_save:
+		if not float(CurrentGame.getPlaytime(i[0])) < i[8]:
 			modify_story_flag(i[1], i[2], i[3], i[6])
 	for i in check_achievements_on_save:
 		if achivements.get(i[0], false):
@@ -123,6 +139,19 @@ func achive(what) -> void:
 				var notification_message : Dictionary = i[7]
 				if notification_message:
 					run_message(CurrentGame.send_notification(notification_message), i[8])
+
+func playtime(what : String, time : float) -> void:
+	if what in hevlib_achievement_playtime_flags_keys:
+		for i in hevlib_achievement_playtime_flags[what]:
+			var statMin : float = i[4]
+			var statMax : float = i[5]
+			if not ((statMin > -1.0 and time < statMin) or (statMax > -1.0 and time > statMax)):
+				if modify_story_flag(i[1], i[2], i[3], i[6]):
+					var notification_message : Dictionary = i[7]
+					if notification_message:
+						run_message(CurrentGame.send_notification(notification_message), i[8])
+	
+	breakpoint
 
 func run_message(message : Dictionary, delay : float):
 	if delay > 0.1:

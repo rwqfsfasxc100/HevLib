@@ -7002,6 +7002,7 @@ class _ManifestV2:
 			["res://HevLib/scenes/service_driver/Services.gd", -INF, "res://enceladus/Services.gd"],
 			["res://HevLib/scenes/keymapping/SystemList.gd", -INF, "res://hud/SystemList.gd"],
 			["res://HevLib/achievements/AchievementStoryFlags.gd", -INF, "res://achievement/AchivementAbstract.gd"],
+			["res://HevLib/achievements/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
 		]
 		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
 			cvr.append_array(r)
