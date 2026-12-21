@@ -3145,6 +3145,7 @@ class _Equipment:
 									ls["nano_speed_multi"] = float(item.get("nano_speed_multi_upper", 1.0)) / float(item.get("nano_speed_multi_lower", 1.0))
 								if "emp_scale_multi_upper" in item_keys or "emp_scale_multi_lower" in item_keys:
 									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
+								
 								if "accel_damage_multi_upper" in item_keys or "accel_damage_multi_lower" in item_keys:
 									ls["accel_damage_multi"] = float(item.get("accel_damage_multi_upper", 1.0)) / float(item.get("accel_damage_multi_lower", 1.0))
 								if "energy_damage_multi_upper" in item_keys or "energy_damage_multi_lower" in item_keys:
