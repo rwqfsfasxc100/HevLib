@@ -56,6 +56,7 @@ func _ready() -> void:
 			var unlock_message : Dictionary = i.get("unlock_message", Dictionary())
 			var unlock_message_delay : float = float(i.get("unlock_message_delay", 0.0))
 			if ach_name.begins_with("stat:"):
+				ach_name = ach_name.trim_prefix("stat:")
 				var entry : Array = [ach_name, story_flag, value, mode, float(i.get("min_stat_value", -1.0)), float(i.get("max_stat_value", -1.0)), only_rise_story_flag, unlock_message, unlock_message_delay]
 				if not ach_name in hevlib_achievement_stat_flags_keys:
 					hevlib_achievement_stat_flags_keys.append(ach_name)
@@ -65,7 +66,7 @@ func _ready() -> void:
 				if can_use_current_achievements:
 					check_stats_on_save.append(entry)
 			elif ach_name.begins_with("playtime:"):
-				ach_name.trim_prefix("playtime:")
+				ach_name = ach_name.trim_prefix("playtime:")
 				var entry : Array = [ach_name, story_flag, value, mode, float(i.get("min_stat_value", -1.0)), float(i.get("max_stat_value", -1.0)), only_rise_story_flag, unlock_message, unlock_message_delay]
 				if not ach_name in hevlib_achievement_playtime_flags_keys:
 					hevlib_achievement_playtime_flags_keys.append(ach_name)
