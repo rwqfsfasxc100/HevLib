@@ -34,47 +34,47 @@ const valid_ship_types = PoolStringArray(["en","verbatim"])
 const valid_crew_types = PoolStringArray(["usa","verbatim"])
 var hl_namerdriverhandler_uinit : bool = false
 func _ready():
-	var pointers:HevLibPointers = ModLoader._savedObjects[0]
+	var pointers : HevLibPointers = ModLoader._savedObjects[0]
 	if hl_namerdriverhandler_uinit:
 		pointers.log_double_load_error(get_script().resource_path)
 	hl_namerdriverhandler_uinit = true
-	var data:Dictionary = pointers.Equipment.namer_store
+	var data : Dictionary = pointers.Equipment.namer_store
 	# Hardcoded
 	data["crew"].append(["usa","Celine","Nguyen",0])
 	
 	for item in data["ships"]:
-		var iv:String = item[0]
+		var iv : String = item[0]
 		if iv in valid_ship_types:
 			names["ship"][iv].append([item[1],item[2],0.5])
 	for item in data["crew"]:
-		var iv:String = item[0]
+		var iv : String = item[0]
 		if iv in valid_crew_types:
-			var gender:float = float(item[3])
+			var gender : float = float(item[3])
 			names["crew"][iv].append([item[1],item[2],gender])
-			if gender > 0:
+			if gender > 0.0:
 				names["male"][iv].append([item[1],item[2],gender])
-			if gender < 1:
+			if gender < 1.0:
 				names["female"][iv].append([item[1],item[2],gender])
 	for item in data["remove_ships"]:
-		var iv:String = item[0]
+		var iv : String = item[0]
 		if iv in valid_ship_types:
-			var prefix:String = item[1]
-			var suffix:String = item[2]
-			var content:Array = names["ship"][iv]
+			var prefix : String = item[1]
+			var suffix : String = item[2]
+			var content : Array = names["ship"][iv]
 			for i in content:
 				if i[0] == prefix and i[1] == suffix:
 					content.erase(i)
 					break
 	for item in data["remove_crew"]:
-		var iv:String = item[0]
+		var iv : String = item[0]
 		if iv in valid_crew_types:
-			var first:String = item[1]
-			var last:String = item[2]
-			var content:Array = names["crew"][iv]
-			var Mcontent:Array = names["male"][iv]
-			var Fcontent:Array = names["female"][iv]
+			var first : String = item[1]
+			var last : String = item[2]
+			var content : Array = names["crew"][iv]
+			var Mcontent : Array = names["male"][iv]
+			var Fcontent : Array = names["female"][iv]
 			if item.size() > 3:
-				var gender:float = float(item[3])
+				var gender : float = float(item[3])
 				for i in content:
 					if i[0] == first and i[1] == last and i[2] == gender:
 						content.erase(i)

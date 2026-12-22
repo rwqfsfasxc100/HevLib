@@ -1,9 +1,11 @@
 [1.18.27]
 
-1=* Removed accleration damage modifiers for the time being
-1.1=* Due to the damage not being able to be directly modified, this relied on changing the persistant values that were used to measure acceleration over time, and as a result caused them to enter catastrophic spirals towards zero or infinity
-1.2=* If a workaround is figured out, this may return
-2=* 
+1=* Fixed crash caused by manifest-less mods
+2=* Removed accleration damage modifiers for the time being
+2.1=* Due to the damage not being able to be directly modified, this relied on changing the persistant values that were used to measure acceleration over time, and as a result caused them to enter catastrophic spirals towards zero or infinity
+2.2=* If a workaround is figured out, this may return
+3=* Decluttered various helper scripts
+4=* Cleaned up all game-facing MineralDriver code
 
 [1.18.26]
 

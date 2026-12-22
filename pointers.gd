@@ -2399,7 +2399,7 @@ class _DataFormat:
 		var utf8 : PoolByteArray = txt.to_utf8()
 		return "PoolByteArray([%s]).decompress(%d,1)" % [PoolStringArray(Array(utf8.compress(1))).join(","),utf8.size()]
 	
-	static func __stringify_property(property,depth : int = 0,stringify : bool = true):
+	static func __stringify_property(property, depth : int = 0, stringify : bool = true):
 		var out : String = ""
 		var type : int = typeof(property)
 		match type:
@@ -7941,7 +7941,7 @@ class _NodeAccess:
 		elif exit_url and pointers.DataFormat.__is_valid_url(exit_url):
 			OS.shell_open(exit_url)
 		if pointers.is_inside_tree():
-			yield(pointers,"process_tick")
+			yield(pointers, "process_tick")
 		OS.kill(OS.get_process_id())
 	
 	static func __save_node_to_scene(node : Node, file_path : String):

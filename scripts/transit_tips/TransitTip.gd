@@ -31,9 +31,9 @@
 
 extends "res://codex/TransitTip.gd"
 
-var list:PoolStringArray = PoolStringArray()
+var list : PoolStringArray = PoolStringArray()
 
-onready var pointers:HevLibPointers = ModLoader._savedObjects[0]
+onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 var hl_modmenu2transittiphandler_uinit : bool = false
 func _ready():
 	if hl_modmenu2transittiphandler_uinit:
@@ -41,10 +41,10 @@ func _ready():
 	hl_modmenu2transittiphandler_uinit = true
 	for i in tips:
 		list.append(base % (i + 1))
-	var tags:Dictionary = pointers.ManifestV2.__get_tags()
+	var tags : Dictionary = pointers.ManifestV2.__get_tags()
 	if "TAG_ADD_TRANSIT_TIPS" in tags.keys():
 		for mod in tags["TAG_ADD_TRANSIT_TIPS"]:
-			var data:PoolStringArray = PoolStringArray(tags["TAG_ADD_TRANSIT_TIPS"][mod])
+			var data : PoolStringArray = PoolStringArray(tags["TAG_ADD_TRANSIT_TIPS"][mod])
 			for i in data:
 				list.append(i)
 

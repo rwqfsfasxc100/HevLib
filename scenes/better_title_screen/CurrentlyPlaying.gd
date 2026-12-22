@@ -59,7 +59,7 @@ func _process(delta : float):
 func display():
 	if is_ready:
 		var groups : Array = CurrentGame.get_tree().get_nodes_in_group("hevlib_mod_menu")
-		var mod_menu : Node
+		var mod_menu : Node = null
 		if groups:
 			mod_menu = groups[0]
 		if not mod_menu:
