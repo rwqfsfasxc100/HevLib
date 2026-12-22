@@ -89,7 +89,7 @@ func canBeUsed(by) -> bool:
 				if cfg_opt:
 					return false
 			else:
-				if !cfg_opt:
+				if not cfg_opt:
 					return false
 	return how 
 
