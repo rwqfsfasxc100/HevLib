@@ -240,9 +240,9 @@ func _enter_tree():
 					"emp_shielding":
 						emp_shielding += val
 					"energy_damage_shield":
-						energy_damage_shield += val * 100.0
+						energy_damage_shield += val * 1000.0
 					"emp_damage_shield":
-						emp_damage_shield += val * 100.0
+						emp_damage_shield += val * 10.0
 					"kinetic_damage_shield":
 						kinetic_damage_shield += val * 100.0
 					"energy_damage_multi":
