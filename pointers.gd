@@ -2405,7 +2405,7 @@ class _DataFormat:
 		match type:
 			TYPE_NIL:
 				out = "null"
-			TYPE_ARRAY,TYPE_COLOR_ARRAY,TYPE_INT_ARRAY,TYPE_RAW_ARRAY,TYPE_REAL_ARRAY,TYPE_STRING_ARRAY,TYPE_VECTOR2_ARRAY,TYPE_VECTOR3_ARRAY:
+			TYPE_ARRAY, TYPE_COLOR_ARRAY, TYPE_INT_ARRAY, TYPE_RAW_ARRAY, TYPE_REAL_ARRAY, TYPE_STRING_ARRAY, TYPE_VECTOR2_ARRAY, TYPE_VECTOR3_ARRAY:
 				var l : String = ""
 				match type:
 					TYPE_ARRAY:
@@ -2443,11 +2443,11 @@ class _DataFormat:
 						if combine:
 							combine += ","
 						combine += "\n%s" % (tabs + __stringify_property(i,nd,false))
-					out = l % [combine,etabs]
+					out = l % [combine, etabs]
 			TYPE_BOOL:
 				out = ("true") if property else ("false")
 			TYPE_COLOR:
-				out = "Color( %s, %s, %s, %s )" % [property.r,property.g,property.b,property.a]
+				out = "Color( %s, %s, %s, %s )" % [property.r, property.g, property.b, property.a]
 			TYPE_DICTIONARY:
 				if not property:
 					out = "{}"
@@ -2464,39 +2464,39 @@ class _DataFormat:
 					for key in property:
 						if st:
 							st += ","
-						st += "\n%s" % (tabs + "%s:%s" % [__stringify_property(key,depth,false),__stringify_property(property[key],nd,false)])
-					out = l % [st,etabs]
+						st += "\n%s" % (tabs + "%s:%s" % [__stringify_property(key, depth, false), __stringify_property(property[key], nd, false)])
+					out = l % [st, etabs]
 			TYPE_INT,TYPE_REAL:
 				out = str(property)
 			TYPE_NODE_PATH:
 				out = "NodePath( %s )" % str(property)
 			TYPE_RECT2:
-				out = "Rect2( %s, %s, %s, %s )" % [property.position.x,property.position.y,property.size.x,property.size.y]
+				out = "Rect2( %s, %s, %s, %s )" % [property.position.x, property.position.y, property.size.x, property.size.y]
 			TYPE_STRING:
 				out = "\"%s\"" % property
 			TYPE_TRANSFORM2D:
-				out = "Transform2D( %s, %s, %s )" % [__stringify_property(property.x,depth,false),__stringify_property(property.y,depth,false),__stringify_property(property.origin,depth,false)]
+				out = "Transform2D( %s, %s, %s )" % [__stringify_property(property.x, depth, false), __stringify_property(property.y, depth, false), __stringify_property(property.origin, depth, false)]
 			TYPE_VECTOR2:
-				out = "Vector2( %s, %s )" % [property.x,property.y]
+				out = "Vector2( %s, %s )" % [property.x, property.y]
 			TYPE_VECTOR3:
-				out = "Vector3( %s, %s, %s )" % [property.x,property.y,property.z]
+				out = "Vector3( %s, %s, %s )" % [property.x, property.y, property.z]
 			TYPE_AABB:
-				out = "AABB( %s, %s )" % [__stringify_property(property.position,depth,false),__stringify_property(property.size,depth,false)]
+				out = "AABB( %s, %s )" % [__stringify_property(property.position, depth, false), __stringify_property(property.size, depth, false)]
 			TYPE_BASIS:
-				out = "Basis( %s, %s, %s )" % [__stringify_property(property.x,depth,false),__stringify_property(property.y,depth,false),__stringify_property(property.z,depth,false)]
+				out = "Basis( %s, %s, %s )" % [__stringify_property(property.x, depth, false), __stringify_property(property.y, depth, false), __stringify_property(property.z, depth, false)]
 			TYPE_PLANE:
-				out = "Plane( %s, %s )" % [__stringify_property(property.normal,depth,false),property.d]
+				out = "Plane( %s, %s )" % [__stringify_property(property.normal, depth, false), property.d]
 			TYPE_QUAT:
-				out = "Quat( %s, %s, %s, %s )" % [property.x,property.y,property.z,property.w]
+				out = "Quat( %s, %s, %s, %s )" % [property.x, property.y, property.z, property.w]
 			TYPE_TRANSFORM:
-				out = "Transform( %s, %s )" % [__stringify_property(property.basis,depth,false),__stringify_property(property.origin,depth,false)]
+				out = "Transform( %s, %s )" % [__stringify_property(property.basis, depth, false), __stringify_property(property.origin, depth, false)]
 			_:
-				printerr("Property ",property," uses type not currently supported")
+				printerr("Property ", property, " uses type not currently supported")
 		if stringify:
 			out = "\"%s\"" % out
 		return out
 	
-	static func __reserve_in_array(array,count : int,absolute : bool = false):
+	static func __reserve_in_array(array, count : int, absolute : bool = false):
 		match typeof(array):
 			TYPE_ARRAY:
 				var size : int = array.size()
@@ -6930,78 +6930,78 @@ class _ManifestV2:
 		DLCLoader.loadDLC()
 		DLCLoader.queue_free()
 		var cvr : Array = [
-			["res://HevLib/scenes/minerals/AstrogatorPanel.gd", -INF, "res://hud/AstrogatorPanel.gd"],
-			["res://HevLib/scenes/minerals/OMS.gd", -INF, "res://hud/OMS.gd"],
-			["res://HevLib/scenes/minerals/CargoScanner.gd", -INF, "res://hud/CargoScanner.gd"],
-			["res://HevLib/scenes/minerals/ProcessedCargoManifest.gd", -INF, "res://hud/trtl/ProcessedCargoManifest.gd"],
-			["res://HevLib/scenes/minerals/TheRing.gd", -INF, "res://TheRing.gd"],
-			["res://HevLib/scenes/research/Enceladus.gd", -INF, "res://enceladus/Enceladus.gd"],
-			["res://HevLib/scenes/research/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
-			["res://HevLib/scenes/equipment/SystemShipUpgradeUI.gd", -INF, "res://enceladus/SystemShipUpgradeUI.gd"],
-			["res://HevLib/scenes/equipment/SystemBuyUI.gd", -INF, "res://enceladus/SystemBuyUI.gd"],
-			["res://HevLib/scenes/equipment/UpgradeGroup.gd", -INF, "res://enceladus/UpgradeGroup.gd"],
-			["res://HevLib/scenes/equipment/ThrusterSlot.gd", -INF, "res://ships/modules/ThrusterSlot.gd"],
-			["res://HevLib/scenes/equipment/thruster.gd", -INF, "res://sfx/thruster.gd"],
-			["res://HevLib/scenes/equipment/weapon_slot_handler.gd", -INF, "res://ships/WeaponSlot.gd"],
-			["res://HevLib/scenes/equipment/ShipModificationDriver/AddNodes.gd", -INF, "res://ships/ship-ctrl.gd"],
-			["res://HevLib/scenes/equipment/ShipModificationDriver/InternalStorageMod.gd", -INF, "res://ships/ship-ctrl.gd"],
-			["res://HevLib/scenes/ship_driver/Shipyard.gd", -INF, "res://ships/Shipyard.gd"],
-			["res://HevLib/scenes/ship_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
-			["user://cache/Minerals/cg.gd", -INF, "res://CurrentGame.gd"],
-			["user://cache/Minerals/as.gd", -INF, "res://AsteroidSpawner.gd"],
-			[VARIABLE_FETCH_DIR + "derelict_expansion.tscn", -INF, "res://comms/conversation/subtrees/DIALOG_DERELICT_RANDOM.tscn"],
-			[VARIABLE_FETCH_DIR + "upgrades.tscn", -INF, "res://enceladus/Upgrades.tscn"],
-			[VARIABLE_FETCH_DIR + "ship_limitations.tscn", -INF, "res://enceladus/Upgrades.tscn"],
-			["res://HevLib/scenes/ship_driver/TheRing.gd", -INF, "res://TheRing.gd"],
-			["res://HevLib/scripts/Namer.gd", -INF, "res://namer/Namer.gd"],
-			["res://HevLib/events/TheRing.gd", -INF, "res://TheRing.gd"],
-			["res://HevLib/events/Game.gd", -INF, "res://Game.gd"],
-			["res://HevLib/events/controls/camera.gd", -INF, "res://ships/camera.gd"],
-			["res://HevLib/events/controls/ship-ctrl.gd", -INF, "res://ships/ship-ctrl.gd"],
-			["res://HevLib/events/controls/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
-			["res://HevLib/events/chaos_map/RingTelescopeView.tscn", -INF, "res://hud/components/RingTelescopeView.tscn"],
-			[VARIABLE_FETCH_DIR + "st.gd", INF, "res://Settings.gd"],
-			["res://HevLib/events/custom_events/TheRing.gd", -INF, "res://TheRing.gd"],
-			["res://HevLib/scenes/notification_driver/Notifications.tscn", -INF, "res://achievement/Notifications.tscn"],
-			["res://HevLib/scenes/notification_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
-			["res://HevLib/scenes/better_title_screen/SaveSlotButton.gd", -INF, "res://SaveSlotButton.gd"],
-			["res://HevLib/scenes/better_title_screen/CurrentlyPlaying.gd", -INF, "res://menu/CurrentlyPlaying.gd"],
-			["res://HevLib/ui/ExtensionPopup.gd", -INF, "res://menu/ExtensionPopup.gd"],
-			["res://HevLib/ui/mod_menu/titlescreen/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd"],
-			["res://HevLib/ui/mod_menu/titlescreen/DLClist.gd", -INF, "res://tools/DLClist.gd"],
-			["res://HevLib/scripts/transit_tips/TransitTip.gd", -INF, "res://codex/TransitTip.gd"],
-			["res://HevLib/scripts/easters/Screensaver.gd", -INF, "res://Screensaver.gd"],
-			["res://HevLib/scripts/easters/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd"],
-			["res://HevLib/scenes/minerals/Summary.gd", -INF, "res://enceladus/Summary.gd"],
-			["res://HevLib/scenes/rpc/Crew.gd", -INF, "res://enceladus/Crew.gd"],
-			["res://HevLib/scenes/rpc/Dealer.gd", -INF, "res://enceladus/Dealer.gd"],
-			["res://HevLib/scenes/rpc/DiveTarget.gd", -INF, "res://enceladus/DiveTarget.gd"],
-			["res://HevLib/scenes/rpc/Enceladus.gd", -INF, "res://enceladus/Enceladus.gd"],
-			["res://HevLib/scripts/Screensaver.gd", 1000, "res://Screensaver.gd"],
-			["res://HevLib/scenes/rpc/Game.gd", -INF, "res://Game.gd"],
-			["res://HevLib/scenes/rpc/Logs.gd", -INF, "res://enceladus/Logs.gd"],
-			["res://HevLib/scenes/rpc/MineralMarket.gd", -INF, "res://enceladus/MineralMarket.gd"],
-			["res://HevLib/scenes/rpc/Music.gd", -INF, "res://Music.gd"],
-			["res://HevLib/scenes/rpc/PreFlightInspection.gd", -INF, "res://enceladus/PreFlightInspection.gd"],
-			["res://HevLib/scenes/rpc/Repairs.gd", -INF, "res://enceladus/Repairs.gd"],
-			["res://HevLib/scenes/rpc/Services.gd", -INF, "res://enceladus/Services.gd"],
-			["res://HevLib/scenes/rpc/SimulationLayer.gd", -INF, "res://enceladus/Simulator/SimulationLayer.gd"],
-			["res://HevLib/scenes/rpc/Summary.gd", -INF, "res://enceladus/Summary.gd"],
-			["res://HevLib/scenes/rpc/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd"],
-			["res://HevLib/scenes/rpc/Tuning.gd", -INF, "res://enceladus/Tuning.gd"],
-			["res://HevLib/scenes/rpc/Upgrades.gd", -INF, "res://enceladus/Upgrades.gd"],
-			["res://HevLib/scenes/keymapping/bind_displays/AnalogAxisDisplay.gd", -INF, "res://hud/components/AnalogAxisDisplay.gd"],
-			["res://HevLib/scenes/keymapping/bind_displays/GamepadKeybindDisplay.gd", -INF, "res://hud/components/GamepadKeybindDisplay.gd"],
-			["res://HevLib/scenes/keymapping/bind_displays/KeybindDisplay.gd", -INF, "res://hud/components/KeybindDisplay.gd"],
-			["res://HevLib/scenes/keymapping/bind_displays/MousebindDisplay.gd", -INF, "res://hud/components/MousebindDisplay.gd"],
-			["res://HevLib/scripts/Boot.gd", -INF, "res://Boot.gd"],
-			["res://HevLib/scenes/minerals/multiminerals/mineral.gd", -INF, "res://asteroids/mineral.gd"],
-			["res://HevLib/scenes/minerals/multiminerals/MineralProcessingUnit.gd", -INF, "res://ships/modules/MineralProcessingUnit.gd"],
-			["res://HevLib/scenes/minerals/multiminerals/AsteroidSpawner.gd", -INF, "res://AsteroidSpawner.gd"],
-			["res://HevLib/scenes/service_driver/Services.gd", -INF, "res://enceladus/Services.gd"],
-			["res://HevLib/scenes/keymapping/SystemList.gd", -INF, "res://hud/SystemList.gd"],
-			["res://HevLib/achievements/AchievementStoryFlags.gd", -INF, "res://achievement/AchivementAbstract.gd"],
-			["res://HevLib/achievements/CurrentGame.gd", -INF, "res://CurrentGame.gd"],
+			[ "res://HevLib/scenes/minerals/AstrogatorPanel.gd", -INF, "res://hud/AstrogatorPanel.gd" ],
+			[ "res://HevLib/scenes/minerals/OMS.gd", -INF, "res://hud/OMS.gd" ],
+			[ "res://HevLib/scenes/minerals/CargoScanner.gd", -INF, "res://hud/CargoScanner.gd" ],
+			[ "res://HevLib/scenes/minerals/ProcessedCargoManifest.gd", -INF, "res://hud/trtl/ProcessedCargoManifest.gd" ],
+			[ "res://HevLib/scenes/minerals/TheRing.gd", -INF, "res://TheRing.gd" ],
+			[ "res://HevLib/scenes/research/Enceladus.gd", -INF, "res://enceladus/Enceladus.gd" ],
+			[ "res://HevLib/scenes/research/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
+			[ "res://HevLib/scenes/equipment/SystemShipUpgradeUI.gd", -INF, "res://enceladus/SystemShipUpgradeUI.gd" ],
+			[ "res://HevLib/scenes/equipment/SystemBuyUI.gd", -INF, "res://enceladus/SystemBuyUI.gd" ],
+			[ "res://HevLib/scenes/equipment/UpgradeGroup.gd", -INF, "res://enceladus/UpgradeGroup.gd" ],
+			[ "res://HevLib/scenes/equipment/ThrusterSlot.gd", -INF, "res://ships/modules/ThrusterSlot.gd" ],
+			[ "res://HevLib/scenes/equipment/thruster.gd", -INF, "res://sfx/thruster.gd" ],
+			[ "res://HevLib/scenes/equipment/weapon_slot_handler.gd", -INF, "res://ships/WeaponSlot.gd" ],
+			[ "res://HevLib/scenes/equipment/ShipModificationDriver/AddNodes.gd", -INF, "res://ships/ship-ctrl.gd" ],
+			[ "res://HevLib/scenes/equipment/ShipModificationDriver/InternalStorageMod.gd", -INF, "res://ships/ship-ctrl.gd" ],
+			[ "res://HevLib/scenes/ship_driver/Shipyard.gd", -INF, "res://ships/Shipyard.gd" ],
+			[ "res://HevLib/scenes/ship_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
+			[ "user://cache/Minerals/cg.gd", -INF, "res://CurrentGame.gd" ],
+			[ "user://cache/Minerals/as.gd", -INF, "res://AsteroidSpawner.gd" ],
+			[ VARIABLE_FETCH_DIR + "derelict_expansion.tscn", -INF, "res://comms/conversation/subtrees/DIALOG_DERELICT_RANDOM.tscn" ],
+			[ VARIABLE_FETCH_DIR + "upgrades.tscn", -INF, "res://enceladus/Upgrades.tscn" ],
+			[ VARIABLE_FETCH_DIR + "ship_limitations.tscn", -INF, "res://enceladus/Upgrades.tscn" ],
+			[ "res://HevLib/scenes/ship_driver/TheRing.gd", -INF, "res://TheRing.gd" ],
+			[ "res://HevLib/scripts/Namer.gd", -INF, "res://namer/Namer.gd" ],
+			[ "res://HevLib/events/TheRing.gd", -INF, "res://TheRing.gd" ],
+			[ "res://HevLib/events/Game.gd", -INF, "res://Game.gd" ],
+			[ "res://HevLib/events/controls/camera.gd", -INF, "res://ships/camera.gd" ],
+			[ "res://HevLib/events/controls/ship-ctrl.gd", -INF, "res://ships/ship-ctrl.gd" ],
+			[ "res://HevLib/events/controls/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
+			[ "res://HevLib/events/chaos_map/RingTelescopeView.tscn", -INF, "res://hud/components/RingTelescopeView.tscn" ],
+			[ VARIABLE_FETCH_DIR + "st.gd", INF, "res://Settings.gd" ],
+			[ "res://HevLib/events/custom_events/TheRing.gd", -INF, "res://TheRing.gd" ],
+			[ "res://HevLib/scenes/notification_driver/Notifications.tscn", -INF, "res://achievement/Notifications.tscn" ],
+			[ "res://HevLib/scenes/notification_driver/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
+			[ "res://HevLib/scenes/better_title_screen/SaveSlotButton.gd", -INF, "res://SaveSlotButton.gd" ],
+			[ "res://HevLib/scenes/better_title_screen/CurrentlyPlaying.gd", -INF, "res://menu/CurrentlyPlaying.gd" ],
+			[ "res://HevLib/ui/ExtensionPopup.gd", -INF, "res://menu/ExtensionPopup.gd" ],
+			[ "res://HevLib/ui/mod_menu/titlescreen/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd" ],
+			[ "res://HevLib/ui/mod_menu/titlescreen/DLClist.gd", -INF, "res://tools/DLClist.gd" ],
+			[ "res://HevLib/scripts/transit_tips/TransitTip.gd", -INF, "res://codex/TransitTip.gd" ],
+			[ "res://HevLib/scripts/easters/Screensaver.gd", -INF, "res://Screensaver.gd" ],
+			[ "res://HevLib/scripts/easters/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd" ],
+			[ "res://HevLib/scenes/minerals/Summary.gd", -INF, "res://enceladus/Summary.gd" ],
+			[ "res://HevLib/scenes/rpc/Crew.gd", -INF, "res://enceladus/Crew.gd" ],
+			[ "res://HevLib/scenes/rpc/Dealer.gd", -INF, "res://enceladus/Dealer.gd" ],
+			[ "res://HevLib/scenes/rpc/DiveTarget.gd", -INF, "res://enceladus/DiveTarget.gd" ],
+			[ "res://HevLib/scenes/rpc/Enceladus.gd", -INF, "res://enceladus/Enceladus.gd" ],
+			[ "res://HevLib/scripts/Screensaver.gd", 1000, "res://Screensaver.gd" ],
+			[ "res://HevLib/scenes/rpc/Game.gd", -INF, "res://Game.gd" ],
+			[ "res://HevLib/scenes/rpc/Logs.gd", -INF, "res://enceladus/Logs.gd" ],
+			[ "res://HevLib/scenes/rpc/MineralMarket.gd", -INF, "res://enceladus/MineralMarket.gd" ],
+			[ "res://HevLib/scenes/rpc/Music.gd", -INF, "res://Music.gd" ],
+			[ "res://HevLib/scenes/rpc/PreFlightInspection.gd", -INF, "res://enceladus/PreFlightInspection.gd" ],
+			[ "res://HevLib/scenes/rpc/Repairs.gd", -INF, "res://enceladus/Repairs.gd" ],
+			[ "res://HevLib/scenes/rpc/Services.gd", -INF, "res://enceladus/Services.gd" ],
+			[ "res://HevLib/scenes/rpc/SimulationLayer.gd", -INF, "res://enceladus/Simulator/SimulationLayer.gd" ],
+			[ "res://HevLib/scenes/rpc/Summary.gd", -INF, "res://enceladus/Summary.gd" ],
+			[ "res://HevLib/scenes/rpc/TitleMenu.gd", -INF, "res://menu/TitleMenu.gd" ],
+			[ "res://HevLib/scenes/rpc/Tuning.gd", -INF, "res://enceladus/Tuning.gd" ],
+			[ "res://HevLib/scenes/rpc/Upgrades.gd", -INF, "res://enceladus/Upgrades.gd" ],
+			[ "res://HevLib/scenes/keymapping/bind_displays/AnalogAxisDisplay.gd", -INF, "res://hud/components/AnalogAxisDisplay.gd" ],
+			[ "res://HevLib/scenes/keymapping/bind_displays/GamepadKeybindDisplay.gd", -INF, "res://hud/components/GamepadKeybindDisplay.gd" ],
+			[ "res://HevLib/scenes/keymapping/bind_displays/KeybindDisplay.gd", -INF, "res://hud/components/KeybindDisplay.gd" ],
+			[ "res://HevLib/scenes/keymapping/bind_displays/MousebindDisplay.gd", -INF, "res://hud/components/MousebindDisplay.gd" ],
+			[ "res://HevLib/scripts/Boot.gd", -INF, "res://Boot.gd" ],
+			[ "res://HevLib/scenes/minerals/multiminerals/mineral.gd", -INF, "res://asteroids/mineral.gd" ],
+			[ "res://HevLib/scenes/minerals/multiminerals/MineralProcessingUnit.gd", -INF, "res://ships/modules/MineralProcessingUnit.gd" ],
+			[ "res://HevLib/scenes/minerals/multiminerals/AsteroidSpawner.gd", -INF, "res://AsteroidSpawner.gd" ],
+			[ "res://HevLib/scenes/service_driver/Services.gd", -INF, "res://enceladus/Services.gd" ],
+			[ "res://HevLib/scenes/keymapping/SystemList.gd", -INF, "res://hud/SystemList.gd" ],
+			[ "res://HevLib/achievements/AchievementStoryFlags.gd", -INF, "res://achievement/AchivementAbstract.gd" ],
+			[ "res://HevLib/achievements/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
 		]
 		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
 			cvr.append_array(r)

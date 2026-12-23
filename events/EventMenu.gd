@@ -31,6 +31,8 @@
 
 extends Popup
 
+# Handles selected events list and toggling the HevLib menu vis marker
+
 var selected_events : Dictionary = Dictionary()
 
 func _input(event : InputEvent):

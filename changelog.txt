@@ -1,3 +1,8 @@
+[1.18.28]
+
+1=* Fixed static EMP damage reduction for `MODIFY_INTERNALS.gd` entries applying at the wrong point and behaving as extra Faraday cage power
+2=* Static damage resistances for `MODIFY_INTERNALS.gd` entries are now all measured in megajoules
+
 [1.18.27]
 
 1=* Fixed crash caused by manifest-less mods

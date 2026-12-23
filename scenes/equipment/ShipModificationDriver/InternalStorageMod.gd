@@ -240,11 +240,11 @@ func _enter_tree():
 					"emp_shielding":
 						emp_shielding += val
 					"energy_damage_shield":
-						energy_damage_shield += val
+						energy_damage_shield += val * 100.0
 					"emp_damage_shield":
-						emp_damage_shield += val
+						emp_damage_shield += val * 100.0
 					"kinetic_damage_shield":
-						kinetic_damage_shield += val
+						kinetic_damage_shield += val * 100.0
 					"energy_damage_multi":
 						energy_damage_multi *= val
 					"emp_damage_multi":
@@ -483,13 +483,37 @@ func hl_ism_init_vars():
 	base_propellant = getConfig("fuel.capacity", max(reactiveMass, reactiveMassMax))
 
 func addIntegratedDamage(source : RigidBody2D, energy : float, pt : Vector2):
-	.addIntegratedDamage(source, max(energy - kinetic_damage_shield, 0.0) * kinetic_damage_multi, pt)
+	energy -= kinetic_damage_shield
+	if energy > 0.0:
+		var h : int = hash(source)
+		if not (h in integratedDamage):
+			integratedDamage[h] = [1.0, energy * kinetic_damage_multi, pt]
+		else:
+			var t : Array = integratedDamage[h]
+			t[0] += 1.0
+			t[1] += energy * kinetic_damage_multi
+			t[2] += pt
 
-func applyEnergyDamage(energy, point, delta):
-	.applyEnergyDamage(max(energy - energy_damage_shield, 0.0) * energy_damage_multi, point, delta)
+func applyEnergyDamage(energy : float, point : Vector2, delta):
+	energy -= energy_damage_shield
+	if energy > 0.0:
+		emit_signal("damageThermal", energy * energy_damage_multi, point, delta)
+		if randf() < energy / thermalSparkRate and not sparkedThisFrame:
+			var si : Node2D = energyHitSparks.instance()
+			add_child(si)
+			si.global_position = point
+			sparkedThisFrame = true
+	return energy
 
-func applyKineticDamage(energy, point, delta = null):
-	.applyKineticDamage(max(energy - kinetic_damage_shield, 0.0) * kinetic_damage_multi, point, delta)
+func applyKineticDamage(energy : float, point : Vector2, delta = null):
+	energy -= kinetic_damage_shield
+	if energy > 0.0 and not cutscene:
+		if not delta:
+			delta = 1.0 / Settings.getFps()
+		emit_signal("damageImpact", energy * kinetic_damage_multi, point, delta)
 
-func applyEmpDamage(energy, point, delta):
-	.applyEmpDamage(max(energy - emp_damage_shield, 0.0) * emp_damage_multi, point, delta)
+func applyEmpDamage(energy : float, point : Vector2, delta : float):
+	var damage : float = max(energy - empShield * 1000 * delta, 0)
+	if damage > 0 and not cutscene:
+		emit_signal("damageEMP", max(damage - emp_damage_shield, 0.0) * emp_damage_multi, point, delta)
+		empLevel = clamp(empLevel + damage / empScale, 0, 1.0)

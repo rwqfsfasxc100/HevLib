@@ -31,6 +31,8 @@
 
 extends Node
 
+# Dummy event used when all events are disabled
+
 var ncount : int = 0
 var format : String = "_%d"
 

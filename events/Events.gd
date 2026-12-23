@@ -35,7 +35,7 @@ onready var pointers : HevLibPointers = ModLoader._savedObjects[0]
 onready var ring : Node = CurrentGame.hl_ring_node
 
 var eventNames : Dictionary = {0 : "none"}
-var justEvents : Array = Array()
+var justEvents : PoolStringArray = PoolStringArray()
 var cnode : String = ""
 
 var defaultOdditiesEvery : float = 450.0
@@ -53,27 +53,27 @@ var clear_in_cargo : bool = false
 
 func _on_SpawnNow_pressed():
 	var ev : String = cnode
-	pointers.l("forcing spawn of %s; parameters: legacy [%s]" % [ev,"true" if use_legacy else "false"],"EventDriver")
-	if ev == "none" or ev == "":
+	pointers.l("forcing spawn of %s; parameters: legacy [%s], injection [%s]" % [ev, "true" if use_legacy else "false", "true" if use_inject else "false"],"EventDriver")
+	if not ev or ev == "none":
 		ev = justEvents[randi() % justEvents.size()]
 		pointers.l("EventDriver: random event, selecting %s" % ev,"EventDriver")
 	var params : Dictionary = {
-#		"oddity_spawn_radius_min":6000,
-#		"oddity_spawn_radius_max":12000,
+		"oddity_spawn_radius_min":6000,
+		"oddity_spawn_radius_max":12000,
 	}
 	if use_legacy:
 		params["legacy"] = true
 	if use_inject:
 		params["spawn_now"] = true
-	pointers.Events.__spawn_event(ev,params)
+	pointers.Events.__spawn_event(ev, params)
 
 var spawnDirectionScale : float = 0.75
-var odditySpawnRadiusMin : float = 24000
-var odditySpawnRadiusMinCutscene : float = 6000
-var odditySpawnRadiusMax : float = 38000
-var odditySpawnRadiusSafemax : float = 80000
-var odditySpawnFailures : float = 0
-var odditySpawnRadiusSafemaxSteps : float = 40
+var odditySpawnRadiusMin : float = 24000.0
+var odditySpawnRadiusMinCutscene : float = 6000.0
+var odditySpawnRadiusMax : float = 38000.0
+var odditySpawnRadiusSafemax : float = 80000.0
+var odditySpawnFailures : float = 0.0
+var odditySpawnRadiusSafemaxSteps : float = 40.0
 
 func getPos():
 	if Tool.claim(focusObject):
@@ -88,7 +88,6 @@ func getPos():
 		
 		Tool.release(focusObject)
 		return CurrentGame.globalCoords(focusPoint + oddityFocusOffset)
-		
 
 func _ready():
 	focusObject = CurrentGame.getPlayerShip()
@@ -98,26 +97,20 @@ func _ready():
 			defaultTestSpecificStoryElement = ts
 		defaultOdditiesEvery = ring.odditiesEvery
 		var value : float = defaultOdditiesEvery
-		get_parent().get_node("HBoxContainer/Timer").text = "%s s" % value
-		get_parent().get_node("HSlider").value = value
-		addEvents()
-
-var event_objects : Dictionary = Dictionary()
-func addEvents():
-	var events : Array = ring.get_children()
-	for indx in events.size():
-		var evnt : Object = events[indx]
-		var ename : String = evnt.name
-		eventNames[indx + 1] = ename
-		event_objects[ename] = evnt
-		justEvents.append(ename)
-	for event in eventNames:
-		add_item(eventNames[event])
+		timer_label.text = "%d s" % value
+		timer_slider.value = value
+		var events : Array = ring.get_children()
+		for indx in events.size():
+			var ename : String = events[indx].name
+			eventNames[indx + 1] = ename
+			justEvents.append(ename)
+		for event in eventNames:
+			add_item(eventNames[event])
 
 func _on_HSlider_value_changed(value):
 	defaultOdditiesEvery = value
 	ring.odditiesEvery = value
-	get_parent().get_node("HBoxContainer/Timer").text = "%s s" % value
+	timer_label.text = "%s s" % value
 
 func _on_Events_item_selected(index : int):
 	for event in eventNames:
@@ -125,20 +118,14 @@ func _on_Events_item_selected(index : int):
 			cnode = eventNames[index]
 			break
 
-func startEventTimerNode():
-	busy = true
-	$Timer.start()
-
-func _timer_complete():
-	ring.testSpecificStoryElement = defaultTestSpecificStoryElement
-	ring.odditiesEvery = defaultOdditiesEvery
-	busy = false
-
 func _on_ClearEvent_pressed():
 	pointers.Events.__clear_event(cnode,ring,clear_related_poi,clear_in_cargo)
 
 onready var legacy_button : Control = get_node_or_null(NodePath("../Toggles/Legacy"))
 onready var inject_button : Control = get_node_or_null(NodePath("../Toggles/Inject"))
+onready var timer_label : Label = get_node_or_null(NodePath("../HBoxContainer/Timer"))
+onready var timer_slider : HSlider = get_node_or_null(NodePath("../HSlider"))
+
 func _toggle_legacy(how : bool):
 	use_legacy = how
 	if how:
