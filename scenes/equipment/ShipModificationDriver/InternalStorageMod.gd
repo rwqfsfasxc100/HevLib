@@ -502,14 +502,16 @@ func applyEnergyDamage(energy : float, point : Vector2, delta : float):
 	return energy
 
 func applyKineticDamage(energy : float, point : Vector2, delta = null):
-	energy -= kinetic_damage_shield
+	if not delta:
+		delta = 1.0 / Settings.getFps()
+	energy -= kinetic_damage_shield * delta
 	if energy > 0.0 and not cutscene:
-		if not delta:
-			delta = 1.0 / Settings.getFps()
 		emit_signal("damageImpact", energy * kinetic_damage_multi, point, delta)
 
 func applyEmpDamage(energy : float, point : Vector2, delta : float):
 	var damage : float = max(energy - empShield * 1000 * delta, 0)
 	if damage > 0 and not cutscene:
-		emit_signal("damageEMP", max(damage - emp_damage_shield, 0.0) * emp_damage_multi, point, delta)
-		empLevel = clamp(empLevel + damage / empScale, 0, 1.0)
+		var newEnergy : float = max(damage - (emp_damage_shield * delta), 0.0) * emp_damage_multi
+		if newEnergy > 0.0:
+			emit_signal("damageEMP", newEnergy, point, delta)
+			empLevel = clamp(empLevel + newEnergy / empScale, 0, 1.0)
