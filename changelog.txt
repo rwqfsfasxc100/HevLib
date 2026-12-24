@@ -2,6 +2,7 @@
 
 1=* Fixed static EMP damage reduction for `MODIFY_INTERNALS.gd` entries applying at the wrong point and behaving as extra Faraday cage power
 2=* Static damage resistances for `MODIFY_INTERNALS.gd` entries are now all measured in megajoules
+3=* System name displays for internal modifications now are added in a much more efficient manner.
 
 [1.18.27]
 
