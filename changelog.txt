@@ -6,6 +6,9 @@
 4=* `mass_multi` operations for internal modifications now use the ship's full config to calculate mass rather than just the hull mass
 4.1=* This should make for a significantly more realistic mass change for very light hulls, such as Eagles, EIMEs, and Kitsunes
 5=* Damage modifications now use deltatime, and are no longer FPS-bound
+6=* Added `story_flag_min` and `story_flag_max` values to `ACHIEVEMENT_STORY_FLAGS.gd` entries.
+6.1=* Determines the minimum and/or maximum value the defined story flag can be at to be modified.
+6.2=* Can be especially helpful with `increment` mode to prevent cases where it can be triggered in quick succession.
 
 [1.18.27]
 
