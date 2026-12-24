@@ -8169,13 +8169,12 @@ class _RPC:
 			discord = load(RPC_DISCORD_SCRIPT_PATH).new()
 			activity = discord.Activity.new()
 			loaded = true
-			discord = discord
 			pointers.add_child(discord)
-			connect("update_activity",self,"update_activity")
+			connect("update_activity", self, "update_activity")
 			update_timer.wait_time = reconnect_delay
 			update_timer.one_shot = true
 			update_timer.name = "UPDATE_TIMER"
-			update_timer.connect("timeout",self,"update_timer_finished")
+			update_timer.connect("timeout", self, "update_timer_finished")
 			pointers.add_child(update_timer)
 			update_timer_finished()
 	
@@ -8235,9 +8234,9 @@ class _RPC:
 				current_state = "HEVLIB_DISCORDRPC_IN_RING"
 				
 				match how_specific:
-					"western","western2":
+					"western", "western2":
 						current_details = "HEVLIB_DISCORDRPC_HIGH_DENSITY"
-					"mystery","mystery2":
+					"mystery", "mystery2":
 						current_details = "HEVLIB_DISCORDRPC_ODDITIES"
 					"spooky":
 						current_details = "HEVLIB_DISCORDRPC_SPOOKY"
@@ -8285,14 +8284,15 @@ class _RPC:
 				if sensor is String:
 					toFormat["sensor:" + sensor] = playership.sensorGet(sensor)
 				elif sensor is Dictionary:
-					var raw_sensor : String = sensor.get("sensor","")
-					var sensor_name : String = sensor.get("sensor_identifier_override",raw_sensor)
-					var fallbackFormat : String = sensor.get("fallback","unknown")
+					var raw_sensor : String = sensor.get("sensor", "")
+					var sensor_name : String = sensor.get("sensor_identifier_override", raw_sensor)
+					var fallbackFormat : String = sensor.get("fallback", "unknown")
 					var sensorOut = sensor.get("funcref").call_funcv([playership.sensorGet(raw_sensor)] + sensor.get("extra_operands", Array())) if "funcref" in sensor else playership.sensorGet(raw_sensor)
 					if sensorOut != null:
 						toFormat["sensor:" + sensor_name] = sensorOut
 					elif fallbackFormat:
 						toFormat["sensor:" + sensor_name] = TranslationServer.translate(fallbackFormat)
+		
 		for sensor in state.get("function_outputs",Array()):
 			if sensor is Dictionary:
 				var sensor_name : String = sensor.get("name", "")
@@ -8302,6 +8302,7 @@ class _RPC:
 					toFormat["output:" + sensor_name] = sensorOut
 				elif fallbackFormat:
 					toFormat["output:" + sensor_name] = TranslationServer.translate(fallbackFormat)
+		
 		if toFormat:
 			return out.format(toFormat)
 		return out
