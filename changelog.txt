@@ -3,6 +3,8 @@
 1=* Fixed static EMP damage reduction for `MODIFY_INTERNALS.gd` entries applying at the wrong point and behaving as extra Faraday cage power
 2=* Static damage resistances for `MODIFY_INTERNALS.gd` entries are now all measured in megajoules
 3=* System name displays for internal modifications now are added in a much more efficient manner.
+4=* `mass_multi` operations for internal modifications now use the ship's full config to calculate mass rather than just the hull mass
+4.1=* This should make for a significantly more realistic mass change for very light hulls, such as Eagles, EIMEs, and Kitsunes
 
 [1.18.27]
 

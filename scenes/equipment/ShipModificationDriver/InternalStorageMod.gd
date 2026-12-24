@@ -299,13 +299,11 @@ func _enter_tree():
 		l("Adding mass @ %s kg for every tonne of processed capacity" % mass_per_processed_tonne)
 		mass_add += (processedCargoCapacity / 1000.0) * mass_per_processed_tonne
 	
-	if mass_multi != 1.0:
-		var factor : float = (mass + mass_add)
-		mass_add += (factor * mass_multi) - factor
-	
 	if mass_per_tonne_total_storage_added != 0.0:
 		l("Changing mass by %s kg for every tonne of total storage changed by" % total_added_capacity)
 		mass_add += ((total_added_capacity / 1000.0) * mass_per_tonne_total_storage_added)
+	
+	handle_mass_multi()
 	
 	for c in individual_capacity_changes:
 		mass_add += ((c[1] \
@@ -371,6 +369,13 @@ func _ready():
 
 func temporaryCargoMass() -> float:
 	return .temporaryCargoMass() + mass_add
+
+func handle_mass_multi():
+	if not setup:
+		yield(self,"setup")
+	if mass_multi != 1.0:
+		var factor : float = (shipInitialMass + getEquipmentMass() + mass_add)
+		mass_add += (factor * mass_multi) - factor
 
 var nanoDeliveryPerSecond : Dictionary = {
 	0.0 : 20,

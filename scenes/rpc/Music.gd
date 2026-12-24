@@ -40,7 +40,7 @@ func _ready():
 	if rpc_music_uinit:
 		ModLoader._savedObjects[0].log_double_load_error(get_script().resource_path)
 	rpc_music_uinit = true
-	rpc.connect("rpc_timer_complete",self,"calc")
+	rpc.connect("rpc_timer_complete", self, "calc")
 
 func calc():
 	var highest_prio : float = 0.0
