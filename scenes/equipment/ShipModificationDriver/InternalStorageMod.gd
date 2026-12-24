@@ -68,6 +68,8 @@ var emp_damage_multi : float = 1.0
 var kinetic_damage_shield : float = 0.0
 var kinetic_damage_multi : float = 1.0
 
+var ke_damage_modified : bool = false
+
 var nanodroneMagazine : float = 0.0
 var listings : Dictionary = Dictionary()
 
@@ -239,9 +241,9 @@ func _enter_tree():
 					"energy_damage_shield":
 						energy_damage_shield += val * 1000.0
 					"emp_damage_shield":
-						emp_damage_shield += val * 10.0
+						emp_damage_shield += val * 1000.0
 					"kinetic_damage_shield":
-						kinetic_damage_shield += val * 100.0
+						kinetic_damage_shield += val * 1000.0
 					"energy_damage_multi":
 						energy_damage_multi *= val
 					"emp_damage_multi":
@@ -259,6 +261,9 @@ func _enter_tree():
 					this_propellant_multi,
 					this_storage_multi,
 				])
+	
+	ke_damage_modified = kinetic_damage_multi != 1.0 or kinetic_damage_shield != 0.0
+	
 	
 	if modifyable_crew_count > 0:
 		l("Adding mass @ %s kg for each of %s crew members" % [mass_per_crew, modifyable_crew_count])
@@ -470,20 +475,23 @@ func hl_ism_init_vars():
 	base_nano_storage = getConfig("drones.capacity", max(droneParts, getConfig("drones.initial", droneParts)))
 	base_propellant = getConfig("fuel.capacity", max(reactiveMass, reactiveMassMax))
 
-func addIntegratedDamage(source : RigidBody2D, energy : float, pt : Vector2):
-	energy -= kinetic_damage_shield
-	if energy > 0.0:
-		var h : int = hash(source)
-		if not (h in integratedDamage):
-			integratedDamage[h] = [1.0, energy * kinetic_damage_multi, pt]
-		else:
-			var t : Array = integratedDamage[h]
-			t[0] += 1.0
-			t[1] += energy * kinetic_damage_multi
-			t[2] += pt
+func applyIntegratedDamage(delta : float):
+	if integratedDamage:
+		if cutsceneDamagePrevention <= 0.0 and invunerability <= 0.0:
+			var thisKeShield : float = kinetic_damage_shield * delta
+			for d in integratedDamage:
+				var t : Array = integratedDamage[d]
+				var energy : float = t[1] / t[0]
+				if ke_damage_modified:
+					energy -= thisKeShield
+					if energy > 0.0:
+						emit_signal("damageImpact", energy * kinetic_damage_multi, t[2] / t[0], delta)
+				else:
+					emit_signal("damageImpact", energy, t[2] / t[0], delta)
+		integratedDamage.clear()
 
-func applyEnergyDamage(energy : float, point : Vector2, delta):
-	energy -= energy_damage_shield
+func applyEnergyDamage(energy : float, point : Vector2, delta : float):
+	energy -= energy_damage_shield * delta
 	if energy > 0.0:
 		emit_signal("damageThermal", energy * energy_damage_multi, point, delta)
 		if randf() < energy / thermalSparkRate and not sparkedThisFrame:

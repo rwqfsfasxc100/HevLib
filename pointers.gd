@@ -8095,7 +8095,7 @@ class _RPC:
 	var currentStack : int = 0
 	var err_count : int = 0
 	
-	var RPC_STACK : PoolStringArray = PoolStringArray(["","","",""])
+	var RPC_STACK : PoolStringArray = PoolStringArray(["", "", "", ""])
 	
 	# RPC CALLABLE FUNCTIONS
 	

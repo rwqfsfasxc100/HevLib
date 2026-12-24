@@ -5,6 +5,7 @@
 3=* System name displays for internal modifications now are added in a much more efficient manner.
 4=* `mass_multi` operations for internal modifications now use the ship's full config to calculate mass rather than just the hull mass
 4.1=* This should make for a significantly more realistic mass change for very light hulls, such as Eagles, EIMEs, and Kitsunes
+5=* Damage modifications now use deltatime, and are no longer FPS-bound
 
 [1.18.27]
 
