@@ -6930,14 +6930,15 @@ class _ManifestV2:
 		pointers.Equipment.make_upgrades_scene()
 		pointers.NodeAccess.dynamic_crew_expander()
 		var load_stash : Array = Array()
+		var mod_data_dict : Dictionary = __get_mod_data()
 		for modlet in __get_modlet_files():
-			var mod_data : Dictionary = pointers.ManifestV2.__get_mod_by_id(pointers.ManifestV2.__match_mod_file_path_to_id(modlet))
-			var resources : Dictionary = mod_data["drivers"].get("LOAD_RESOURCES.gd",Dictionary()).get("LOAD_RESOURCES",Dictionary())
+			var mod_data : Dictionary = mod_data_dict[modlet]
+			var resources : Dictionary = mod_data["drivers"].get("LOAD_RESOURCES.gd", Dictionary()).get("LOAD_RESOURCES", Dictionary())
 			if resources:
 				load_stash.append({
 					"object" : base,
 					"method" : "process_mod_data_for_load",
-					"args" : [resources,modlet,pointers,float(mod_data["priority"])]
+					"args" : [resources, modlet, pointers, float(mod_data["priority"])]
 				})
 		var DLCLoader : Settings = load("res://Settings.gd").new()
 		DLCLoader.loadDLC()
@@ -7016,7 +7017,7 @@ class _ManifestV2:
 			[ "res://HevLib/achievements/AchievementStoryFlags.gd", -INF, "res://achievement/AchivementAbstract.gd" ],
 			[ "res://HevLib/achievements/CurrentGame.gd", -INF, "res://CurrentGame.gd" ],
 		]
-		for r in pointers.Threading.__request_multiple_threads(load_stash,true,true):
+		for r in pointers.Threading.__request_multiple_threads(load_stash, true, true):
 			cvr.append_array(r)
 		var ovr : Dictionary = Dictionary()
 		var ovk : PoolStringArray = PoolStringArray()
@@ -7032,26 +7033,26 @@ class _ManifestV2:
 		var no_order : Array = Array()
 		for i in ovk:
 			var paths : Array = ovr[i]
-			paths.sort_custom(base,"sortModPathOrder")
+			paths.sort_custom(base, "sortModPathOrder")
 			var sort : int = LO.find(i)
 			if sort < 0:
 				no_order.append([i, paths])
 			else:
 				order.append([i, paths, sort])
-		order.sort_custom(base,"sortModLoadOrder")
+		order.sort_custom(base, "sortModLoadOrder")
 		var order_size : int = order.size()
 		var no_order_size : int = no_order.size()
 		var offset : int = _savedObjects.size()
 		_savedObjects.resize(offset + order_size + no_order_size)
 		var logs : Array = pointers.Threading.__request_multiple_threads([
-			{"object":base,"method":"load_resource_as","args":[no_order,no_order_size,offset,"Non-ordered loading:"]},
-			{"object":base,"method":"load_resource_as","args":[order,order_size,offset + no_order_size,"Ordered loading:"]},
-		])
+			{"object" : base, "method" : "load_resource_as", "args" : [no_order, no_order_size, offset, "Non-ordered loading:"]},
+			{"object" : base, "method":"load_resource_as" , "args" : [order, order_size, offset + no_order_size, "Ordered loading:"]},
+		], true, true)
 		var log_delim : String = "\n[%s %s]: " % [Debug.timeString(), "pointers.ManifestV2"]
 		pointers.l(logs[0].join(log_delim), "pointers.ManifestV2")
 		pointers.l(logs[1].join(log_delim), "pointers.ManifestV2")
 		pointers.Equipment.post_load_handling()
-		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size, no_order_size],"pointers.SafeMode")
+		pointers.l("%d ordered / %d not ordered modlet resources loaded." % [order_size, no_order_size], "pointers.SafeMode")
 	
 	static func load_resource_as(order : Array, size : int, offset : int, header_log : String):
 		var logs : PoolStringArray = PoolStringArray([header_log])
@@ -9282,11 +9283,11 @@ class _Translations:
 		var date : Dictionary = Time.get_date_dict_from_system()
 		if date.month == 4 and date.day == 1:
 			var alocol : Translation = Translation.new()
-			alocol.add_message("H2O","C2H6O")
+			alocol.add_message("H2O", "C2H6O")
 			TranslationServer.add_translation(alocol)
 			_savedTranslations.append(alocol)
 		var ml_check_data : Dictionary = Dictionary()
-		var trl : Array = pointers.Threading.__request_multiple_threads(processes,true,true)
+		var trl : Array = pointers.Threading.__request_multiple_threads(processes, true, true)
 		for itx in trl:
 			_savedTranslations.append_array(itx[0])
 			var item : Dictionary = itx[1]
@@ -9303,8 +9304,8 @@ class _Translations:
 		file.close()
 		var add_v_tl : Array = Array()
 		for i in ProjectSettings.get_setting("locale/translations"):
-			add_v_tl.append({"object" : base,"method" : "reload_vanilla_translation","args" : [i]})
-		_savedTranslations.append_array(pointers.Threading.__request_multiple_threads(add_v_tl,true,true))
+			add_v_tl.append({"object" : base, "method" : "reload_vanilla_translation", "args" : [i]})
+		_savedTranslations.append_array(pointers.Threading.__request_multiple_threads(add_v_tl, true, true))
 	
 	static func reload_vanilla_translation(tl_file : String):
 		var tr_resource:Translation = ResourceLoader.load(tl_file,"Translation",true)
