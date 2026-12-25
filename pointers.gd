@@ -207,13 +207,13 @@ func _init(e,v,w,cn,cd):
 	var VMVD : Dictionary = VANILLA_MOD_ENTRY_DATA.manifest.manifest_data.version
 	VMVD.version_major = VANILLA_VERSION[0]
 	VMVD.version_minor = VANILLA_VERSION[1]
-	VMVD.version_bugfix = VANILLA_VERSION[ 2 ]
+	VMVD.version_bugfix = VANILLA_VERSION[2]
 	VMVD.version_string = verstr
 	
 	var VVD : Dictionary = VANILLA_MOD_ENTRY_DATA.version_data
 	VVD.version_major = VANILLA_VERSION[0]
 	VVD.version_minor = VANILLA_VERSION[1]
-	VVD.version_bugfix = VANILLA_VERSION[ 2 ]
+	VVD.version_bugfix = VANILLA_VERSION[2]
 	VVD.full_version_array = VANILLA_VERSION
 	VVD.full_version_string = verstr
 	VVD.legacy_mod_version = verstr
@@ -289,8 +289,8 @@ func fetch_autoloads():
 	var needs : Dictionary = Equipment.needs_autoload_funcref
 	for object_name in needs.keys():
 		if object_name in AUTOLOAD_REF_STORE:
-			for sensorItem in needs[ object_name ]:
-				sensorItem[ "funcref" ] = funcref(AUTOLOAD_REF_STORE[ object_name ], sensorItem.func_method_name)
+			for sensorItem in needs[object_name]:
+				sensorItem[ "funcref" ] = funcref(AUTOLOAD_REF_STORE[object_name], sensorItem.func_method_name)
 
 const ood_err_text = "cannot collect version specific data. Is HevLib out of date?"
 signal _updates_fetched
@@ -301,7 +301,7 @@ func fetch_mod_updates():
 	rHTTP.request("https://raw.githubusercontent.com/rwqfsfasxc100/dv_update_database/refs/heads/main/zip_data.json")
 	var rba : Array = yield(rHTTP,"request_completed")
 	if not rba[0] and rba[1] == 200:
-		var p : Dictionary = JSON.parse(rba[ 3 ].get_string_from_utf8()).result
+		var p : Dictionary = JSON.parse(rba[3].get_string_from_utf8()).result
 		var pk : Array = p.keys()
 		for ID in pk:
 			if ID in ManifestV2.__get_mod_ids():
@@ -2714,7 +2714,7 @@ class _DriverManagement:
 		return DM_DRIVER_CACHE[file_path].duplicate(true)
 	
 	static func __is_driver_file(file_path : String) -> bool:
-		return (file_path.get_extension() == "gd" and file_path.get_base_dir().split("/")[ -1 ] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
+		return (file_path.get_extension() == "gd" and file_path.get_base_dir().split("/")[-1] + "/" in SUPPORTED_DRIVER_DIRS and file_path.get_file().get_basename() in SUPPORTED_DRIVER_FILES)
 	
 	static func __compile_driver(file_path : String) -> PoolByteArray:
 		var pointers : HevLibPointers = non_static.pointers
@@ -3071,7 +3071,7 @@ class _Equipment:
 						var orders2 : Dictionary = constants.get("SLOT_ORDER_RELATIVE", Dictionary())
 						for order in orders2:
 							if not order in relative_equipment_slot_order:
-								relative_equipment_slot_order[ order ] = orders2[ order ]
+								relative_equipment_slot_order[order] = orders2[order]
 					"SLOT_TAGS.gd":
 						SLOT_TAGS.append(constants.get("SLOT_TAGS", Dictionary()))
 					"AUX_POWER_SLOT.gd","THRUSTERS.gd","AUX_POWER_AND_THRUSTERS.gd":
@@ -3085,15 +3085,15 @@ class _Equipment:
 								if not listingSystemName in processed_storage_systems:
 									processed_storage_systems.append(listingSystemName)
 								if not listingSystemName in processed_storage_mods:
-									processed_storage_mods[ listingSystemName ] = Array()
+									processed_storage_mods[listingSystemName] = Array()
 								var ls : Dictionary = Dictionary()
 								var item_keys : PoolStringArray = PoolStringArray(item.keys())
 								for data in item_keys:
 									match data:
 										"force_type", "specific_ship":
-											ls[ data ] = str(item[ data ])
+											ls[data] = str(item[data])
 										"recurse_to_variants":
-											ls[ data ] = bool(item[ data ])
+											ls[data] = bool(item[data])
 										"mass_per_tonne_of_processed_ore", "mass_per_crew_member", "mass",\
 										"crew_morale", "storage_flat", "nano_speed_add", "ammo_speed_add",\
 										"mass_per_tonne_storage_added", "mass_per_tonne_total_storage_added",\
@@ -3101,18 +3101,18 @@ class _Equipment:
 										"minimum_nano_utilization_for_reduction", "kinetic_damage_shield",\
 										"minimum_ammo_utilization_for_reduction", "energy_damage_shield",\
 										"emp_damage_shield":
-											ls[ data ] = float(item[ data ])
+											ls[data] = float(item[data])
 										"crew_count":
-											ls[ data ] = int(item[ data ])
+											ls[data] = int(item[data])
 										"storage_ammo", "storage_ammunition":
-											ls[ "storage_ammo" ] = float(item[ data ])
+											ls["storage_ammo"] = float(item[data])
 										"storage_nano", "storage_nanodrones":
-											ls[ "storage_nano" ] = float(item[ data ])
+											ls["storage_nano"] = float(item[data])
 										"storage_propellant", "storage_prop":
-											ls[ "storage_propellant" ] = float(item[ data ])
+											ls["storage_propellant"] = float(item[data])
 										"display_system":
-											var val : Dictionary = item[ "display_system" ]
-											ls[ "display_system" ] = {
+											var val : Dictionary = item["display_system"]
+											ls["display_system"] = {
 												"name" : val.get("name", ""),
 												"can_display_multiple" : val.get("can_display_multiple", false),
 												"power" : val.get("power", 0.0),
@@ -3120,28 +3120,28 @@ class _Equipment:
 												"affect_inspection" : val.get("affect_inspection", false)
 											}
 								if "storage_multi_upper" in item_keys or "storage_multi_lower" in item_keys:
-									ls[ "storage_multi" ] = float(item.get("storage_multi_upper", 1.0)) / float(item.get("storage_multi_lower", 1.0))
+									ls["storage_multi"] = float(item.get("storage_multi_upper", 1.0)) / float(item.get("storage_multi_lower", 1.0))
 								if "ammo_multi_upper" in item_keys or "ammo_multi_lower" in item_keys:
-									ls[ "ammo_multi" ] = float(item.get("ammo_multi_upper", 1.0)) / float(item.get("ammo_multi_lower", 1.0))
+									ls["ammo_multi"] = float(item.get("ammo_multi_upper", 1.0)) / float(item.get("ammo_multi_lower", 1.0))
 								if "nano_multi_upper" in item_keys or "nano_multi_lower" in item_keys:
-									ls[ "nano_multi" ] = float(item.get("nano_multi_upper", 1.0)) / float(item.get("nano_multi_lower", 1.0))
+									ls["nano_multi"] = float(item.get("nano_multi_upper", 1.0)) / float(item.get("nano_multi_lower", 1.0))
 								if "propellant_multi_upper" in item_keys or "propellant_multi_lower" in item_keys:
-									ls[ "propellant_multi" ] = float(item.get("propellant_multi_upper", 1.0)) / float(item.get("propellant_multi_lower", 1.0))
+									ls["propellant_multi"] = float(item.get("propellant_multi_upper", 1.0)) / float(item.get("propellant_multi_lower", 1.0))
 								if "mass_multi_upper" in item_keys or "mass_multi_lower" in item_keys:
-									ls[ "mass_multi" ] = float(item.get("mass_multi_upper", 1.0)) / float(item.get("mass_multi_lower", 1.0))
+									ls["mass_multi"] = float(item.get("mass_multi_upper", 1.0)) / float(item.get("mass_multi_lower", 1.0))
 								if "ammo_speed_multi_upper" in item_keys or "ammo_speed_multi_lower" in item_keys:
-									ls[ "ammo_speed_multi" ] = float(item.get("ammo_speed_multi_upper", 1.0)) / float(item.get("ammo_speed_multi_lower", 1.0))
+									ls["ammo_speed_multi"] = float(item.get("ammo_speed_multi_upper", 1.0)) / float(item.get("ammo_speed_multi_lower", 1.0))
 								if "nano_speed_multi_upper" in item_keys or "nano_speed_multi_lower" in item_keys:
-									ls[ "nano_speed_multi" ] = float(item.get("nano_speed_multi_upper", 1.0)) / float(item.get("nano_speed_multi_lower", 1.0))
+									ls["nano_speed_multi"] = float(item.get("nano_speed_multi_upper", 1.0)) / float(item.get("nano_speed_multi_lower", 1.0))
 								if "emp_scale_multi_upper" in item_keys or "emp_scale_multi_lower" in item_keys:
-									ls[ "emp_scale_multi" ] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
+									ls["emp_scale_multi"] = float(item.get("emp_scale_multi_upper", 1.0)) / float(item.get("emp_scale_multi_lower", 1.0))
 								
 								if "energy_damage_multi_upper" in item_keys or "energy_damage_multi_lower" in item_keys:
-									ls[ "energy_damage_multi" ] = float(item.get("energy_damage_multi_upper", 1.0)) / float(item.get("energy_damage_multi_lower", 1.0))
+									ls["energy_damage_multi" ] = float(item.get("energy_damage_multi_upper", 1.0)) / float(item.get("energy_damage_multi_lower", 1.0))
 								if "emp_damage_multi_upper" in item_keys or "emp_damage_multi_lower" in item_keys:
-									ls[ "emp_damage_multi" ] = float(item.get("emp_damage_multi_upper", 1.0)) / float(item.get("emp_damage_multi_lower", 1.0))
+									ls["emp_damage_multi" ] = float(item.get("emp_damage_multi_upper", 1.0)) / float(item.get("emp_damage_multi_lower", 1.0))
 								if "kinetic_damage_multi_upper" in item_keys or "kinetic_damage_multi_lower" in item_keys:
-									ls[ "kinetic_damage_multi" ] = float(item.get("kinetic_damage_multi_upper", 1.0)) / float(item.get("kinetic_damage_multi_lower", 1.0))
+									ls["kinetic_damage_multi" ] = float(item.get("kinetic_damage_multi_upper", 1.0)) / float(item.get("kinetic_damage_multi_lower", 1.0))
 								
 								processed_storage_mods[ listingSystemName ].append(ls)
 					"NODE_DEFINITIONS.gd":
@@ -3154,22 +3154,22 @@ class _Equipment:
 							var ship : String = item.get("ship_name", "")
 							if ship:
 								if not ship in ship_node_modify:
-									ship_node_modify[ ship ] = Array()
-								for modification in item.get("modifications",Array()):
-									ship_node_modify[ ship ].append(modification)
+									ship_node_modify[ship] = Array()
+								for modification in item.get("modifications", Array()):
+									ship_node_modify[ship].append(modification)
 					"SHIP_THRUSTER_COLORS.gd":
 						var cd : Dictionary = constants.get("SHIP_THRUSTER_COLORS", Dictionary())
 						for ship in cd.keys():
 							if not ship in ship_thruster_colors:
-								ship_thruster_colors[ ship ] = { "node" : Dictionary(), "type" : Dictionary() }
-							if "type" in cd[ ship ]:
-								ship_thruster_colors[ ship ][ "type" ].merge(cd[ ship ][ "type" ], true)
-							if "node" in cd[ ship ]:
-								ship_thruster_colors[ ship ][ "node" ].merge(cd[ ship ][ "node" ], true)
-							if "recurse_to_variants" in cd[ ship ]:
-								ship_thruster_colors[ ship ][ "recurse_to_variants" ] = cd[ ship ][ "recurse_to_variants" ]
-							if "config" in cd[ ship ]:
-								ship_thruster_colors[ ship ][ "config" ] = cd[ ship ][ "config" ]
+								ship_thruster_colors[ship] = { "node" : Dictionary(), "type" : Dictionary() }
+							if "type" in cd[ship]:
+								ship_thruster_colors[ship]["type"].merge(cd[ship]["type"], true)
+							if "node" in cd[ship]:
+								ship_thruster_colors[ship]["node"].merge(cd[ship]["node"], true)
+							if "recurse_to_variants" in cd[ship]:
+								ship_thruster_colors[ship]["recurse_to_variants"] = cd[ship]["recurse_to_variants"]
+							if "config" in cd[ship]:
+								ship_thruster_colors[ship]["config"] = cd[ship]["config"]
 					"WEAPONSLOT_ADD.gd":
 						for equipment in constants.values():
 							var n : String = equipment.get("name", "")
@@ -3181,32 +3181,32 @@ class _Equipment:
 						var ar : Dictionary = constants.get("WEAPONSLOT_MODIFY_TEMPLATES", Dictionary())
 						for template in ar.keys():
 							if template in weaponslot_modify_templates:
-								for datapoint in ar[ template ]:
+								for datapoint in ar[template]:
 									match datapoint:
 										"equipment":
-											for item in ar[ template ][ datapoint ]:
+											for item in ar[template][datapoint]:
 												if not item in ws_equipment_names:
 													ws_equipment_names.append(item)
-												if not item in weaponslot_modify_templates[ template ][ datapoint ]:
-													weaponslot_modify_templates[ template ][ datapoint ].append(item)
+												if not item in weaponslot_modify_templates[template][datapoint]:
+													weaponslot_modify_templates[template][datapoint].append(item)
 										"data":
 											var data_formatted : Dictionary = Dictionary()
-											for item in ar[ template ][ datapoint ]:
+											for item in ar[template][datapoint]:
 												var property : String = item.get("property")
 												var value = item.get("value")
 												if item.get("use_stringified_value", false):
 													value = pointers.DataFormat.__convert_var_from_string(value)
-												data_formatted[ property ] = value
+												data_formatted[property] = value
 											for key in data_formatted:
 												var is_in_dict : bool = false
-												for lps in weaponslot_modify_templates[ template ][ datapoint ]:
+												for lps in weaponslot_modify_templates[template][datapoint]:
 													if lps.get("property") == key:
 														is_in_dict = true
 														lps["value"] = data_formatted[key]
 												if not is_in_dict:
-													weaponslot_modify_templates[ template ][ datapoint ].append({ "property" : key, "value" : data_formatted.get(key) })
+													weaponslot_modify_templates[template][datapoint].append({ "property" : key, "value" : data_formatted.get(key) })
 							else:
-								weaponslot_modify_templates[ template ] = ar.get(template)
+								weaponslot_modify_templates[template] = ar.get(template)
 					"WEAPONSLOT_MODIFY.gd":
 						var ar : Dictionary = constants.get("WEAPONSLOT_MODIFY", Dictionary())
 						for item in ar.keys():
@@ -3220,7 +3220,7 @@ class _Equipment:
 									if c.get("use_stringified_value", false):
 										val = pointers.DataFormat.__convert_var_from_string(val)
 									if prop and val:
-										dict[ prop ] = val
+										dict[prop] = val
 								var current_item_data : Dictionary = weaponslot_modify_standalone[item]
 								for c in current_item_data:
 									var prop : String = c.get("property", "")
@@ -3228,7 +3228,7 @@ class _Equipment:
 									if c.get("use_stringified_value", false):
 										val = pointers.DataFormat.__convert_var_from_string(val)
 									if prop and val:
-										dict[ prop ] = val
+										dict[prop] = val
 								var processed : Array = Array()
 								for u in dict:
 									processed.append({ "property" : u, "value" : dict[ u ] })
@@ -3238,44 +3238,44 @@ class _Equipment:
 					"WEAPONSLOT_SHIP_TEMPLATES.gd":
 						var ar : Dictionary = constants.get("WEAPONSLOT_SHIP_TEMPLATES", Dictionary())
 						for ship in ar.keys():
-							var shipdata : Dictionary = ar[ ship ]
+							var shipdata : Dictionary = ar[ship]
 							if ship in weaponslot_ship_templates:
 								for slot in shipdata:
-									if slot in weaponslot_ship_templates[ ship ]:
+									if slot in weaponslot_ship_templates[ship]:
 										var compile : Dictionary = Dictionary()
 										var current_dict : Dictionary = Dictionary()
-										for type in weaponslot_ship_templates[ ship ][ slot ]:
+										for type in weaponslot_ship_templates[ship][slot]:
 											if not type in compile:
 												compile[type] = Array()
 											if not type in current_dict:
 												current_dict[type] = Dictionary()
-											for equip in weaponslot_ship_templates[ ship ][ slot ][type]:
+											for equip in weaponslot_ship_templates[ship][slot][type]:
 												var property = equip.get("property")
 												var value = equip.get("value")
-												current_dict[type][ property ] = value
-										for type in shipdata[ slot ]:
+												current_dict[type][property] = value
+										for type in shipdata[slot]:
 											if not type in compile:
 												compile[type] = Array()
 											if not type in current_dict:
 												current_dict[type] = Dictionary()
-											for equip in shipdata[ slot ][type]:
+											for equip in shipdata[slot][type]:
 												var property = equip.get("property")
 												var value = equip.get("value")
-												current_dict[type][ property ] = value
+												current_dict[type][property] = value
 										for item in current_dict:
 											for equip in current_dict[item]:
 												compile[item].append({ "property" : equip, "value" : current_dict[item].get(equip) })
-										weaponslot_ship_templates[ ship ][ slot ] = compile
+										weaponslot_ship_templates[ship][slot] = compile
 									else:
-										weaponslot_ship_templates[ ship ][ slot ] = shipdata.get(slot)
+										weaponslot_ship_templates[ship][slot] = shipdata.get(slot)
 							else:
-								weaponslot_ship_templates[ ship ] = shipdata
+								weaponslot_ship_templates[ship] = shipdata
 					"WEAPONSLOT_SHIP_MODIFY.gd":
 						var ar : Dictionary = constants.get("WEAPONSLOT_SHIP_MODIFY", Dictionary())
 						for ship in ar.keys():
-							var slots : Dictionary = ar[ ship ]
+							var slots : Dictionary = ar[ship]
 							for slot in slots:
-								var equipment = slots[ slot ]
+								var equipment = slots[slot]
 								for item in equipment:
 									if not item in ws_equipment_names:
 										ws_equipment_names.append(item)
@@ -3285,25 +3285,25 @@ class _Equipment:
 									if slot in weaponslot_ship_standalone[ship]:
 										var current_dict : Dictionary = Dictionary()
 										var cmpk : PoolStringArray = PoolStringArray()
-										for type in weaponslot_ship_standalone[ ship ][ slot ]:
+										for type in weaponslot_ship_standalone[ship][slot]:
 											current_dict[type] = Array()
 											cmpk.append(type)
-											for equip in weaponslot_ship_standalone[ ship ][ slot ][type]:
-												current_dict[type].append({ "property" : equip[ "property" ], "value" : equip["value"] })
+											for equip in weaponslot_ship_standalone[ship][slot][type]:
+												current_dict[type].append({ "property" : equip["property"], "value" : equip["value"] })
 										for type in shipdata[slot]:
 											if not type in cmpk:
 												current_dict[type] = Array()
 												cmpk.append(type)
-											for equip in shipdata[ slot ][type]:
+											for equip in shipdata[slot][type]:
 												if equip.get("use_stringified_value", false):
-													current_dict[type].append({ "property" : equip[ "property" ], "value" : pointers.DataFormat.__convert_var_from_string(equip["value"]) })
+													current_dict[type].append({ "property" : equip["property"], "value" : pointers.DataFormat.__convert_var_from_string(equip["value"]) })
 												else:
-													current_dict[type].append({ "property" : equip[ "property" ], "value" : equip["value"] })
-										weaponslot_ship_standalone[ ship ][ slot ] = current_dict
+													current_dict[type].append({ "property" : equip["property"], "value" : equip["value"] })
+										weaponslot_ship_standalone[ship][slot] = current_dict
 									else:
-										weaponslot_ship_standalone[ ship ][ slot ] = shipdata[ slot ]
+										weaponslot_ship_standalone[ship][slot] = shipdata[slot]
 							else:
-								weaponslot_ship_standalone[ ship ] = shipdata
+								weaponslot_ship_standalone[ship] = shipdata
 					"SAVE_BUTTONS.gd":
 						for button in constants.get("SAVE_BUTTONS", Array()):
 							if pointers.ConfigDriver.__validate_dictionary(button, false):
@@ -3326,18 +3326,18 @@ class _Equipment:
 								var recurse : bool = dict.get("recurse_for_alias", false)
 								for entry in dict.keys():
 									if entry in SHIP_BUILD_MODIFY_OPERATIONS:
-										for i in dict[ entry ]:
+										for i in dict[entry]:
 											if "do_add_if" in i:
-												for st in i[ "do_add_if" ]:
+												for st in i["do_add_if"]:
 													if not st:
-														i[ "do_add_if" ].erase(st)
+														i["do_add_if"].erase(st)
 													for r in st:
 														if not r:
 															st.erase(r)
 											if "dont_add_if" in i:
-												for st in i[ "dont_add_if" ]:
+												for st in i["dont_add_if"]:
 													if not st:
-														i[ "dont_add_if" ].erase(st)
+														i["dont_add_if"].erase(st)
 													for r in st:
 														if not r:
 															st.erase(r)
@@ -3345,54 +3345,54 @@ class _Equipment:
 												var prio : int = int(i.get("priority", 0))
 												if not prio in sorting:
 													sorting[ prio ] = Array()
-												i[ "mode" ] = entry
-												i[ "recurse_for_alias" ] = recurse
+												i["mode"] = entry
+												i["recurse_for_alias"] = recurse
 												for shipName in shipNames:
-													i[ "ship_name" ] = shipName
+													i["ship_name"] = shipName
 													for _r in i.get("weight", 1):
 														sorting[ prio ].append(i.duplicate(true))
 								var sKeys : Array = sorting.keys()
 								sKeys.sort()
 								for o in sKeys:
 									seed(sorting.hash())
-									sorting[ o ].shuffle()
-									for i in sorting[ o ]:
+									sorting[o].shuffle()
+									for i in sorting[o]:
 										ship_build_mod_store.append(i)
 					"REGISTER_SHIP_NUMERICS.gd":
 						for ar in constKeys:
 							if not ar in register_ship_numerics_store:
-								register_ship_numerics_store[ ar ] = Array()
-							var ac : Dictionary = constants[ ar ]
+								register_ship_numerics_store[ar] = Array()
+							var ac : Dictionary = constants[ar]
 							for v in ac.keys():
-								var ax : Dictionary = ac[ v ]
+								var ax : Dictionary = ac[v]
 								if pointers.ConfigDriver.__validate_dictionary(ax, false):
-									register_ship_numerics_store[ ar ].append({ v : ax })
+									register_ship_numerics_store[ar].append({ v : ax })
 					"MODIFY_SHIP_NUMERICS.gd":
 						for di in constants.values():
 							var ship : String = di.get("ship_name", "")
 							if ship:
 								if ship in modify_ship_numerics:
-									modify_ship_numerics[ ship ].append(di)
+									modify_ship_numerics[ship].append(di)
 								else:
-									modify_ship_numerics[ ship ] = [ di ]
+									modify_ship_numerics[ship] = [di]
 					"NAMER.gd":
 						if "CREW" in constKeys:
-							namer_store[ "crew" ].append_array(constants[ "CREW" ])
+							namer_store["CREW"].append_array(constants["CREW"])
 						if "SHIPS" in constKeys:
-							namer_store[ "ships" ].append_array(constants[ "SHIPS" ])
+							namer_store["SHIPS"].append_array(constants["SHIPS"])
 						if "REMOVE_CREW" in constKeys:
-							namer_store[ "remove_crew" ].append_array(constants[ "REMOVE_CREW" ])
+							namer_store["REMOVE_CREW"].append_array(constants["REMOVE_CREW"])
 						if "REMOVE_SHIPS" in constKeys:
-							namer_store[ "remove_ships" ].append_array(constants[ "REMOVE_SHIPS" ])
+							namer_store["REMOVE_SHIPS"].append_array(constants["REMOVE_SHIPS"])
 					"EVENT_DRIVER.gd":
 						event_driver_event_entries.append_array(constants.values())
 					"RESEARCH.gd":
 						var rd : Dictionary = Dictionary()
 						for entry in constKeys:
-							var data : Dictionary = constants[ entry ]
+							var data : Dictionary = constants[entry]
 							data[ "source" ] = mod_id
 							data[ "uid" ] = mod_id + "\\" + entry
-							rd[ entry ] = data
+							rd[entry] = data
 						if rd:
 							research_store[mod_id] = rd
 					"RPC_EXTRA_STATES.gd":
@@ -3410,14 +3410,14 @@ class _Equipment:
 													var fext : String = object_name.get_extension().to_lower()
 													if object_name.begins_with("res://") and (fext == "gd" or fext == "gdc"):
 														if object_name in sensor_ref_names:
-															sensor_refs_to_write[ object_name ].append(sensorItem)
+															sensor_refs_to_write[object_name].append(sensorItem)
 														elif pointers.FileAccess.__file_exists(object_name):
-															sensor_refs_to_write[ object_name ] = [ sensorItem ]
+															sensor_refs_to_write[object_name] = [sensorItem]
 													else:
 														if not object_name in needs_autoload_funcref.keys():
-															needs_autoload_funcref[ object_name ] = [ sensorItem ]
+															needs_autoload_funcref[object_name] = [sensorItem]
 														else:
-															needs_autoload_funcref[ object_name ].append(sensorItem)
+															needs_autoload_funcref[object_name].append(sensorItem)
 											elif sensorItem is String:
 												states.append(item)
 											else: continue
@@ -3429,15 +3429,15 @@ class _Equipment:
 												var fext : String = object_name.get_extension().to_lower()
 												if object_name.begins_with("res://") and (fext == "gd" or fext == "gdc"):
 													if object_name in sensor_ref_names:
-														sensor_refs_to_write[ object_name ].append(sensorItem)
+														sensor_refs_to_write[object_name].append(sensorItem)
 													elif pointers.FileAccess.__file_exists(object_name):
-														sensor_refs_to_write[ object_name ] = [ sensorItem ]
+														sensor_refs_to_write[object_name] = [sensorItem]
 														sensor_ref_names.append(object_name)
 												else:
 													if not object_name in needs_autoload_funcref.keys():
-														needs_autoload_funcref[ object_name ] = [ sensorItem ]
+														needs_autoload_funcref[object_name] = [sensorItem]
 													else:
-														needs_autoload_funcref[ object_name ].append(sensorItem)
+														needs_autoload_funcref[object_name].append(sensorItem)
 									states.append(item)
 								rpc_second_state_store[type].append_array(states)
 					"SERVICES.gd":
@@ -3470,67 +3470,67 @@ class _Equipment:
 						hardpoint_types.append(st)
 				for st in slotDefaults.keys():
 					if st in slot_defaults.keys():
-						for item in slotDefaults[ st ]:
-							if not item in slot_defaults[ st ]:
-								slot_defaults[ st ].append(item)
+						for item in slotDefaults[st]:
+							if not item in slot_defaults[st]:
+								slot_defaults[st].append(item)
 					else:
-						slot_defaults[ st ] = slotDefaults[ st ]
+						slot_defaults[st] = slotDefaults[st]
 		for slotDict in ADD_EQUIPMENT_SLOTS:
 			var snn : String = slotDict.get("slot_node_name", "")
 			var spp : Dictionary = ship_limitations.get(snn, Dictionary())
 			var sppKeys : PoolStringArray = PoolStringArray(spp.keys())
 			if "limit_ships" in slotDict:
-				var val : PoolStringArray = PoolStringArray(slotDict[ "limit_ships" ])
+				var val : PoolStringArray = PoolStringArray(slotDict["limit_ships"])
 				if snn in ship_limitations:
 					if "limit_ships" in sppKeys:
 						for i in val:
 							if not i in sppKeys:
-								ship_limitations[ snn ][ "limit_ships" ] = i
+								ship_limitations[snn]["limit_ships"] = i
 					else:
-						ship_limitations[ snn ][ "limit_ships" ] = spp[ "limit_ships" ]
+						ship_limitations[snn]["limit_ships"] = spp["limit_ships"]
 				else:
-					ship_limitations[ snn ] = { "limit_ships" : val }
+					ship_limitations[snn] = { "limit_ships" : val }
 			if "prevent_ships" in slotDict:
-				var val : PoolStringArray = PoolStringArray(slotDict[ "prevent_ships" ])
+				var val : PoolStringArray = PoolStringArray(slotDict["prevent_ships"])
 				if snn in ship_limitations:
 					if "prevent_ships" in sppKeys:
 						for i in val:
 							if not i in sppKeys:
-								ship_limitations[ snn ][ "prevent_ships" ] = i
+								ship_limitations[snn]["prevent_ships"] = i
 					else:
-						ship_limitations[ snn ][ "prevent_ships" ] = spp[ "prevent_ships" ]
+						ship_limitations[snn]["prevent_ships"] = spp["prevent_ships"]
 				else:
-					ship_limitations[ snn ] = { "prevent_ships" : val }
-			slots_for_adding_dict[ snn ] = slotDict
+					ship_limitations[snn] = { "prevent_ships" : val }
+			slots_for_adding_dict[snn] = slotDict
 			all_slot_node_names.append(snn)
 		for node in SLOT_TAGS:
 			if node:
 				tag_modifications.append(node)
 				for snn in node:
-					var data : Dictionary = node[ snn ]
+					var data : Dictionary = node[snn]
 					var spp : Dictionary = ship_limitations.get(snn, Dictionary())
 					if "limit_ships" in data:
-						var val : PoolStringArray = PoolStringArray(data[ "limit_ships" ])
+						var val : PoolStringArray = PoolStringArray(data["limit_ships"])
 						if snn in ship_limitations:
 							if "limit_ships" in spp.keys():
 								for f in val:
-									if not f in spp[ "limit_ships" ]:
-										ship_limitations[ snn ][ "limit_ships" ].append(f)
+									if not f in spp["limit_ships"]:
+										ship_limitations[snn]["limit_ships"].append(f)
 							else:
-								ship_limitations[ snn ][ "limit_ships" ] = spp[ "limit_ships" ]
+								ship_limitations[snn]["limit_ships"] = spp["limit_ships"]
 						else:
-							ship_limitations[ snn ] = { "limit_ships" : val }
+							ship_limitations[snn] = { "limit_ships" : val }
 					if "prevent_ships" in data:
-						var val : PoolStringArray = PoolStringArray(data[ "prevent_ships" ])
+						var val : PoolStringArray = PoolStringArray(data["prevent_ships"])
 						if snn in ship_limitations:
 							if "prevent_ships" in spp.keys():
 								for f in val:
-									if not f in spp[ "prevent_ships" ]:
-										ship_limitations[ snn ][ "prevent_ships" ].append(f)
+									if not f in spp["prevent_ships"]:
+										ship_limitations[snn]["prevent_ships"].append(f)
 							else:
-								ship_limitations[ snn ][ "prevent_ships" ] = spp[ "prevent_ships" ]
+								ship_limitations[snn]["prevent_ships"] = spp["prevent_ships"]
 						else:
-							ship_limitations[ snn ] = { "prevent_ships" : val }
+							ship_limitations[snn] = { "prevent_ships" : val }
 		
 		var slots_format : PoolStringArray = PoolStringArray()
 		var editable_paths : PoolStringArray = PoolStringArray()
@@ -3546,8 +3546,8 @@ class _Equipment:
 			# FUTURE ME: Write a mod that tag modifies a modded slot, need to double check functionality of this code + define types
 			for data in tag_modifications:
 				if m in data.keys():
-					var slot_override_additive : PoolStringArray = format[ 2 ][ "override_additive" ]
-					var slot_override_subtractive : PoolStringArray = format[ 2 ][ "override_subtractive" ]
+					var slot_override_additive : PoolStringArray = format[2]["override_additive"]
+					var slot_override_subtractive : PoolStringArray = format[2]["override_subtractive"]
 					for over in PoolStringArray(data[ m ].get("override_additive", PoolStringArray())):
 						if not over in slot_override_additive:
 							slot_override_additive.append(over)
@@ -3557,12 +3557,12 @@ class _Equipment:
 			slots_format.append(format[0])
 			editable_paths.append(format[1])
 		for slot in vedfrKeys:
-			var vslot_data : Dictionary = vanilla_equipment_defaults_for_reference[ slot ]
+			var vslot_data : Dictionary = vanilla_equipment_defaults_for_reference[slot]
 			var vslot_additives : PoolStringArray = PoolStringArray(vslot_data.get("override_additive", PoolStringArray()))
 			var vslot_subtractives : PoolStringArray = PoolStringArray(vslot_data.get("override_subtractive", PoolStringArray()))
 			for dict in tag_modifications:
 				if slot in dict.keys():
-					var tag_data : Dictionary = dict[ slot ]
+					var tag_data : Dictionary = dict[slot]
 					for add in PoolStringArray(tag_data.get("override_additive", PoolStringArray())):
 						if not add in vslot_additives:
 							vslot_additives.append(add)
@@ -3570,14 +3570,14 @@ class _Equipment:
 						if not sub in vslot_subtractives:
 							vslot_subtractives.append(sub)
 			if vslot_additives:
-				vslot_data[ "override_additive" ] = vslot_additives
+				vslot_data["override_additive"] = vslot_additives
 			if vslot_subtractives:
-				vslot_data[ "override_subtractive" ] = vslot_subtractives
-			vanilla_equipment_defaults_for_reference[ slot ] = vslot_data
+				vslot_data["override_subtractive"] = vslot_subtractives
+			vanilla_equipment_defaults_for_reference[slot] = vslot_data
 		
 		for slot in all_slot_node_names:
 			if slot in vedfrKeys:
-				var data : Dictionary = vanilla_equipment_defaults_for_reference[ slot ]
+				var data : Dictionary = vanilla_equipment_defaults_for_reference[slot]
 				var slot_type : String = data.get("slot_type", "HARDPOINT").to_upper()
 				if slot_type == "HARDPOINT":
 					var items : Array = Array(PoolStringArray(slot_defaults.get(data.get("hardpoint_type", ""), Array())))
@@ -3586,7 +3586,7 @@ class _Equipment:
 							items.append(item)
 					for i in PoolStringArray(data.get("override_subtractive", PoolStringArray())):
 						items.erase(i)
-					slot_allowed_equipment[ slot ] = PoolStringArray(items)
+					slot_allowed_equipment[slot] = PoolStringArray(items)
 				else:
 					var items : Array = Array(PoolStringArray(slot_defaults.get(slot_type, Array())))
 					for item in PoolStringArray(data.get("override_additive", PoolStringArray())):
@@ -3594,9 +3594,9 @@ class _Equipment:
 							items.append(item)
 					for i in PoolStringArray(data.get("override_subtractive", PoolStringArray())):
 						items.erase(i)
-					slot_allowed_equipment[ slot ] = PoolStringArray(items)
+					slot_allowed_equipment[slot] = PoolStringArray(items)
 			elif slot in sfaKeys:
-				var data : Dictionary = slots_for_adding_dict[ slot ]
+				var data : Dictionary = slots_for_adding_dict[slot]
 				var slot_type : String = data.get("slot_type", "HARDPOINT").to_upper()
 				if slot_type == "HARDPOINT":
 					var items : Array = Array(PoolStringArray(slot_defaults.get(data.get("hardpoint_type", ""), Array())))
@@ -3605,13 +3605,13 @@ class _Equipment:
 							items.append(item)
 					for i in PoolStringArray(data.get("override_subtractive", PoolStringArray())):
 						items.erase(i)
-					slot_allowed_equipment[ slot ] = PoolStringArray(items)
+					slot_allowed_equipment[slot] = PoolStringArray(items)
 				else:
-					slot_allowed_equipment[ slot ] = PoolStringArray(slot_defaults.get(slot_type, PoolStringArray()))
+					slot_allowed_equipment[slot] = PoolStringArray(slot_defaults.get(slot_type, PoolStringArray()))
 		
 		var equipment_format : PoolStringArray = PoolStringArray()
 		for st in sfaKeys:
-			var slot : Dictionary = slots_for_adding_dict[ st ]
+			var slot : Dictionary = slots_for_adding_dict[st]
 			if slot.get("add_vanilla_equipment", true):
 				for item in vanilla_equipment:
 					if confirm_equipment(item, slot.get("slot_type", ""), slot.get("alignment", ""), slot.get("restriction", ""), PoolStringArray(slot_allowed_equipment.get(slot.get("slot_node_name", ""), PoolStringArray()))):
@@ -3624,13 +3624,13 @@ class _Equipment:
 					var restriction : String = ""
 					var system_slot : String = ""
 					if slot in vedfrKeys:
-						var vd : Dictionary = vanilla_equipment_defaults_for_reference[ slot ]
+						var vd : Dictionary = vanilla_equipment_defaults_for_reference[slot]
 						slot_type = vd.get("slot_type", "")
 						alignment = vd.get("alignment", "")
 						restriction = vd.get("restriction", "")
-						system_slot = VANILLA_SLOT_TYPES[ slot ]
+						system_slot = VANILLA_SLOT_TYPES[slot]
 					elif slot in sfaKeys:
-						var sd : Dictionary = slots_for_adding_dict[ slot ]
+						var sd : Dictionary = slots_for_adding_dict[slot]
 						slot_type = sd.get("slot_type", "")
 						alignment = sd.get("alignment", "")
 						restriction = sd.get("restriction", "")
@@ -3641,8 +3641,8 @@ class _Equipment:
 						var this_type : String = item.get("equipment_type", "")
 						if this_sys and this_type:
 							if not this_sys in equipment_validity_for_slots:
-								equipment_validity_for_slots[ this_sys ] = Array()
-							if not this_type in equipment_validity_for_slots[ this_sys ]:
+								equipment_validity_for_slots[this_sys] = Array()
+							if not this_type in equipment_validity_for_slots[this_sys]:
 								equipment_validity_for_slots[this_sys].append(this_type)
 							if not string in equipment_format:
 								equipment_format.append(string)
@@ -3691,31 +3691,31 @@ script = ExtResource( 4 )"""
 					var split : PoolStringArray = ws_property.split("/")
 					var splitSize : int = split.size()
 					if splitSize > 2:
-						var nonode : PoolStringArray = ws_property.split(split[ splitSize - 2 ])
+						var nonode : PoolStringArray = ws_property.split(split[splitSize - 2])
 						if nonode[0].ends_with("/"):
 							nonode[0] = nonode[0].rstrip("/")
 						if nonode[1].begins_with("/"):
 							nonode[1] = nonode[1].lstrip("/")
 						if not nonode[0] in item_data:
-							item_data[ nonode[0] ] = Array()
-						item_data[ nonode[0] ].append([ nonode[1], ws_value ])
+							item_data[nonode[0]] = Array()
+						item_data[nonode[0]].append([nonode[1], ws_value])
 					elif splitSize == 2:
 						if not split[0] in item_data:
-							item_data[ split[0] ] = Array()
-						item_data[ split[0] ].append([ split[1], ws_value ])
+							item_data[split[0]] = Array()
+						item_data[split[0]].append([split[1], ws_value])
 					else:
 						if not "." in item_data:
-							item_data[ "." ] = Array()
-						item_data[ "." ].append([ ws_property, ws_value ])
+							item_data["."] = Array()
+						item_data["."].append([ws_property, ws_value])
 				if apath:
-					ws_stuff_to_add.append({ "name" : add.get("name", "SYSTEM_ERROR"), "path" : apath, "data" : item_data, "config" : add.get("config", Dictionary()) })
+					ws_stuff_to_add.append({"name" : add.get("name", "SYSTEM_ERROR"), "path" : apath, "data" : item_data, "config" : add.get("config", Dictionary())})
 				else:
-					ws_stuff_to_modify.append({ "name" : add.get("name", "SYSTEM_ERROR"), "data" : item_data })
+					ws_stuff_to_modify.append({"name" : add.get("name", "SYSTEM_ERROR"), "data" : item_data})
 			
 			var aname : String = add.get("name", "SYSTEM_ERROR")
 			var apath : String = add.get("path", "")
-			var add_header : String = (equipment_header % [ aname, ".", apath ]) if apath else (equipment_header_noref % [ aname, "." ])
-			weaponslot_properties[ add_header ] = Array()
+			var add_header : String = (equipment_header % [aname, ".", apath]) if apath else (equipment_header_noref % [aname, "."])
+			weaponslot_properties[add_header] = Array()
 			if ws_editable_paths:
 				ws_editable_paths += "\n" + equipment_editable_path_base % aname
 			else:
@@ -3735,31 +3735,31 @@ script = ExtResource( 4 )"""
 						nonode[0] = nonode[0].rstrip("/")
 					if nonode[1].begins_with("/"):
 						nonode[1] = nonode[1].lstrip("/")
-					var prop_header : String = equipment_header_noref % [ node, aname + "/" + nonode[0] ]
+					var prop_header : String = equipment_header_noref % [node, aname + "/" + nonode[0]]
 					if not prop_header in weaponslot_properties:
-						weaponslot_properties[ prop_header ] = Array()
-					weaponslot_properties[ prop_header ].append([ nonode[1], ws_value ])
+						weaponslot_properties[prop_header] = Array()
+					weaponslot_properties[prop_header].append([nonode[1], ws_value])
 				elif splitSize == 2:
-					var prop_header : String = equipment_header_noref % [ split[0], aname ]
+					var prop_header : String = equipment_header_noref % [split[0], aname]
 					if not prop_header in weaponslot_properties:
-						weaponslot_properties[ prop_header ] = Array()
-					weaponslot_properties[ prop_header ].append([ split[1], ws_value ])
+						weaponslot_properties[prop_header] = Array()
+					weaponslot_properties[prop_header].append([split[1], ws_value])
 				else:
 					if not add_header in weaponslot_properties:
-						weaponslot_properties[ add_header ] = Array()
-					weaponslot_properties[ add_header ].append([ ws_property, ws_value ])
+						weaponslot_properties[add_header] = Array()
+					weaponslot_properties[add_header].append([ws_property, ws_value])
 		
 		for property in weaponslot_properties:
 			weaponslot_string += "\n\n" + property
-			for dp in weaponslot_properties[ property ]:
-				weaponslot_string += "\n%s = %s" % [ dp[0], var2str(dp[1]) ]
+			for dp in weaponslot_properties[property]:
+				weaponslot_string += "\n%s = %s" % [dp[0], var2str(dp[1])]
 		
 		for data in AUX_POWER_AND_THRUSTERS:
 			for slot in data.get("slots", Array()):
 				slot = slot.get_slice(".", 0)
 				if not slot in auxslot_data:
-					auxslot_data[ slot ] = Array()
-				auxslot_data[ slot ].append(data)
+					auxslot_data[slot] = Array()
+				auxslot_data[slot].append(data)
 			
 			var aux_type : String = data.get("type", "MPDG").to_upper()
 			if aux_type in THRUSTER_BASE_TYPES:
@@ -3775,13 +3775,13 @@ script = ExtResource( 4 )"""
 			ship_limitation_string += "\n\n" + lim_item % i
 			var data : Dictionary = ship_limitations[i]
 			if "limit_ships" in data:
-				if data[ "limit_ships" ] is String:
-					data[ "limit_ships" ] = PoolStringArray([ data[ "limit_ships" ] ])
-				ship_limitation_string += "\nlimit_ships = [\"%s\"]" % "\",\"".join(PoolStringArray(data[ "limit_ships" ]))
+				if data["limit_ships"] is String:
+					data["limit_ships"] = PoolStringArray([data["limit_ships"]])
+				ship_limitation_string += "\nlimit_ships = [\"%s\"]" % "\",\"".join(PoolStringArray(data["limit_ships"]))
 			if "prevent_ships" in data:
-				if data[ "prevent_ships" ] is String:
-					data[ "prevent_ships" ] = PoolStringArray([ data[ "prevent_ships" ] ])
-				ship_limitation_string += "\nprevent_ships = [\"%s\"]" % "\",\"".join(PoolStringArray(data[ "prevent_ships" ]))
+				if data["prevent_ships"] is String:
+					data["prevent_ships"] = PoolStringArray([data["prevent_ships"]])
+				ship_limitation_string += "\nprevent_ships = [\"%s\"]" % "\",\"".join(PoolStringArray(data["prevent_ships"]))
 		
 		file.open(VARIABLE_FETCH_DIR + "upgrades.tscn", File.WRITE)
 		file.store_string(concat)
@@ -3803,7 +3803,7 @@ script = ExtResource( 4 )"""
 				var refobject : Object = pointers.DataFormat.__get_load().new()
 				_savedObjects.append(refobject)
 				for sensorItem in sensorItems:
-					sensorItem[ "funcref" ] = funcref(refobject, sensorItem.func_method_name)
+					sensorItem["funcref"] = funcref(refobject, sensorItem.func_method_name)
 	
 	var thruster_data_to_write : Array = Array()
 	var directory : Directory = Directory.new()
@@ -3933,9 +3933,9 @@ script = ExtResource( 4 )"""
 		thruster_vars += "\n" + "pitchOverride = %f" % data.get("pitch_override", 0)
 		thruster_vars += "\n" + "minChoke = %f" % data.get("min_choke", 0.25)
 		var modulate : Color = Color(data.get("modulate", Color.white))
-		thruster_vars += "\n" + "modulate = Color( %f , %f , %f , %f )" % [ modulate.r, modulate.g, modulate.b, modulate.a ]
+		thruster_vars += "\n" + "modulate = Color( %f , %f , %f , %f )" % [modulate.r, modulate.g, modulate.b, modulate.a]
 		var self_modulate : Color = Color(data.get("self_modulate", Color.transparent))
-		thruster_vars += "\n" + "self_modulate = Color( %f , %f , %f , %f )" % [ self_modulate.r, self_modulate.g, self_modulate.b, self_modulate.a ]
+		thruster_vars += "\n" + "self_modulate = Color( %f , %f , %f , %f )" % [self_modulate.r, self_modulate.g, self_modulate.b, self_modulate.a]
 		var po = data.get("plume_offset", Vector2( -32, -16 ))
 		if (po is Vector2) or ((po is Array or po is PoolIntArray or po is PoolRealArray) and po.size() > 1):
 			thruster_vars += "\n" + "offset = Vector2( %f , %f )" % [ po[0], po[1]]
@@ -3947,21 +3947,21 @@ script = ExtResource( 4 )"""
 		thruster_vars += "\n" + "frame = %d" % data.get("plume_frame", 1)
 		var plumeFrameCoords = data.get("plume_frame_coords", Vector2.RIGHT)
 		if (plumeFrameCoords is Vector2) or (plumeFrameCoords is Array and plumeFrameCoords.size() > 1):
-			thruster_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [ plumeFrameCoords[0], plumeFrameCoords[1] ]
+			thruster_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [plumeFrameCoords[0], plumeFrameCoords[1]]
 		thruster_vars += "\n" + "region_enabled = " + ("true" if data.get("plume_region_enabled", false) else "false")
 		var plRect = data.get("plume_region_rect",Rect2( 0, 0, 0, 0 ))
 		if (plRect is Array or plRect is PoolIntArray or plRect is PoolRealArray) and plRect.size() > 3:
-			thruster_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ plRect[0], plRect[1], plRect[ 2 ], plRect[ 3 ] ]
+			thruster_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [plRect[0], plRect[1], plRect[2], plRect[3]]
 		elif plRect is Rect2:
-			thruster_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ plRect.position.x, plRect.position.y, plRect.size.x, plRect.size.y ]
+			thruster_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [plRect.position.x, plRect.position.y, plRect.size.x, plRect.size.y]
 		thruster_vars += "\n" + "region_filter_clip = " + ("true" if data.get("plume_region_filter_clip", false) else "false")
 		var tp = data.get("position", Vector2( 0, -3 ))
 		if tp is Vector2 or ((tp is Array or tp is PoolIntArray or tp is PoolRealArray) and tp.size() > 1):
-			thruster_vars += "\n" + "position = Vector2( %f , %f )" % [ tp[0], tp[1] ]
+			thruster_vars += "\n" + "position = Vector2( %f , %f )" % [tp[0], tp[1]]
 		thruster_vars += "\n" + "rotation = %f" % deg2rad(data.get("rotation", 0))
 		var ts = data.get("scale", Vector2( 0.2, 0.2 ) if aux_type == "RCS" else Vector2( 0.939, 1.395 ))
 		if ts is Vector2 or ((ts is Array or ts is PoolIntArray or ts is PoolRealArray) and ts.size() > 1):
-			thruster_vars += "\n" + "scale = Vector2( %f , %f )" % [ ts[0], ts[1] ]
+			thruster_vars += "\n" + "scale = Vector2( %f , %f )" % [ts[0], ts[1]]
 		
 		var flare_vars : String = flare_header
 		# Flare programming
@@ -3976,18 +3976,18 @@ script = ExtResource( 4 )"""
 		
 		var fo = data.get("flare_offset", Vector2.ZERO)
 		if fo is Vector2 or ((fo is Array or fo is PoolIntArray or fo is PoolRealArray) and fo.size() > 1):
-			flare_vars += "\n" + "offset = Vector2( %f , %f )" % [ fo[0], fo[1] ]
+			flare_vars += "\n" + "offset = Vector2( %f , %f )" % [fo[0], fo[1]]
 		
 		flare_vars += "\n" + "texture_scale = %f" % data.get("flare_texture_scale", 6)
 		flare_vars += "\n" + "rotation = %f" % deg2rad(data.get("flare_rotation", 0))
 		var fp = data.get("flare_position", Vector2.ZERO)
 		if fp is Vector2 or ((fp is Array or fp is PoolIntArray or fp is PoolRealArray) and fp.size() > 1):
-			flare_vars += "\n" + "position = Vector2( %f , %f )" % [ fp[0], fp[1] ]
+			flare_vars += "\n" + "position = Vector2( %f , %f )" % [fp[0], fp[1]]
 		var fs = data.get("flare_scale", Vector2.ONE)
 		if fs is Vector2 or ((fs is Array or fs is PoolIntArray or fs is PoolRealArray) and fs.size() > 1):
-			flare_vars += "\n" + "scale = Vector2( %f , %f )" % [ fs[0], fs[1] ]
+			flare_vars += "\n" + "scale = Vector2( %f , %f )" % [fs[0], fs[1]]
 		var flare_color : Color = Color(data.get("flare_color", "3bafff"))
-		flare_vars += "\n" + "color = Color( %f , %f , %f , %f )" % [ flare_color.r, flare_color.g, flare_color.b, flare_color.a ]
+		flare_vars += "\n" + "color = Color( %f , %f , %f , %f )" % [flare_color.r, flare_color.g, flare_color.b, flare_color.a]
 		
 		var file : File = File.new()
 		
@@ -4004,7 +4004,7 @@ script = ExtResource( 4 )"""
 				else:
 					exhaust_path = "res://sfx/exhaust.tscn"
 		ext_path_counter += 1
-		ext_entries.append(ext_path_entry % [ exhaust_path, "PackedScene", ext_path_counter ])
+		ext_entries.append(ext_path_entry % [exhaust_path, "PackedScene", ext_path_counter])
 		thruster_vars += "\n" + "exhaust = ExtResource( %d )" % ext_path_counter
 
 		# Material
@@ -4017,7 +4017,7 @@ script = ExtResource( 4 )"""
 			material = ""
 		if material:
 			ext_path_counter += 1
-			ext_entries.append(ext_path_entry % [ material, "Material", ext_path_counter ])
+			ext_entries.append(ext_path_entry % [material, "Material", ext_path_counter])
 			thruster_vars += "\n" + "material = ExtResource( %d )" % ext_path_counter
 		else:
 			thruster_vars += "\n" + "material = null"
@@ -4030,7 +4030,7 @@ script = ExtResource( 4 )"""
 		var plumepath : String = create_compiled_tex(plume_texture, cached_tex_path, "plume")
 		
 		ext_path_counter += 1
-		var plume_ext : String = ext_path_entry % [ plumepath, "StreamTexture" if plumepath.get_extension().to_lower() == "stex" else "Texture", ext_path_counter]
+		var plume_ext : String = ext_path_entry % [plumepath, "StreamTexture" if plumepath.get_extension().to_lower() == "stex" else "Texture", ext_path_counter]
 		ext_entries.append(plume_ext)
 		thruster_vars += "\n" + "texture = ExtResource( %d )" % ext_path_counter
 		
@@ -4064,29 +4064,29 @@ script = ExtResource( 4 )"""
 		if before_nozzles or after_nozzles:
 			ext_path_counter += 1
 			nozzle_scene_ext = ext_path_counter
-			ext_entries.append(ext_path_entry % [ nozzle_scene_path, "PackedScene", nozzle_scene_ext ])
+			ext_entries.append(ext_path_entry % [nozzle_scene_path, "PackedScene", nozzle_scene_ext])
 		for n in before_nozzles:
 			node_index += 1
 			var nozzlename : String = "nozzle_%d" % node_index
-			var nz : Array = format_nozzle(n, this_nozzle_header % [ nozzlename, node_index, nozzle_scene_ext ], nozzlename, ext_path_counter, cached_tex_path, ext_path_entry)
+			var nz : Array = format_nozzle(n, this_nozzle_header % [nozzlename, node_index, nozzle_scene_ext], nozzlename, ext_path_counter, cached_tex_path, ext_path_entry)
 			ext_path_counter = nz[1]
-			ext_entries.append_array(nz[ 2 ])
+			ext_entries.append_array(nz[2])
 			nozzle_groups.append(nz[0])
 			footer_groups.append(extra_nozzle_footer % nozzlename)
 		
 		node_index += 1
 		var basenz : Array = format_nozzle(nd, nozzle_header % node_index, "nozzle", ext_path_counter, cached_tex_path, ext_path_entry)
 		ext_path_counter = basenz[1]
-		ext_entries.append_array(basenz[ 2 ])
+		ext_entries.append_array(basenz[2])
 		nozzle_groups.append(basenz[0])
 		footer_groups.append(nozzle_footer)
 		
 		for n in after_nozzles:
 			node_index += 1
 			var nozzlename : String = "nozzle_%d" % node_index
-			var nz : Array = format_nozzle(n, this_nozzle_header % [ nozzlename, node_index, nozzle_scene_ext ], nozzlename, ext_path_counter, cached_tex_path, ext_path_entry)
+			var nz : Array = format_nozzle(n, this_nozzle_header % [nozzlename, node_index, nozzle_scene_ext], nozzlename, ext_path_counter, cached_tex_path, ext_path_entry)
 			ext_path_counter = nz[1]
-			ext_entries.append_array(nz[ 2 ])
+			ext_entries.append_array(nz[2])
 			nozzle_groups.append(nz[0])
 			footer_groups.append(extra_nozzle_footer % nozzlename)
 		
@@ -4099,8 +4099,8 @@ script = ExtResource( 4 )"""
 				ext_path_counter += 1
 				node_index += 1
 				var vm : Node = load(node).instance()
-				ext_entries.append(ext_path_entry % [ node, "PackedScene", ext_path_counter ])
-				nodes_to_add.append(this_nozzle_header % [ vm.name, node_index, ext_path_counter ])
+				ext_entries.append(ext_path_entry % [node, "PackedScene", ext_path_counter])
+				nodes_to_add.append(this_nozzle_header % [vm.name, node_index, ext_path_counter])
 				vm.queue_free()
 		
 		var header_compile : String = ""
@@ -4142,7 +4142,7 @@ script = ExtResource( 4 )"""
 		
 		var offset = nd.offset
 		if offset is Vector2 or ((offset is Array or offset is PoolIntArray or offset is PoolRealArray) and offset.size() > 1):
-			nozzle_vars += "\n" + "offset = Vector2( %f , %f )" % [ offset[0], offset[1] ]
+			nozzle_vars += "\n" + "offset = Vector2( %f , %f )" % [offset[0], offset[1]]
 		
 		nozzle_vars += "\n" + "centered = " + ("true" if nd.centered else "false")
 		
@@ -4158,28 +4158,28 @@ script = ExtResource( 4 )"""
 		
 		var frame_coords = nd.frame_coords
 		if frame_coords is Vector2 or ((frame_coords is Array or frame_coords is PoolIntArray or frame_coords is PoolRealArray) and frame_coords.size() > 1):
-			nozzle_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [ frame_coords[0], frame_coords[1] ]
+			nozzle_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [frame_coords[0], frame_coords[1]]
 		
 		nozzle_vars += "\n" + "region_enabled = %s" % ("true" if nd.region_enabled else "false")
 		
 		var region_rect = nd.region_rect
 		if region_rect is PoolIntArray or region_rect is PoolRealArray or region_rect is Array:
 			if region_rect.size() > 3:
-				nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ region_rect[0], region_rect[1], region_rect[ 2 ], region_rect[ 3 ] ]
+				nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [region_rect[0], region_rect[1], region_rect[2], region_rect[3]]
 		elif region_rect is Rect2:
-			nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ region_rect.position.x, region_rect.position.y, region_rect.size.x, region_rect.size.y ]
+			nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [region_rect.position.x, region_rect.position.y, region_rect.size.x, region_rect.size.y]
 		
 		nozzle_vars += "\n" + "region_filter_clip = " + ("true" if nd.region_filter_clip else "false")
 		
 		var position = nd.position
 		if position is Vector2 or ((position is Array or position is PoolIntArray or position is PoolRealArray) and position.size() > 1):
-			nozzle_vars += "\n" + "position = Vector2( %f , %f )" % [ position[0], position[1] ]
+			nozzle_vars += "\n" + "position = Vector2( %f , %f )" % [position[0], position[1]]
 		
 		nozzle_vars += "\n" + "rotation = %f" % deg2rad(nd.rotation)
 		
 		var scale = nd.scale
 		if scale is Vector2 or ((scale is Array or scale is PoolIntArray or scale is PoolRealArray) and scale.size() > 1):
-			nozzle_vars += "\n" + "scale = Vector2( %f , %f )" % [ scale[0], scale[1] ]
+			nozzle_vars += "\n" + "scale = Vector2( %f , %f )" % [scale[0], scale[1]]
 		
 		nozzle_vars += "\n\n[node name=\"heat\" parent=\"%s\" index=\"0\"]" % nozzlename
 		
@@ -4205,7 +4205,7 @@ script = ExtResource( 4 )"""
 		
 		var heat_offset = nd.offset
 		if heat_offset is Vector2 or ((heat_offset is Array or heat_offset is PoolIntArray or heat_offset is PoolRealArray) and heat_offset.size() > 1):
-			nozzle_vars += "\n" + "offset = Vector2( %f , %f )" % [ heat_offset[0], heat_offset[1] ]
+			nozzle_vars += "\n" + "offset = Vector2( %f , %f )" % [heat_offset[0], heat_offset[1]]
 		
 		nozzle_vars += "\n" + "centered = " + ("true" if nd.heat_centered else "false")
 		nozzle_vars += "\n" + "flip_h = " + ("true" if nd.heat_flip_h else "false")
@@ -4216,28 +4216,28 @@ script = ExtResource( 4 )"""
 		
 		var heat_frame_coords = nd.heat_frame_coords
 		if heat_frame_coords is Vector2 or ((heat_frame_coords is Array or heat_frame_coords is PoolIntArray or heat_frame_coords is PoolRealArray) and heat_frame_coords.size() > 1):
-			nozzle_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [ heat_frame_coords[0], heat_frame_coords[1] ]
+			nozzle_vars += "\n" + "frame_coords = Vector2( %f , %f )" % [heat_frame_coords[0], heat_frame_coords[1]]
 		
 		nozzle_vars += "\n" + "region_enabled = " + ("true" if nd.heat_region_enabled else "false")
 		
 		var heat_region_rect = nd.heat_region_rect
 		if heat_region_rect is PoolIntArray or heat_region_rect is PoolRealArray or heat_region_rect is Array:
 			if heat_region_rect.size() > 3:
-				nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ heat_region_rect[0], heat_region_rect[1], heat_region_rect[ 2 ], heat_region_rect[ 3 ] ]
+				nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [heat_region_rect[0], heat_region_rect[1], heat_region_rect[2], heat_region_rect[3]]
 		elif heat_region_rect is Rect2:
-			nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [ heat_region_rect.position.x, heat_region_rect.position.y, heat_region_rect.size.x, heat_region_rect.size.y ]
+			nozzle_vars += "\n" + "region_rect = Rect2( %f , %f , %f , %f )" % [heat_region_rect.position.x, heat_region_rect.position.y, heat_region_rect.size.x, heat_region_rect.size.y]
 		
 		nozzle_vars += "\n" + "region_filter_clip = " + ("true" if nd.heat_region_filter_clip else "false")
 		
 		var heat_position = nd.heat_position
 		if heat_position is Vector2 or ((heat_position is Array or heat_position is PoolIntArray or heat_position is PoolRealArray) and heat_position.size() > 1):
-			nozzle_vars += "\n" + "position = Vector2( %f , %f )" % [ heat_position[0], heat_position[1] ]
+			nozzle_vars += "\n" + "position = Vector2( %f , %f )" % [heat_position[0], heat_position[1]]
 		
 		nozzle_vars += "\n" + "rotation = %f" % deg2rad(nd.heat_rotation)
 		
 		var heat_scale = nd.heat_scale
 		if heat_scale is Vector2 or ((heat_scale is Array or heat_scale is PoolIntArray or heat_scale is PoolRealArray) and heat_scale.size() > 1):
-			nozzle_vars += "\n" + "scale = Vector2( %f , %f )" % [ heat_scale[0], heat_scale[1] ]
+			nozzle_vars += "\n" + "scale = Vector2( %f , %f )" % [heat_scale[0], heat_scale[1]]
 		
 		return [nozzle_vars,current_ext,ext_entries]
 	
@@ -4252,8 +4252,8 @@ script = ExtResource( 4 )"""
 	static func set_array_to_vector_or_rect(main, setter):
 		if setter is PoolIntArray or setter is PoolRealArray or setter is Array:
 			if main is Vector2: return Vector2( setter[0], setter[1] )
-			elif main is Vector3: return Vector3( setter[0], setter[1], setter[ 2 ] )
-			elif main is Rect2: return Rect2( Vector2( setter[0], setter[1] ), Vector2( setter[ 2 ], setter[ 3 ] ) )
+			elif main is Vector3: return Vector3( setter[0], setter[1], setter[2] )
+			elif main is Rect2: return Rect2( Vector2( setter[0], setter[1] ), Vector2( setter[2], setter[3] ) )
 		return setter
 	
 	static func match_array_to_vector_or_rect(main, setter) -> bool:
@@ -4311,7 +4311,7 @@ script = ExtResource( 4 )"""
 		
 		exhaust_text += "\n\n[node name=\"CollisionShape2D\" parent=\".\" index=\"0\"]\nshape = SubResource( 1 )\n\n[node name=\"Sprite\" parent=\".\" index=\"1\"]\ntexture = ExtResource( 2 )"
 		if sprite_scale is Vector2 or ((sprite_scale is Array or sprite_scale is PoolIntArray or sprite_scale is PoolRealArray) and sprite_scale.size() > 1):
-			exhaust_text += "\nscale = Vector2(%s,%s)" % [ sprite_scale[0], sprite_scale[1] ]
+			exhaust_text += "\nscale = Vector2(%s,%s)" % [sprite_scale[0], sprite_scale[1]]
 		return exhaust_text
 	
 	func confirm_equipment(equipment_node : Dictionary, slot_type, slot_alignment : String, slot_restriction : String, slot_allowed_equipment : PoolStringArray) -> bool:
@@ -4324,7 +4324,7 @@ script = ExtResource( 4 )"""
 				if data[1] < VANILLA_VERSION[1]:
 					pass
 				elif data[1] == VANILLA_VERSION[1]:
-					if data[ 2 ] <= VANILLA_VERSION[ 2 ]:
+					if data[2] <= VANILLA_VERSION[2]:
 						pass
 					else:
 						pointers.l(failtext, "pointers.Equipment")
@@ -4450,9 +4450,9 @@ script = ExtResource( 4 )"""
 		if sticker_price_multi_format != "%s E$ (x%d)":
 			base += "\nstickerPriceMultiFormat = \"%s\"" % sticker_price_multi_format
 		if installed_color != Color.green:
-			base += "\ninstalledColor = Color( %f, %f, %f, %f )" % [ installed_color.r, installed_color.g, installed_color.b,installed_color.a ]
+			base += "\ninstalledColor = Color( %f, %f, %f, %f )" % [installed_color.r, installed_color.g, installed_color.b, installed_color.a]
 		if disabled_color != Color(0.2, 0.2, 0.2, 1.0):
-			base += "\ndisabledColor = Color( %f, %f, %f, %f )" % [ disabled_color.r, disabled_color.g, disabled_color.b, disabled_color.a ]
+			base += "\ndisabledColor = Color( %f, %f, %f, %f )" % [disabled_color.r, disabled_color.g, disabled_color.b, disabled_color.a]
 		
 		if cfg:
 			base += "\nconfig_id = \"%s\"" % cfg.get("id", "")
@@ -4593,11 +4593,11 @@ class _Events:
 							ring.addNearbyOddity(event, oddity, pos)
 							if oddity is Array:
 								for o in oddity:
-									o.connect("tree_entered", ring, "forcedOddityConfirmed", [ randomOddityKey ])
+									o.connect("tree_entered", ring, "forcedOddityConfirmed", [randomOddityKey])
 							else:
-								oddity.connect("tree_entered", ring, "forcedOddityConfirmed", [ randomOddityKey ])
-							ring.unspawnedOddities[ randomOddityKey ] = oddity
-							ring.unspawnedOdditiesLocation[ randomOddityKey ] = pos
+								oddity.connect("tree_entered", ring, "forcedOddityConfirmed", [randomOddityKey])
+							ring.unspawnedOddities[randomOddityKey] = oddity
+							ring.unspawnedOdditiesLocation[randomOddityKey] = pos
 							pointers.n("force spawning oddity %s" % event, "pointers.EventDriver")
 			EVENT_BUSY[0] = false
 	
@@ -4810,7 +4810,7 @@ class _FileAccess:
 		file.open(file_path, File.READ)
 		var num : int = non_static.pointers.DataFormat.__get_crc_32(file.get_buffer(file.get_len()))
 		file.close()
-		return (PoolByteArray([ (num >> 16) & 0xFF, (num >> 24) & 0xFF, (num) & 0xFF, (num >> 8) & 0xFF ]).hex_encode() + ProjectSettings.localize_path(file_path)).sha256_text()
+		return (PoolByteArray([(num >> 16) & 0xFF, (num >> 24) & 0xFF, (num) & 0xFF, (num >> 8) & 0xFF]).hex_encode() + ProjectSettings.localize_path(file_path)).sha256_text()
 	
 	# Code sourced from lifelike's Godot Animator Import plugin
 	# https://github.com/lifelike/godot-animator-import
@@ -4883,15 +4883,15 @@ class _FileAccess:
 				var hexArray : PoolStringArray = bytecodeStr.split(RES_HEX_ENCODED)
 				var buffer : int = 0
 				for idx in hexArray.size():
-					var hexText : String = hexArray[ idx ]
+					var hexText : String = hexArray[idx]
 					if idx > 0:
 						hexText = RES_HEX_ENCODED + hexText
 						var fn : String = fileBytes.subarray(buffer, buffer + hexText.length() / 2.0 - 1).get_string_from_ascii().get_slice("\"", 0)
 						if not fn in dependencies:
 							match fn.get_extension():
-								"res":dependencies.append(fn.get_basename().get_basename())
-								"gdc":dependencies.append(fn.get_basename() + ".gd")
-								_:dependencies.append(fn.strip_edges())
+								"res": dependencies.append(fn.get_basename().get_basename())
+								"gdc": dependencies.append(fn.get_basename() + ".gd")
+								_: dependencies.append(fn.strip_edges())
 					buffer += hexText.length() / 2.0
 		return dependencies
 
@@ -4907,7 +4907,7 @@ class _FolderAccess:
 			exists = false
 			value = directory.make_dir_recursive(folder) == OK
 		if status_array:
-			return [ value, exists ]
+			return [value, exists]
 		return value
 	
 	static func __recursive_delete(path : String, excluded_files : PoolStringArray = PoolStringArray()) -> bool:
@@ -4918,13 +4918,13 @@ class _FolderAccess:
 		var foldersForDeletion : Array = Array()
 		for entry in PoolStringArray(__fetch_folder_files(path, true, true)):
 			if entry.ends_with("/"):
-				if not entry.split("/", false)[ -1 ] + "/" in excluded_files:
+				if not entry.split("/", false)[-1] + "/" in excluded_files:
 					foldersForDeletion.append(entry)
 			else:
 				if not entry.get_file() in excluded_files:
 					filesForDeletion.append(entry)
 		for f in filesForDeletion:
-			directory.remove(f.split("/")[ -1 ])
+			directory.remove(f.split("/")[-1])
 		for folder in foldersForDeletion:
 			__recursive_delete(folder, excluded_files)
 		directory.remove(path)
@@ -4970,35 +4970,35 @@ class _FolderAccess:
 					treeSearchWithThreads.append({
 						"object" : base,
 						"method" : "gfs",
-						"args" : [ folder + object, store_file_content ]
+						"args" : [folder + object, store_file_content]
 					})
 				else:
 					if store_file_content:
 						var file : File = File.new()
 						file.open(folder + object,File.READ)
-						folder_structure[ object ] = file.get_buffer(file.get_len())
+						folder_structure[object] = file.get_buffer(file.get_len())
 						file.close()
 					else:
-						folder_structure[ object ] = "FILE"
+						folder_structure[object] = "FILE"
 			for f in pointers.Threading.__request_multiple_threads(treeSearchWithThreads, true, true):
-				folder_structure[ f[1].split("/",false)[ -1 ] + "/" ] = f[0]
-			FA_FOLDER_STRUCTURE_CACHE[ folder ] = folder_structure
-		return FA_FOLDER_STRUCTURE_CACHE[ folder ].duplicate(true)
+				folder_structure[f[1].split("/",false)[-1] + "/"] = f[0]
+			FA_FOLDER_STRUCTURE_CACHE[folder] = folder_structure
+		return FA_FOLDER_STRUCTURE_CACHE[folder].duplicate(true)
 	
 	static func gfs(folder : String, store_file_content : bool) -> Array:
 		var folder_structure : Dictionary = Dictionary()
 		var files : Array = __fetch_folder_files(folder, true, false)
 		for object in files:
 			if object.ends_with("/"):
-				folder_structure[ object ] = gfs(folder + object, store_file_content)[0]
+				folder_structure[object] = gfs(folder + object, store_file_content)[0]
 			else:
 				if store_file_content:
 					var file : File = File.new()
 					file.open(folder + object, File.READ)
-					folder_structure[ object ] = file.get_buffer(file.get_len())
+					folder_structure[object] = file.get_buffer(file.get_len())
 					file.close()
 				else:
-					folder_structure[ object ] = "FILE"
+					folder_structure[object] = "FILE"
 		return [ folder_structure, folder ]
 	
 	static func __get_files_with_extensions(folder : String, extensions : PoolStringArray, recurse_depth : int = -1) -> Array:
@@ -5061,18 +5061,18 @@ class _Keymapping:
 				var event : InputEventMouseButton = InputEventMouseButton.new()
 				event.button_index = int(i.get_slice("Mouse ", 1))
 				if not InputMap.action_has_event(key, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, key], "pointers.Keymapping")
 			if i.begins_with("JoyButton "):
 				var event : InputEventJoypadButton = InputEventJoypadButton.new()
 				event.button_index = int(i.get_slice("JoyButton ", 1))
 				if not InputMap.action_has_event(key, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, key], "pointers.Keymapping")
 			if i.begins_with("JoyAxis "):
 				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
 				var axis_str : String = i.get_slice("JoyAxis ", 1)
@@ -5082,25 +5082,25 @@ class _Keymapping:
 				else:
 					event.axis_value = 1.0
 				if not InputMap.action_has_event(key, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, key], "pointers.Keymapping")
 			else:
 				var event : InputEventKey = InputEventKey.new()
 				event.scancode = OS.find_scancode_from_string(i)
 				if not InputMap.action_has_event(key, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, key], "pointers.Keymapping")
 					InputMap.action_add_event(key, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, key ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, key], "pointers.Keymapping")
 	
 	func __load_input_data(input_action : String, controls : Array, opts : Dictionary):
 		var pointers : HevLibPointers = non_static.pointers
-		pointers.defined_control_configs[ input_action ] = { "controls" : controls, "opts" : opts }
+		pointers.defined_control_configs[input_action] = { "controls" : controls, "opts" : opts }
 		for revis in controls:
 			if revis is String:
-				revis = PoolStringArray([ revis ])
+				revis = PoolStringArray([revis])
 			if not revis:
 				return
 			var i : String = revis[0]
@@ -5108,18 +5108,18 @@ class _Keymapping:
 				var event : InputEventMouseButton = InputEventMouseButton.new()
 				event.button_index = int(i.get_slice("Mouse ", 1))
 				if not InputMap.action_has_event(input_action, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, input_action], "pointers.Keymapping")
 			elif i.begins_with("JoyButton "):
 				var event : InputEventJoypadButton = InputEventJoypadButton.new()
 				event.button_index = int(i.get_slice("JoyButton ", 1))
 				if not InputMap.action_has_event(input_action, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, input_action], "pointers.Keymapping")
 			elif i.begins_with("JoyAxis "):
 				var event : InputEventJoypadMotion = InputEventJoypadMotion.new()
 				var axis_str : String = i.get_slice("JoyAxis ", 1)
@@ -5129,18 +5129,18 @@ class _Keymapping:
 				else:
 					event.axis_value = 1.0
 				if not InputMap.action_has_event(input_action, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, input_action], "pointers.Keymapping")
 			else:
 				var event : InputEventKey = InputEventKey.new()
 				event.scancode = OS.find_scancode_from_string(i)
 				if not InputMap.action_has_event(input_action, event):
-					pointers.l("Adding input event [%s] for [%s]" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Adding input event [%s] for [%s]" % [i, input_action], "pointers.Keymapping")
 					InputMap.action_add_event(input_action, event)
 				else:
-					pointers.l("Input event [%s] for [%s] already exists, skipping" % [ i, input_action ], "pointers.Keymapping")
+					pointers.l("Input event [%s] for [%s] already exists, skipping" % [i, input_action], "pointers.Keymapping")
 	
 	static func __define_vanilla_binds() -> Dictionary:
 		if not KM_INPUT_CACHE:
@@ -5150,7 +5150,7 @@ class _Keymapping:
 					var ev : String = __event_to_string(event)
 					if not ev in collection:
 						collection.append(ev)
-				KM_INPUT_CACHE[ ie ] = collection
+				KM_INPUT_CACHE[ie] = collection
 		return KM_INPUT_CACHE.duplicate(true)
 	
 	static func __get_formatted_vanilla_binds() -> Dictionary:
@@ -5168,21 +5168,21 @@ class _Keymapping:
 			var missing : String = ""
 			for ie in vanilla_binds.keys():
 				if ie in current:
-					KM_FORMATTED_VANBINDS_CACHE[ ie ] = current[ ie ]
+					KM_FORMATTED_VANBINDS_CACHE[ie] = current[ie]
 				else:
 					var sect : Dictionary = { "can_be_rebound" : false, "inputs" : Array(), "opts" : Dictionary() }
 					if ie in vopts:
-						sect[ "opts" ] = vopts[ ie ].duplicate(true)
+						sect[ "opts" ] = vopts[ie].duplicate(true)
 					else:
 						missing += "\n\t\"" + ie + "\" : {},"
 						printerr("HevLib Keymapping: vanilla ActionEvent ", ie, " does NOT have defined opt overrides.")
 					if ie in bound:
 						sect.can_be_rebound = true
-					for action in vanilla_binds[ ie ]:
+					for action in vanilla_binds[ie]:
 						if action is String:
 							action = PoolStringArray([ action ])
 						sect.inputs.append(action)
-					KM_FORMATTED_VANBINDS_CACHE[ ie ] = sect
+					KM_FORMATTED_VANBINDS_CACHE[ie] = sect
 			if missing:
 				printerr(missing)
 			pointers.ConfigDriver.__config_store(KM_FORMATTED_VANBINDS_CACHE, VANILLA_BINDS_PATH)
@@ -5324,7 +5324,7 @@ class _Keymapping:
 	static func __create_input_event(action : String, event : Array, opts : Dictionary):
 		for ev in event:
 			if opts.order_sensitive:
-				var scan : Array = __scancode_type_from_string(ev[ -1 ])
+				var scan : Array = __scancode_type_from_string(ev[-1])
 				match scan[1]:
 					0:
 						var ie : InputEventKey = InputEventKey.new()
@@ -5452,8 +5452,8 @@ class _ManifestV2:
 				for i in pointers.Threading.__request_multiple_threads(modZipProcessing, true, true):
 					var mod_path : String = i[0]
 					var zip_path : String = i[1]
-					MV2_MOD_ZIP_CACHE[ mod_path ] = zip_path
-					MV2_MOD_ZIP_LOWERCASE_CACHE[ mod_path.to_lower() ] = zip_path
+					MV2_MOD_ZIP_CACHE[mod_path] = zip_path
+					MV2_MOD_ZIP_LOWERCASE_CACHE[mod_path.to_lower()] = zip_path
 				var hls : String = __match_mod_path_to_zip("res://HevLib/ModMain.gd")
 				if hls and hls.get_file() != "HevLib.zip":
 					pointers.l("WARNING: HevLib zip filename not using standard name, incorrect file likely.", "pointers.ManifestV2")
@@ -5467,22 +5467,23 @@ class _ManifestV2:
 			var stat_tags : Dictionary = Dictionary()
 			for mod_entry in modListArr:
 				var mdsc : String = mod_entry.get("file_path", "")
-				MV2_MOD_DATA_CACHE[ mdsc ] = mod_entry
+				MV2_MOD_DATA_CACHE[mdsc] = mod_entry
 				if mod_entry.manifest.has_manifest:
 					manifest_count += 1
 					var md : Dictionary = mod_entry.manifest.manifest_data
 					var mid : String = md.mod_information.get("id", "")
 					if mid:
-						MV2_MOD_ID_TO_FILE_CACHE[ mid ] = mdsc
-						MV2_MOD_FILE_TO_ID_CACHE[ mdsc.to_lower() ] = mid
-						MV2_MOD_FILE_LOWERCASE_CACHE[ mdsc.to_lower() ] = mdsc
-						MV2_MOD_ID_TO_ZIP_CACHE[ mid ] = mod_entry.zip_path
+						var mdscl : String = mdsc.to_lower()
+						MV2_MOD_ID_TO_FILE_CACHE[mid] = mdsc
+						MV2_MOD_FILE_TO_ID_CACHE[mdscl] = mid
+						MV2_MOD_FILE_LOWERCASE_CACHE[mdscl] = mdsc
+						MV2_MOD_ID_TO_ZIP_CACHE[mid] = mod_entry.zip_path
 						if "tags" in md.keys():
 							for tag in md.tags:
 								if tag in stat_tags:
-									stat_tags[ tag ] += 1
+									stat_tags[tag] += 1
 								else:
-									stat_tags[ tag ] = 1
+									stat_tags[tag] = 1
 				if mod_entry.library_information.is_library:
 					library_count += 1
 				else:
@@ -5628,7 +5629,7 @@ class _ManifestV2:
 					var tlFiles : Dictionary = tlData.file
 					for tl in tlFiles.keys():
 						var delim : String = "|"
-						var d = tlFiles[ tl ]
+						var d = tlFiles[tl]
 						if d is String:
 							delim = d
 						elif d is Dictionary:
@@ -5636,8 +5637,8 @@ class _ManifestV2:
 						var dict : Dictionary = pointers.Translations.__translation_file_to_dictionary(tl, delim)
 						for ln in dict.keys():
 							if not ln in tlKeys:
-								tlData[ ln ] = Dictionary()
-							tlData[ ln ].merge(dict[ ln ])
+								tlData[ln] = Dictionary()
+							tlData[ln].merge(dict[ln])
 					tlData.erase("file")
 					tlKeys.erase("file")
 				var master_locale : Dictionary = tlData.get(ml, Dictionary())
@@ -5645,7 +5646,7 @@ class _ManifestV2:
 				var counts : Dictionary = { ml : { "has" : total, "missing" : 0, "not_updated" : 0 } }
 				for lang in tlKeys:
 					if lang != ml:
-						var langData : Dictionary = tlData[ lang ]
+						var langData : Dictionary = tlData[lang]
 						var lc : int = langData.size()
 						var not_in_master : int = 0
 						var not_updated : int = 0
@@ -5653,16 +5654,16 @@ class _ManifestV2:
 							if not l in master_locale:
 								not_in_master += 1
 							else:
-								if langData[l].get("version_hash", 0) != hash(master_locale[ l ].get("string", "")):
+								if langData[l].get("version_hash", 0) != hash(master_locale[l].get("string", "")):
 									not_updated += 1
-						counts[ lang ] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
-						counts[ ml ].missing += not_in_master
+						counts[lang] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
+						counts[ml].missing += not_in_master
 				if manifestEntry.has_manifest:
 					var manifest_langs : Dictionary = Dictionary()
 					for lang in counts.keys():
-						var ctl : Dictionary = counts[ lang ]
+						var ctl : Dictionary = counts[lang]
 						var hs : float = float(ctl.has)
-						manifest_langs[ lang ] = "%3.1f%%" % (((hs / (hs + ctl.missing)) * 100) - (25 * (1 - ((hs - ctl.not_updated) / hs))))
+						manifest_langs[lang] = "%3.1f%%" % (((hs / (hs + ctl.missing)) * 100) - (25 * (1 - ((hs - ctl.not_updated) / hs))))
 					manifestEntry.manifest_data.languages = manifest_langs
 			
 			var zip_path : String = __match_mod_path_to_zip(script_path)
@@ -5755,7 +5756,7 @@ class _ManifestV2:
 					var tlFiles : Dictionary = tlData.file
 					for tl in tlFiles.keys():
 						var delim : String = "|"
-						var d = tlFiles[ tl ]
+						var d = tlFiles[tl]
 						if d is String:
 							delim = d
 						elif d is Dictionary:
@@ -5763,8 +5764,8 @@ class _ManifestV2:
 						var dict : Dictionary = pointers.Translations.__translation_file_to_dictionary(tl, delim)
 						for ln in dict.keys():
 							if not ln in tlKeys:
-								tlData[ ln ] = Dictionary()
-							tlData[ ln ].merge(dict[ ln ])
+								tlData[ln] = Dictionary()
+							tlData[ln].merge(dict[ln])
 					tlData.erase("file")
 					tlKeys.erase("file")
 				var master_locale : Dictionary = tlData.get(ml, Dictionary())
@@ -5772,7 +5773,7 @@ class _ManifestV2:
 				var counts : Dictionary = { ml : { "has" : total, "missing" : 0, "not_updated" : 0 } }
 				for lang in tlKeys:
 					if lang != ml:
-						var langData : Dictionary = tlData[ lang ]
+						var langData : Dictionary = tlData[lang]
 						var lc : int = langData.size()
 						var not_in_master : int = 0
 						var not_updated : int = 0
@@ -5780,15 +5781,15 @@ class _ManifestV2:
 							if not l in master_locale:
 								not_in_master += 1
 							else:
-								if langData[ l ].get( "version_hash", 0) != hash(master_locale[ l ].get("string", "")):
+								if langData[l].get( "version_hash", 0) != hash(master_locale[l].get("string", "")):
 									not_updated += 1
-						counts[ lang ] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
-						counts[ ml ].missing += not_in_master
+						counts[lang] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
+						counts[ml].missing += not_in_master
 				if manifestEntry.has_manifest:
 					var manifest_langs : Dictionary = Dictionary()
 					for lang in counts.keys():
 						var hs : float = float(counts[lang].has)
-						manifest_langs[ lang ] = "%3.1f%%" % (((hs / (hs + float(counts[lang].missing))) * 100) - (25 * (1 - ((hs - float(counts[lang].not_updated)) / hs))))
+						manifest_langs[lang] = "%3.1f%%" % (((hs / (hs + float(counts[lang].missing))) * 100) - (25 * (1 - ((hs - float(counts[lang].not_updated)) / hs))))
 					manifestEntry.manifest_data.languages = manifest_langs
 			
 			
@@ -5834,13 +5835,13 @@ class _ManifestV2:
 		return Dictionary()
 	
 	static func get_mod_zip_content(modFSPath : String, pointers : HevLibPointers) -> PoolStringArray:
-		var out : PoolStringArray = PoolStringArray([ "", "" ])
+		var out : PoolStringArray = PoolStringArray(["", ""])
 		for modEntryPath in pointers.Zip.__get_zip_content(modFSPath):
 			var modGlobalPath : String = "res://" + modEntryPath
 			if not modGlobalPath.ends_with("/"):
 				pointers.SafeMode.__check_file(modGlobalPath, modFSPath)
 				if modGlobalPath.to_lower() in MV2_MOD_FILE_CACHE:
-					out = PoolStringArray([ modGlobalPath, modFSPath ])
+					out = PoolStringArray([modGlobalPath, modFSPath])
 		return out
 	
 	static func __get_mod_list_keys() -> PoolStringArray:
@@ -5927,7 +5928,7 @@ class _ManifestV2:
 		var script_path : String = mod.script_path
 		var folder_path : String = script_path.get_base_dir() + "/"
 		var mod_priority : int = constants.get("MOD_PRIORITY", 0)
-		var mod_name : String = str(constants.get("MOD_NAME", script_path.split("/")[ 2 ]))
+		var mod_name : String = str(constants.get("MOD_NAME", script_path.split("/")[2]))
 		var legacy_mod_version : String = constants.get("MOD_VERSION", "1.0.0")
 		var mod_version_major : int = constants.get("MOD_VERSION_MAJOR", 1)
 		var mod_version_minor : int = constants.get("MOD_VERSION_MINOR", 0)
@@ -6022,7 +6023,7 @@ class _ManifestV2:
 		var icon_dict : Dictionary = { "has_icon_file" : has_icon_file, "icon_path" : icon_path }
 		var manifestEntry : Dictionary = { "has_manifest" : has_mod_manifest, "manifest_version" : manifest_version, "manifest_file_path" : manifest_filepath, "manifest_data" : manifest_data }
 		var mod_version_array : Array = [ mod_version_major, mod_version_minor, mod_version_bugfix ]
-		var mod_version_string : String = "%d.%d.%d" % [ mod_version_major, mod_version_minor, mod_version_bugfix ]
+		var mod_version_string : String = "%d.%d.%d" % [mod_version_major, mod_version_minor, mod_version_bugfix]
 		if mod_version_metadata:
 			mod_version_array.append(mod_version_metadata)
 			mod_version_string += "-%s" % mod_version_metadata
@@ -6038,7 +6039,7 @@ class _ManifestV2:
 				var tlFiles : Dictionary = tlData.file
 				for tl in tlFiles.keys():
 					var delim : String = "|"
-					var d = tlFiles[ tl ]
+					var d = tlFiles[tl]
 					if d is String:
 						delim = d
 					elif d is Dictionary:
@@ -6046,8 +6047,8 @@ class _ManifestV2:
 					var dict : Dictionary = pointers.Translations.__translation_file_to_dictionary(tl, delim)
 					for ln in dict.keys():
 						if not ln in tlKeys:
-							tlData[ ln ] = Dictionary()
-						tlData[ ln ].merge(dict[ ln ])
+							tlData[ln] = Dictionary()
+						tlData[ln].merge(dict[ln])
 				tlData.erase("file")
 				tlKeys.erase("file")
 			var master_locale : Dictionary = tlData.get(ml, Dictionary())
@@ -6055,7 +6056,7 @@ class _ManifestV2:
 			var counts : Dictionary = { ml : { "has" : total, "missing" : 0, "not_updated" : 0 } }
 			for lang in tlKeys:
 				if lang != ml:
-					var langData : Dictionary = tlData[ lang ]
+					var langData : Dictionary = tlData[lang]
 					var lc : int = langData.size()
 					var not_in_master : int = 0
 					var not_updated : int = 0
@@ -6063,14 +6064,14 @@ class _ManifestV2:
 						if not l in master_locale:
 							not_in_master += 1
 						else:
-							if langData[ l ].get("version_hash", 0) != hash(master_locale[ l ].get("string", "")):
+							if langData[l].get("version_hash", 0) != hash(master_locale[l].get("string", "")):
 								not_updated += 1
-					counts[ lang ] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
-					counts[ ml ].missing += not_in_master
+					counts[lang] = { "has" : lc, "missing" : total - (lc - not_in_master), "not_updated" : not_updated }
+					counts[ml].missing += not_in_master
 			if manifestEntry.has_manifest:
 				var manifest_langs : Dictionary = Dictionary()
 				for lang in counts.keys():
-					var cts : Dictionary = counts[ lang ]
+					var cts : Dictionary = counts[lang]
 					var hs : float = float(cts.has)
 					manifest_langs[ lang] = "%3.1f%%" % (((hs / (hs + cts.missing)) * 100) - (25 * (1 - ((hs - cts.not_updated) / hs))))
 				manifestEntry.manifest_data.languages = manifest_langs
@@ -6083,7 +6084,7 @@ class _ManifestV2:
 	static func __get_mod_data_from_files(script_path : String) -> Dictionary:
 		var constants : Dictionary = load(script_path).get_script_constant_map()
 		var folder_path : String = script_path.get_base_dir() + "/"
-		var mod_name : String = str(constants.get("MOD_NAME",script_path.split("/")[ 2 ]))
+		var mod_name : String = str(constants.get("MOD_NAME",script_path.split("/")[2]))
 		var legacy_mod_version : String = constants.get("MOD_VERSION", "1.0.0")
 		var mod_version_major : int = constants.get("MOD_VERSION_MAJOR", 1)
 		var mod_version_minor : int = constants.get("MOD_VERSION_MINOR", 0)
@@ -6106,14 +6107,14 @@ class _ManifestV2:
 				has_mod_manifest = true
 				var fp : String = folder_path + file
 				manifest_data = __parse_file_as_manifest(fp)
-				mod_name = manifest_data["mod_information"].get("name",mod_name)
-				legacy_mod_version = manifest_data["version"].get("version_string",legacy_mod_version)
-				mod_version_major = manifest_data["version"].get("version_major",mod_version_major)
-				mod_version_minor = manifest_data["version"].get("version_minor",mod_version_minor)
-				mod_version_bugfix = manifest_data["version"].get("version_bugfix",mod_version_bugfix)
-				mod_version_metadata = manifest_data["version"].get("version_metadata",mod_version_metadata)
-				mod_is_library = manifest_data["tags"].get("is_library_mod",false)
-				hide_library = manifest_data["tags"].get("library_hidden_by_default",true)
+				mod_name = manifest_data["mod_information"].get("name", mod_name)
+				legacy_mod_version = manifest_data["version"].get("version_string", legacy_mod_version)
+				mod_version_major = manifest_data["version"].get("version_major", mod_version_major)
+				mod_version_minor = manifest_data["version"].get("version_minor", mod_version_minor)
+				mod_version_bugfix = manifest_data["version"].get("version_bugfix", mod_version_bugfix)
+				mod_version_metadata = manifest_data["version"].get("version_metadata", mod_version_metadata)
+				mod_is_library = manifest_data["tags"].get("is_library_mod", false)
+				hide_library = manifest_data["tags"].get("library_hidden_by_default", true)
 				if file.to_lower().begins_with("icon"):
 					match file.get_extension():
 						"png":
@@ -6126,7 +6127,7 @@ class _ManifestV2:
 			icon_path = stex_path
 		elif png_path:
 			icon_path = png_path
-		var mod_version_array : Array = [mod_version_major,mod_version_minor,mod_version_bugfix]
+		var mod_version_array : Array = [mod_version_major, mod_version_minor, mod_version_bugfix]
 		var mod_version_string : String = "%s.%s.%s" % mod_version_array
 		if mod_version_metadata:
 			mod_version_array.append(mod_version_metadata)
@@ -6165,7 +6166,7 @@ class _ManifestV2:
 			var manifest_data : Dictionary = pointers.ConfigDriver.__config_parse(file_path)
 			var manifest_version : float = 1.0
 			if "manifest_definitions" in manifest_data:
-				var nrv = manifest_data["manifest_definitions"].get("manifest_version",manifest_version)
+				var nrv = manifest_data["manifest_definitions"].get("manifest_version", manifest_version)
 				if nrv is int or nrv is float:
 					manifest_version = float(nrv)
 				else:
@@ -6174,18 +6175,18 @@ class _ManifestV2:
 			var manifestKeys : PoolStringArray = PoolStringArray(manifest_data.keys())
 			match manifest_version:
 				1.0:
-					dict_template["mod_information"]["id"] = manifest_data["package"].get("id","")
-					dict_template["mod_information"]["name"] = manifest_data["package"].get("name","")
-					dict_template["mod_information"]["description"] = manifest_data["package"].get("description","MODMENU_DESCRIPTION_PLACEHOLDER")
+					dict_template["mod_information"]["id"] = manifest_data["package"].get("id", "")
+					dict_template["mod_information"]["name"] = manifest_data["package"].get("name", "")
+					dict_template["mod_information"]["description"] = manifest_data["package"].get("description", "MODMENU_DESCRIPTION_PLACEHOLDER")
 					
-					if manifest_data["package"].get("github_homepage","") is String:
+					if manifest_data["package"].get("github_homepage", "") is String:
 						var url : String = manifest_data["package"]["github_homepage"]
 						if url:
 							dict_template["links"]["HEVLIB_GITHUB"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(url)}
 					var discURL : String = manifest_data["package"].get("discord","")
 					if discURL:
 						dict_template["links"]["HEVLIB_DISCORD"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(discURL)}
-					var nexusURL : String = manifest_data["package"].get("nexus","")
+					var nexusURL : String = manifest_data["package"].get("nexus", "")
 					if nexusURL:
 						dict_template["links"]["HEVLIB_NEXUS"] = {"URL" : pointers.DataFormat.__ensure_string_is_url(nexusURL)}
 					var donationURL : String = manifest_data["package"].get("donations","")
