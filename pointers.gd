@@ -155,8 +155,8 @@ func _init(e,v,w,cn,cd):
 	if dir.dir_exists("user://cache/.Mod_Menu_2_Cache/"):
 		FolderAccess.__recursive_delete("user://cache/.Mod_Menu_2_Cache/")
 	
-	RING_IMAGE_STORE[ "map" ] = load("res://ring/ring-map.png")
-	RING_IMAGE_STORE[ "veins" ] = load("res://ring/ring-veins.png")
+	RING_IMAGE_STORE.map = load("res://ring/ring-map.png")
+	RING_IMAGE_STORE.veins = load("res://ring/ring-veins.png")
 	
 	if file.file_exists(MOD_UPDATE_REGISTRY_DIR):
 		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.READ,File.COMPRESSION_DEFLATE)
@@ -283,14 +283,14 @@ func recheck_unfocused_unrendering(how : bool):
 
 func fetch_autoloads():
 	var AUTOLOAD_REF_STORE : Dictionary = Equipment.AUTOLOAD_REF_STORE
-	for autoName in AUTOLOAD_REF_STORE: AUTOLOAD_REF_STORE[ autoName ] = CurrentGame.get_node("/root/" + autoName)
-	for i in Classes: AUTOLOAD_REF_STORE[ "pointers." + i ] = Classes[i]
-	AUTOLOAD_REF_STORE[ "pointers" ] = self
+	for autoName in AUTOLOAD_REF_STORE: AUTOLOAD_REF_STORE[autoName] = CurrentGame.get_node("/root/" + autoName)
+	for i in Classes: AUTOLOAD_REF_STORE["pointers." + i] = Classes[i]
+	AUTOLOAD_REF_STORE.pointers = self
 	var needs : Dictionary = Equipment.needs_autoload_funcref
 	for object_name in needs.keys():
 		if object_name in AUTOLOAD_REF_STORE:
 			for sensorItem in needs[object_name]:
-				sensorItem[ "funcref" ] = funcref(AUTOLOAD_REF_STORE[object_name], sensorItem.func_method_name)
+				sensorItem.funcref = funcref(AUTOLOAD_REF_STORE[object_name], sensorItem.func_method_name)
 
 const ood_err_text = "cannot collect version specific data. Is HevLib out of date?"
 signal _updates_fetched
@@ -332,7 +332,7 @@ func fetch_mod_updates():
 						"size":fetchData.size,
 						"crc32_map_url":fetchData.crc32_map
 					}
-		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.WRITE,File.COMPRESSION_DEFLATE)
+		file.open_compressed(MOD_UPDATE_REGISTRY_DIR, File.WRITE, File.COMPRESSION_DEFLATE)
 		file.store_string(var2str(p))
 		file.close()
 		mod_upd_registry = p
@@ -351,7 +351,7 @@ func fetch_mod_updates():
 			elif minor > cn:
 				if bugfix > cb + 3 or abs(minor - cn) > 1: ood = true
 			elif bugfix > cb + 9: ood = true
-			if ood:NodeAccess.__exit(false,ood_err_text,"pointers.SafeMode",60.0)
+			if ood:NodeAccess.__exit(false, ood_err_text, "pointers.SafeMode", 60.0)
 		
 		emit_signal("_updates_fetched")
 		yield(get_tree().create_timer(0.5), "timeout")
@@ -360,19 +360,19 @@ func fetch_mod_updates():
 			for mod in ManifestV2.__get_mod_list_keys():
 				var mid : String = ManifestV2.__match_mod_file_path_to_id(mod)
 				if mid and not mid in p:
-					var manifest : Dictionary = md[ mod ][ "manifest" ][ "manifest_data" ]
-					if "manifest_definitions" in manifest and "links" in manifest and "HEVLIB_GITHUB" in manifest["links"]:
-						var murl : String = manifest[ "manifest_definitions" ].get("manifest_url","")
-						var gurl : String = manifest[ "links" ][ "HEVLIB_GITHUB" ].get("URL","")
+					var manifest : Dictionary = md[mod].manifest.manifest_data
+					if "manifest_definitions" in manifest and "links" in manifest and "HEVLIB_GITHUB" in manifest.links:
+						var murl : String = manifest.manifest_definitions.get("manifest_url", "")
+						var gurl : String = manifest.links.HEVLIB_GITHUB.get("URL", "")
 						if not murl or not gurl:
 							continue
 						var tHTTP : HTTPRequest = HTTPRequest.new()
 						add_child(tHTTP)
-						tHTTP.request("https://api.github.com/repos/rwqfsfasxc100/dv_update_database/dispatches",PoolStringArray(["Accept: application/vnd.github+json","Authorization: Bearer %s"%Marshalls.base64_to_variant(non_static[""].b0.decompress(non_static[""].b1,1).get_string_from_utf8()),"X-GitHub-Api-Version: 2026-03-10"]),true,HTTPClient.METHOD_POST,JSON.print(
-							{"event_type" : "add_mod_entry","client_payload" : {"data" : JSON.print({"id" : mid,"manifest_url" : murl,"github_url" : gurl})}}))
+						tHTTP.request("https://api.github.com/repos/rwqfsfasxc100/dv_update_database/dispatches", PoolStringArray(["Accept: application/vnd.github+json", "Authorization: Bearer %s" % Marshalls.base64_to_variant(non_static[""].b0.decompress(non_static[""].b1, 1).get_string_from_utf8()), "X-GitHub-Api-Version: 2026-03-10"]), true, HTTPClient.METHOD_POST, JSON.print(
+							{"event_type" : "add_mod_entry","client_payload" : {"data" : JSON.print({"id" : mid, "manifest_url" : murl, "github_url" : gurl})}}))
 						yield(get_tree().create_timer(300),"timeout")
-						Tool.deferCallInPhysics(Tool,"remove",[ tHTTP ])
-	Tool.deferCallInPhysics(Tool,"remove",[ rHTTP ])
+						Tool.deferCallInPhysics(Tool, "remove", [tHTTP])
+	Tool.deferCallInPhysics(Tool,"remove",[rHTTP])
 
 var has_updated : bool = false
 var modlet_toggle_restart_requests : Array = Array()
