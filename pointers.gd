@@ -470,7 +470,7 @@ const BUILTIN_TYPE_REF : Dictionary = {
 
 func get_library_information(only_fetch_missing : bool = false) -> Dictionary:
 	var lib_dict : Dictionary = Dictionary()
-	var current_docs : Dictionary = load("res://HevLib/scripts/pointer_documentation.gd").get_script_constant_map()
+	var current_docs : Dictionary = load("res://HevLib/examples and documentation/pointer_documentation.gd").get_script_constant_map()
 	for library in Classes.keys():
 		var cl : Reference = Classes[ library ]
 		var this_lib_dict : Dictionary = Dictionary()
