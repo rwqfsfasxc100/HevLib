@@ -3376,13 +3376,13 @@ class _Equipment:
 									modify_ship_numerics[ship] = [di]
 					"NAMER.gd":
 						if "CREW" in constKeys:
-							namer_store["CREW"].append_array(constants["CREW"])
+							namer_store["crew"].append_array(constants["CREW"])
 						if "SHIPS" in constKeys:
-							namer_store["SHIPS"].append_array(constants["SHIPS"])
+							namer_store["ships"].append_array(constants["SHIPS"])
 						if "REMOVE_CREW" in constKeys:
-							namer_store["REMOVE_CREW"].append_array(constants["REMOVE_CREW"])
+							namer_store["remove_crew"].append_array(constants["REMOVE_CREW"])
 						if "REMOVE_SHIPS" in constKeys:
-							namer_store["REMOVE_SHIPS"].append_array(constants["REMOVE_SHIPS"])
+							namer_store["remove_ships"].append_array(constants["REMOVE_SHIPS"])
 					"EVENT_DRIVER.gd":
 						event_driver_event_entries.append_array(constants.values())
 					"RESEARCH.gd":
