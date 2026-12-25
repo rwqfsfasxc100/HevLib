@@ -204,21 +204,21 @@ func _init(e,v,w,cn,cd):
 	
 	var verstr : String = "%d.%d.%d" % Array(VANILLA_VERSION)
 	
-	var VMVD : Dictionary = VANILLA_MOD_ENTRY_DATA[ "manifest" ][ "manifest_data" ][ "version" ]
-	VMVD[ "version_major" ] = VANILLA_VERSION[ 0 ]
-	VMVD[ "version_minor" ] = VANILLA_VERSION[ 1 ]
-	VMVD[ "version_bugfix" ] = VANILLA_VERSION[ 2 ]
-	VMVD[ "version_string" ] = verstr
+	var VMVD : Dictionary = VANILLA_MOD_ENTRY_DATA.manifest.manifest_data.version
+	VMVD.version_major = VANILLA_VERSION[ 0 ]
+	VMVD.version_minor = VANILLA_VERSION[ 1 ]
+	VMVD.version_bugfix = VANILLA_VERSION[ 2 ]
+	VMVD.version_string = verstr
 	
-	var VVD : Dictionary = VANILLA_MOD_ENTRY_DATA[ "version_data" ]
-	VVD[ "version_major" ] = VANILLA_VERSION[ 0 ]
-	VVD[ "version_minor" ] = VANILLA_VERSION[ 1 ]
-	VVD[ "version_bugfix" ] = VANILLA_VERSION[ 2 ]
-	VVD[ "full_version_array" ] = VANILLA_VERSION
-	VVD[ "full_version_string" ] = verstr
-	VVD[ "legacy_mod_version" ] = verstr
+	var VVD : Dictionary = VANILLA_MOD_ENTRY_DATA.version_data
+	VVD.version_major = VANILLA_VERSION[ 0 ]
+	VVD.version_minor = VANILLA_VERSION[ 1 ]
+	VVD.version_bugfix = VANILLA_VERSION[ 2 ]
+	VVD.full_version_array = VANILLA_VERSION
+	VVD.full_version_string = verstr
+	VVD.legacy_mod_version = verstr
 	
-	VANILLA_MOD_ENTRY_DATA[ "master_locale" ] = TranslationServer.get_locale()
+	VANILLA_MOD_ENTRY_DATA.master_locale = TranslationServer.get_locale()
 	
 	yield(CRoot, "ready")
 	
