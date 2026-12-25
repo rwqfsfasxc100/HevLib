@@ -305,26 +305,25 @@ func fetch_mod_updates():
 		var pk : Array = p.keys()
 		for ID in pk:
 			if ID in ManifestV2.__get_mod_ids():
-				var fetchData : Dictionary = p[ ID ]
-				var modData : Dictionary = ManifestV2.__get_mod_by_id(ID)
-				var current_version : Dictionary = modData[ "version_data" ]
+				var fetchData : Dictionary = p[ID]
+				var current_version : Dictionary = ManifestV2.__get_mod_by_id(ID).version_data
 				var doUpdate : bool = false
-				var newVer : PoolIntArray = PoolIntArray([fetchData[ "major" ], fetchData[ "minor" ], fetchData[ "bugfix" ]])
+				var newVer : PoolIntArray = PoolIntArray([fetchData.major, fetchData.minor, fetchData.bugfix])
 				var ctr : int = 0
-				if newVer[0] > current_version[ "version_major" ]: doUpdate = true
-				elif newVer[0] < current_version[ "version_major" ]: continue
-				elif newVer[1] > current_version[ "version_minor" ]: doUpdate = true
-				elif newVer[1] < current_version[ "version_minor" ]: continue
-				elif newVer[2] > current_version[ "version_bugfix" ]: doUpdate = true
-				elif newVer[2] < current_version[ "version_bugfix" ]: continue
+				if newVer[0] > current_version.version_major: doUpdate = true
+				elif newVer[0] < current_version.version_major: continue
+				elif newVer[1] > current_version.version_minor: doUpdate = true
+				elif newVer[1] < current_version.version_minor: continue
+				elif newVer[2] > current_version.version_bugfix: doUpdate = true
+				elif newVer[2] < current_version.version_bugfix: continue
 				if doUpdate:
 					needs_updates[ID] = {
 						"name" : fetchData.name,
 						"id" : ID,
 						"version" : [
-							current_version[ "version_major" ],
-							current_version[ "version_minor" ],
-							current_version[ "version_bugfix" ]
+							current_version.version_major,
+							current_version.version_minor,
+							current_version.version_bugfix
 						],
 						"new_version" : newVer,
 						"github" : fetchData.download_url,
@@ -339,10 +338,10 @@ func fetch_mod_updates():
 		mod_upd_registry = p
 		if libid in pk:
 			var dont : bool = false
-			var curr : Dictionary = ManifestV2.__get_mod_by_id(libid)[ "version_data" ]
-			var major : int = p[ libid ].major
-			var minor : int = p[ libid ].minor
-			var bugfix : int = p[ libid ].bugfix
+			var curr : Dictionary = ManifestV2.__get_mod_by_id(libid).version_data
+			var major : int = p[libid].major
+			var minor : int = p[libid].minor
+			var bugfix : int = p[libid].bugfix
 			var cm : int = curr.version_major
 			var cn : int = curr.version_minor
 			var cb : int = curr.version_bugfix
