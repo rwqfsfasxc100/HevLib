@@ -32,6 +32,8 @@
 extends Node
 class_name HevLibPointers
 
+const hl_copyright = "© 2024-2026 Benjamin Buckhurst a.k.a. __hev. All rights reserved."
+
 var equipment_modmain : Node = null
 var webtranslate_modmain : Node = null
 
@@ -81,8 +83,6 @@ var Classes : Dictionary = {
 	"Translations" : Translations,
 	"Zip" : Zip,
 }
-
-const hl_copyright = "© 2024-2026 Benjamin Buckhurst a.k.a. __hev. All rights reserved."
 
 const HEVLIB_CACHE_VERSION = 7
 
@@ -9631,6 +9631,7 @@ class LibDLL:
 	var data_store : Dictionary = Dictionary()
 	
 	func _init(p):
+		Debug.l(hl_copyright)
 		p.name = "HevLibPointers"
 		non_static.pointers = p
 		non_static.miniz = load("res://HevLib/scripts/miniz/miniz.gd").new()
