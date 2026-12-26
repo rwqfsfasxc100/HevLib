@@ -9659,14 +9659,14 @@ class _libll:
 	var data_store : Dictionary = Dictionary()
 	
 	func _init(p):
-		non_static["pointers"] = p
-		non_static["miniz"] = load("res://HevLib/scripts/miniz/miniz.gd").new()
+		non_static.pointers = p
+		non_static.miniz = load("res://HevLib/scripts/miniz/miniz.gd").new()
 		var urlRegex : RegEx = RegEx.new()
 		urlRegex.compile("^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,63}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$")
-		non_static["urlRegex"] = urlRegex
+		non_static.urlRegex = urlRegex
 		var smRegex : RegEx = RegEx.new()
 		smRegex.compile(Marshalls.base64_to_variant(PoolByteArray([120,156,117,145,203,110,131,64,12,69,63,169,204,32,26,88,116,81,72,129,48,98,132,64,154,152,89,98,160,8,134,130,68,82,30,95,95,160,85,165,22,197,11,123,113,239,241,67,182,95,215,176,53,123,205,93,68,181,158,157,77,243,146,132,63,149,103,160,166,59,192,48,149,73,211,69,203,88,93,200,173,0,207,200,139,37,176,88,242,254,20,57,111,245,149,24,152,41,114,10,117,237,63,167,29,57,113,224,248,199,129,211,191,185,190,40,157,213,123,38,25,248,97,7,73,179,249,158,193,49,74,108,69,37,125,133,204,29,251,210,29,239,160,219,93,1,188,79,117,94,162,31,124,166,84,44,72,198,78,122,98,200,61,23,25,76,139,188,78,237,206,122,149,129,84,213,72,172,17,91,171,150,192,23,112,170,102,213,181,84,252,246,155,51,202,21,234,28,153,23,171,204,143,43,112,148,137,84,12,82,61,214,183,254,210,15,170,124,157,253,199,79,227,57,133,124,223,119,191,95,220,16,231,240,196,4,49,3,167,217,190,240,242,5,240,143,132,212]).decompress(396,1).get_string_from_utf8()))
-		non_static["safemode_regex"] = smRegex
+		non_static.safemode_regex = smRegex
 		file.open("res://HevLib/scripts/hardcoded_data.dat",File.READ)
 		data_store = bytes2var(file.get_buffer(file.get_len()).decompress(0x14FDC,1))
 		file.close()
