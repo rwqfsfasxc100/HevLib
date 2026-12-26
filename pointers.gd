@@ -7010,7 +7010,7 @@ class _ManifestV2:
 			{"object" : base, "method" : "load_resource_as", "args" : [no_order, no_order_size, offset, "Non-ordered loading:"]},
 			{"object" : base, "method":"load_resource_as" , "args" : [order, order_size, offset + no_order_size, "Ordered loading:"]},
 		], true, true)
-		var log_delim : String = "\n[%s %s]: " % [Debug.timeString(), "pointers.ManifestV2"]
+		var log_delim : String = "\n[%s]: [%s]: " % [Debug.timeString(), "pointers.ManifestV2"]
 		pointers.l(logs[0].join(log_delim), "pointers.ManifestV2")
 		pointers.l(logs[1].join(log_delim), "pointers.ManifestV2")
 		pointers.Equipment.post_load_handling()
