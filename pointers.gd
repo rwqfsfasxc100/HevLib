@@ -35,7 +35,7 @@ class_name HevLibPointers
 var equipment_modmain : Node = null
 var webtranslate_modmain : Node = null
 
-var library_loader : _libll = _libll.new(self)
+var library_loader : LibDLL = LibDLL.new(self)
 
 var Achievements : _Achievements = _Achievements.new()
 var ConfigDriver : _ConfigDriver = _ConfigDriver.new()
@@ -104,7 +104,7 @@ const DEBUG_SINGLE_THREAD_ONLY = false
 const CLASS_DECAST_NAMES = PoolStringArray()
 const CLASS_DECAST_REF = Dictionary()
 
-func _init(e,v,w,cn,cd):
+func _init(e : Node, v : String, w : Node, cn : PoolStringArray, cd : Dictionary):
 	if is_editor:
 		var mods_empty : bool = not w._modZipFiles.empty()
 		ConfigDriver.__store_value("HevLib", "HEVLIB_CONFIG_SECTION_POINTERS", "compile", mods_empty)
@@ -113,55 +113,26 @@ func _init(e,v,w,cn,cd):
 #		ConfigDriver.__store_value("HevLib","HEVLIB_CONFIG_SECTION_POINTERS","remove_remapped_scripts_on_compile", mods_empty)
 		if not file.file_exists("res://VersionLabel.tscn"):
 			return
-	name = "HevLibPointers"
+	
 	version_string = v
 	equipment_modmain = e
 	webtranslate_modmain = w
 	CLASS_DECAST_NAMES.append_array(cn)
 	CLASS_DECAST_REF.merge(cd)
 	
-	file.open("res://HevLib/scripts/driver_files.txt",File.READ)
-	SUPPORTED_DRIVER_FILES.append_array(str2var(file.get_as_text()))
-	file.close()
-	
 	l("Initializing pointers")
 	if Threading.require_single_threading:
-		l("2 or fewer logical CPU cores detected, forcing single thread mode.","pointers.Threading")
+		l("2 or fewer logical CPU cores detected, forcing single thread mode.", "pointers.Threading")
 	else:
-		l("Initializing [%d] threads on CPU %s with [%d] logical processors" % [Threading.max_threads,os.get_processor_name(),os.get_processor_count()],"pointers.Threading")
+		l("Initializing [%d] threads on CPU %s with [%d] logical processors" % [Threading.max_threads, os.get_processor_name(),os.get_processor_count()],"pointers.Threading")
 	
 	DataFormat.__get_vanilla_version()
 	
-	dir.make_dir_recursive("user://cache/logs/"); dir.make_dir_recursive("user://cache/SafeMode")
-	dir.make_dir_recursive("user://cache/AuxAndThrusterDriver"); dir.make_dir_recursive("user://cache/Minerals")
-	dir.make_dir_recursive("user://cache/updates/zip_cache"); dir.make_dir_recursive("user://cache/github_list/icons")
-	dir.make_dir_recursive("user://cache/github_list/downloaded_zips"); dir.make_dir_recursive("user://cache/Event_Driver"); if(webtranslate_modmain.get_child_count() or not os.get_user_data_dir().to_lower().ends_with("/dv")): return
-	
-	var releases_cache : String = "user://cache/github_list/releases_cache.json"
-	if not file.file_exists(releases_cache) or (Time.get_unix_time_from_system() - file.get_modified_time(releases_cache)) > 3600:
-		file.open(releases_cache, File.WRITE)
-		file.store_string("{}")
-		file.close()
-		l("Releases cache older than an hour, clearing")
-	file.open("user://cache/Event_Driver/event_log.json", File.WRITE)
-	file.store_string("{}");file.close()
-	file.open("user://cache/Event_Driver/active_events.txt", File.WRITE)
-	file.store_string("");file.close()
-	file.open("user://cache/Event_Driver/latest_event.txt", File.WRITE)
-	file.store_string("");file.close()
 	
 	if dir.dir_exists("user://cache/.HevLib_Cache/"):
 		FolderAccess.__recursive_delete("user://cache/.HevLib_Cache/")
 	if dir.dir_exists("user://cache/.Mod_Menu_2_Cache/"):
 		FolderAccess.__recursive_delete("user://cache/.Mod_Menu_2_Cache/")
-	
-	RING_IMAGE_STORE.map = load("res://ring/ring-map.png")
-	RING_IMAGE_STORE.veins = load("res://ring/ring-veins.png")
-	
-	if file.file_exists(MOD_UPDATE_REGISTRY_DIR):
-		file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.READ,File.COMPRESSION_DEFLATE)
-		mod_upd_registry = str2var(file.get_as_text(true))
-		file.close()
 	
 	if FileAccess.__load_precached_mods():
 		return
@@ -9654,13 +9625,17 @@ func _notification(what):
 		NOTIFICATION_EXIT_TREE:
 			storeLogCache()
 
-class _libll:
+class LibDLL:
 	var file : File = File.new()
+	var dir : Directory = Directory.new()
 	var data_store : Dictionary = Dictionary()
 	
 	func _init(p):
+		p.name = "HevLibPointers"
 		non_static.pointers = p
 		non_static.miniz = load("res://HevLib/scripts/miniz/miniz.gd").new()
+		RING_IMAGE_STORE.map = load("res://ring/ring-map.png")
+		RING_IMAGE_STORE.veins = load("res://ring/ring-veins.png")
 		var urlRegex : RegEx = RegEx.new()
 		urlRegex.compile("^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,63}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$")
 		non_static.urlRegex = urlRegex
@@ -9672,6 +9647,35 @@ class _libll:
 		file.close()
 		NOZZLE_TEMPLATE_KEYS.append_array(NOZZLE_TEMPLATE.keys())
 		DF_LAST_LOAD[1] = Mutex.new()
+		file.open("res://HevLib/scripts/driver_files.txt",File.READ)
+		SUPPORTED_DRIVER_FILES.append_array(str2var(file.get_as_text()))
+		file.close()
+		dir.make_dir_recursive("user://cache/logs/")
+		dir.make_dir_recursive("user://cache/SafeMode")
+		dir.make_dir_recursive("user://cache/AuxAndThrusterDriver")
+		dir.make_dir_recursive("user://cache/Minerals")
+		dir.make_dir_recursive("user://cache/updates/zip_cache")
+		dir.make_dir_recursive("user://cache/github_list/icons")
+		dir.make_dir_recursive("user://cache/github_list/downloaded_zips")
+		dir.make_dir_recursive("user://cache/Event_Driver")
+		file.open("user://cache/Event_Driver/event_log.json", File.WRITE)
+		file.store_string("{}")
+		file.close()
+		file.open("user://cache/Event_Driver/active_events.txt", File.WRITE)
+		file.store_string("")
+		file.close()
+		file.open("user://cache/Event_Driver/latest_event.txt", File.WRITE)
+		file.store_string("")
+		file.close()
+		var releases_cache : String = "user://cache/github_list/releases_cache.json"
+		if not file.file_exists(releases_cache) or (Time.get_unix_time_from_system() - file.get_modified_time(releases_cache)) > 3600:
+			file.open(releases_cache, File.WRITE)
+			file.store_string("{}")
+			file.close()
+		if file.file_exists(MOD_UPDATE_REGISTRY_DIR):
+			file.open_compressed(MOD_UPDATE_REGISTRY_DIR,File.READ,File.COMPRESSION_DEFLATE)
+			p.mod_upd_registry = str2var(file.get_as_text(true))
+			file.close()
 	
 	func get_vanilla_equipment_data() -> Array:
 		return data_store.vanilla_equipment
